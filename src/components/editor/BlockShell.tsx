@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useCourseStore } from '../../store/courseStore'
@@ -9,6 +9,7 @@ import { useT } from '../../i18n/I18nProvider'
 import ContextMenu, { type ContextMenuItem } from './ContextMenu'
 import { KEYS, isEditableTarget } from '../../lib/keyboard'
 import { useBlockWrapper } from '../../blocks/useBlockWrapper'
+import { padPx } from '../../blocks/styleClasses'
 import BlockStylePopover from './BlockStylePopover'
 import { useReviewStore } from '../../store/reviewStore'
 import { CommentBadge, CommentIcon } from '../review/reviewUi'
@@ -64,6 +65,18 @@ export default function BlockShell({
   const width = block.settings.width
   const shellWidth = width === 'wide' ? ' blk-shell-wide' : width === 'full' ? ' blk-shell-full ring-inset' : ''
   const wrapper = useBlockWrapper(block.settings)
+  // How far below the frame's top edge the content starts: the frame's 1rem
+  // padding, less the pull of compact / custom spacing without a panel
+  // (blocks.css, --blk-pull). The shelf and the toolbar stay above it, so
+  // they never cover the block's own first line.
+  const spacing = block.settings.spacing ?? 'normal'
+  const contentInset = joinPrev
+    ? 0
+    : hasBackground || (spacing !== 'compact' && spacing !== 'custom')
+      ? 16
+      : spacing === 'custom'
+        ? Math.min(16, padPx(block.settings.paddingTop))
+        : 0
   const { t: td } = useT('design')
   const { t: tr } = useT('review')
   const startComment = useReviewStore((s) => s.startComment)
@@ -153,7 +166,9 @@ export default function BlockShell({
         ⠿
       </button>
       {selected && (
-        <div className="absolute -top-3.5 right-3 z-20 flex items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5 shadow-md">
+        <div
+          style={{ top: `${contentInset - 30}px` }}
+          className="absolute right-3 z-20 flex items-center gap-0.5 rounded-lg border border-gray-200 bg-white p-0.5 shadow-md">
           <ToolbarButton label={tr('addComment')} shortcut={KEYS.comment} onClick={() => startComment(block.id)}>
             <CommentIcon className={ICON} />
           </ToolbarButton>
@@ -210,9 +225,8 @@ export default function BlockShell({
         // growing upward over the block above: the content below never moves.
         <div
           ref={setShelf}
-          className={`pointer-events-none absolute left-3 right-[13rem] z-30 flex flex-col items-start gap-1.5 max-sm:right-3 max-sm:bottom-[calc(100%+1.25rem)] ${
-            joinPrev ? 'bottom-full' : 'bottom-[calc(100%-1rem)]'
-          }`}
+          style={{ '--shelf-inset': `${contentInset}px` } as CSSProperties}
+          className="pointer-events-none absolute left-3 right-[13rem] bottom-[calc(100%-var(--shelf-inset))] z-30 flex flex-col items-start gap-1.5 max-sm:right-3 max-sm:bottom-[calc(100%+1.25rem)]"
         />
       )}
       <CommentBadge blockId={block.id} />
