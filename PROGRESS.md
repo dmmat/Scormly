@@ -620,3 +620,13 @@ captions and larger text, in the builder preview and in the exported player alik
   whole preview (the player remembers them too), and a required video shows the player's
   "Watch the video to continue" hint until watched (`PreviewDone` context). The lesson menu stays
   free in the preview so the author can always jump anywhere.
+- 2026-12-04: **Require correct answers** on quizzes, ordering and fill-in-the-blanks blocks:
+  `requireCorrect` (the shared `ScoreSettings` → "Require correct answers", now used by the quiz
+  editor too). Until every answer is right (100%) the learner can't leave the lesson (Next, the
+  next-lesson card, course completion), pass a page break below the block or open a restricted
+  Continue; retries are unlimited and the block shows "Answer correctly to continue" until
+  solved. Solved stays solved even if a later retry scores less. Shared rule `isRequiredBlock`
+  (required videos + these scored blocks), preview hook `useScoredDone`; in the player
+  `state.cleared` (was `watched`, still suspend key `w`) holds finished required blocks, and a
+  100% score also counts when `w` was dropped for size. The lesson menu with free navigation
+  stays open, as with required videos.

@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import type { PreviewProps } from '../types'
 import { blankAnswers, scoreBlanks } from '../../blocks/fillBlanks'
-import ScoreResult from './ScoreResult'
-import { useMarkDone } from '../progress'
+import ScoreResult, { useScoredDone } from './ScoreResult'
 import BlanksText from './BlanksText'
 
 export default function FillBlanksPreview({ block }: PreviewProps<'fillBlanks'>) {
-  const { text, mode, passingScore, showAnswers = true, caseSensitive = false } = block.data
+  const { text, mode, passingScore, showAnswers = true, caseSensitive = false, requireCorrect } = block.data
   const [responses, setResponses] = useState<string[]>([])
   const [submitted, setSubmitted] = useState(false)
-  const markDone = useMarkDone()
+  const { gateNote, finish } = useScoredDone(block.id, requireCorrect)
   const [attempt, setAttempt] = useState(0)
 
   // Selected answers are always canonical; typed ones honour caseSensitive.
@@ -49,9 +48,10 @@ export default function FillBlanksPreview({ block }: PreviewProps<'fillBlanks'>)
         passingScore={passingScore}
         onSubmit={() => {
           setSubmitted(true)
-          markDone(block.id)
+          finish(score)
         }}
         onRetry={retry}
+        gateNote={gateNote}
       />
     </div>
   )

@@ -12,6 +12,26 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-require-correct',
+    items: {
+      en: [
+        'Quiz, Sort / order and Fill in the blanks can require the right answers: tick “Require correct answers” and learners can’t move on until everything is correct. They can try again as often as they need, and a hint tells them what to do.',
+      ],
+      uk: [
+        'Квіз, «Сортування» і «Заповніть пропуски» можуть вимагати правильних відповідей: увімкніть «Вимагати правильні відповіді», і студент не піде далі, доки все не буде правильно. Пробувати можна скільки завгодно, а підказка пояснює, що робити.',
+      ],
+      fr: [
+        'Quiz, Classement / ordre et Texte à trous peuvent exiger les bonnes réponses : cochez « Exiger les bonnes réponses » et l’apprenant ne peut pas avancer tant que tout n’est pas juste. Il peut réessayer autant qu’il le faut, et un message lui indique quoi faire.',
+      ],
+      es: [
+        'Cuestionario, Ordenar / clasificar y Rellenar huecos pueden exigir las respuestas correctas: marca «Exigir respuestas correctas» y el alumno no avanza hasta que todo esté bien. Puede intentarlo tantas veces como necesite y un aviso le indica qué hacer.',
+      ],
+      de: [
+        'Quiz, Sortieren / Ordnen und Lückentext können richtige Antworten verlangen: Aktivieren Sie „Richtige Antworten verlangen“, dann geht es erst weiter, wenn alles stimmt. Die Lernenden können es beliebig oft versuchen, und ein Hinweis sagt ihnen, was zu tun ist.',
+      ],
+    },
+  },
+  {
     id: '2026-12-padding-preview-gates',
     items: {
       en: [

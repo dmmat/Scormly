@@ -15,8 +15,7 @@ import type { PreviewProps } from '../types'
 import type { OrderingItem } from '../../types/course'
 import { useT } from '../../i18n/I18nProvider'
 import { scoreCategories, scoreSequence, shuffledOrder } from '../../blocks/ordering'
-import ScoreResult from './ScoreResult'
-import { useMarkDone } from '../progress'
+import ScoreResult, { useScoredDone } from './ScoreResult'
 import ResultMark from './ResultMark'
 import SequenceList, { currentOrder } from './SequenceList'
 
@@ -25,12 +24,12 @@ const POOL = '__pool__'
 
 export default function OrderingPreview({ block }: PreviewProps<'ordering'>) {
   const { t } = useT('assessment')
-  const { mode, prompt, items, categories, passingScore, showAnswers = true } = block.data
+  const { mode, prompt, items, categories, passingScore, showAnswers = true, requireCorrect } = block.data
   const ids = items.map((it) => it.id)
   const [order, setOrder] = useState<string[]>(() => shuffledOrder(ids))
   const [assigned, setAssigned] = useState<Record<string, string | undefined>>({})
   const [submitted, setSubmitted] = useState(false)
-  const markDone = useMarkDone()
+  const { gateNote, finish } = useScoredDone(block.id, requireCorrect)
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -132,9 +131,10 @@ export default function OrderingPreview({ block }: PreviewProps<'ordering'>) {
         passingScore={passingScore}
         onSubmit={() => {
           setSubmitted(true)
-          markDone(block.id)
+          finish(score)
         }}
         onRetry={retry}
+        gateNote={gateNote}
       />
     </div>
   )

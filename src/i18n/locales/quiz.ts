@@ -6,6 +6,8 @@ const quiz: LocaleTable = {
     passingScore: 'Passing score, %',
     showAnswers: 'Show correct answers',
     showAnswersHelp: 'After submitting, reveal which answers were right and any feedback. Off shows only the score.',
+    requireCorrect: 'Require correct answers',
+    requireCorrectHelp: 'Learners can\'t move on until all their answers are correct. They can try again as many times as they need.',
     questionN: 'Question {n}',
 
     typeSingle: 'Single answer',
@@ -44,6 +46,8 @@ const quiz: LocaleTable = {
     passingScore: 'Прохідний бал, %',
     showAnswers: 'Показувати правильні відповіді',
     showAnswersHelp: 'Після відповіді показувати, що правильно, і фідбек. Якщо вимкнено, лише бал.',
+    requireCorrect: 'Вимагати правильні відповіді',
+    requireCorrectHelp: 'Студент не зможе рухатися далі, доки всі відповіді не будуть правильними. Пробувати можна скільки завгодно разів.',
     questionN: 'Питання {n}',
 
     typeSingle: 'Одна відповідь',
@@ -82,6 +86,8 @@ const quiz: LocaleTable = {
     passingScore: 'Score de réussite, %',
     showAnswers: 'Afficher les bonnes réponses',
     showAnswersHelp: 'Après validation, indique quelles réponses étaient justes et affiche le feedback. Désactivé : seul le score est affiché.',
+    requireCorrect: 'Exiger les bonnes réponses',
+    requireCorrectHelp: 'L’apprenant ne peut pas continuer tant que toutes ses réponses ne sont pas correctes. Il peut réessayer autant de fois que nécessaire.',
     questionN: 'Question {n}',
 
     typeSingle: 'Réponse unique',
@@ -120,6 +126,8 @@ const quiz: LocaleTable = {
     passingScore: 'Puntuación mínima, %',
     showAnswers: 'Mostrar las respuestas correctas',
     showAnswersHelp: 'Tras enviar, muestra qué respuestas eran correctas y la retroalimentación. Si está desactivado, solo se muestra la puntuación.',
+    requireCorrect: 'Exigir respuestas correctas',
+    requireCorrectHelp: 'El alumno no puede continuar hasta que todas sus respuestas sean correctas. Puede intentarlo tantas veces como necesite.',
     questionN: 'Pregunta {n}',
 
     typeSingle: 'Respuesta única',
@@ -158,6 +166,8 @@ const quiz: LocaleTable = {
     passingScore: 'Bestehensgrenze, %',
     showAnswers: 'Richtige Antworten anzeigen',
     showAnswersHelp: 'Zeigt nach dem Absenden, welche Antworten richtig waren, samt Feedback. Ist die Option aus, wird nur das Ergebnis angezeigt.',
+    requireCorrect: 'Richtige Antworten verlangen',
+    requireCorrectHelp: 'Die Lernenden können erst weitermachen, wenn alle Antworten richtig sind. Sie können es beliebig oft erneut versuchen.',
     questionN: 'Frage {n}',
 
     typeSingle: 'Einzelantwort',

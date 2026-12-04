@@ -3,8 +3,8 @@ import type { PreviewProps } from '../types'
 import type { Question } from '../../types/course'
 import { useT } from '../../i18n/I18nProvider'
 import { shuffledOrder } from '../../blocks/ordering'
-import ScoreResult from './ScoreResult'
-import { PreviewAuthorTools, useMarkDone } from '../progress'
+import ScoreResult, { useScoredDone } from './ScoreResult'
+import { PreviewAuthorTools } from '../progress'
 import { isAnswerCorrect, simulatedAnswers, type QuizAnswer as Answer } from '../simulateQuiz'
 import SequenceList, { currentOrder } from './SequenceList'
 import BlanksText from './BlanksText'
@@ -22,12 +22,12 @@ function shuffle<T>(arr: T[]): T[] {
 export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
   const { t } = useT('preview')
   const { t: ta } = useT('assessment')
-  const { questions, passingScore, showAnswers = true } = block.data
+  const { questions, passingScore, showAnswers = true, requireCorrect = false } = block.data
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const [submitted, setSubmitted] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const markDone = useMarkDone()
   const authorTools = useContext(PreviewAuthorTools)
+  const { gateNote, finish } = useScoredDone(block.id, requireCorrect)
 
   // Per attempt: scramble each matching question's right-column choices (one
   // per distinct answer, so several items can share a category) and each
@@ -47,23 +47,26 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
     setAnswers((prev) => ({ ...prev, [qId]: value }))
   }
 
-  function sequenceOrder(q: Extract<Question, { type: 'sequence' }>): string[] {
+  function sequenceOrder(q: Extract<Question, { type: 'sequence' }>, from = answers): string[] {
     const ids = q.items.map((it) => it.id)
-    return currentOrder((answers[q.id] as string[] | undefined) ?? startOrders[q.id] ?? ids, ids)
+    return currentOrder((from[q.id] as string[] | undefined) ?? startOrders[q.id] ?? ids, ids)
   }
 
-  function isCorrect(q: Question): boolean {
-    return isAnswerCorrect(q, q.type === 'sequence' ? sequenceOrder(q) : answers[q.id])
+  function isCorrect(q: Question, from = answers): boolean {
+    return isAnswerCorrect(q, q.type === 'sequence' ? sequenceOrder(q, from) : from[q.id])
   }
 
-  const correctCount = questions.filter(isCorrect).length
-  const score = questions.length
-    ? Math.round((correctCount / questions.length) * 100)
-    : 0
+  function scoreOf(from: Record<string, Answer>): number {
+    if (!questions.length) return 0
+    return Math.round((questions.filter((q) => isCorrect(q, from)).length / questions.length) * 100)
+  }
+  const score = scoreOf(answers)
 
-  function submit() {
+  // `given`: the answers being submitted (the author shortcut sets them in
+  // the same event, before state catches up).
+  function submit(given = answers) {
     setSubmitted(true)
-    markDone(block.id)
+    finish(scoreOf(given))
   }
 
   // Author shortcut in the preview: answer so the quiz passes / fails, then submit.
@@ -78,7 +81,7 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
     const next = simulated?.[outcome]
     if (!next) return
     setAnswers(next)
-    submit()
+    submit(next)
   }
 
   function reset() {
@@ -235,8 +238,9 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
         score={score}
         passingScore={passingScore}
         submitLabel={questions.length > 1 ? t('submitAll') : undefined}
-        onSubmit={submit}
+        onSubmit={() => submit()}
         onRetry={reset}
+        gateNote={gateNote}
         onSimulate={simulated ? simulate : undefined}
         canPass={!!simulated?.pass}
         canFail={!!simulated?.fail}

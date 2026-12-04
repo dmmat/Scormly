@@ -12,6 +12,7 @@ import { useT } from '../../i18n/I18nProvider'
 import { blankAnswers } from '../fillBlanks'
 import { TYPE_LABEL_KEYS, newItem, newOption, newPair } from '../quizQuestions'
 import AddQuestionMenu from './AddQuestionMenu'
+import ScoreSettings from './ScoreSettings'
 
 const BLANK_MODES: FillBlanksQuestion['mode'][] = ['type', 'select']
 
@@ -23,7 +24,7 @@ export default function QuizBlock({
   const update = useCourseStore((s) => s.updateBlockData)
   const { t } = useT('quiz')
   const { t: ta } = useT('assessment')
-  const { questions, passingScore, showAnswers = true } = block.data
+  const { questions, passingScore, showAnswers = true, requireCorrect = false } = block.data
 
   function setQuestions(next: Question[], coalesceKey?: string) {
     update(lessonId, block.id, { questions: next }, coalesceKey)
@@ -146,49 +147,13 @@ export default function QuizBlock({
 
   return (
     <div className="space-y-4">
-      <label className="flex items-center gap-3 text-sm">
-        <span className="text-xs font-medium text-gray-500">
-          {t('passingScore')}
-        </span>
-        <input
-          type="number"
-          min={0}
-          max={100}
-          value={passingScore}
-          onChange={(e) => {
-            const raw = Number(e.target.value)
-            const clamped = Number.isNaN(raw)
-              ? 0
-              : Math.min(100, Math.max(0, Math.round(raw)))
-            update(
-              lessonId,
-              block.id,
-              { passingScore: clamped },
-              `quiz-pass-${block.id}`,
-            )
-          }}
-          className="w-20 rounded-md border border-gray-300 px-3 py-2 outline-none focus:border-brand"
-        />
-      </label>
-
-      <label className="flex items-start gap-2.5 text-sm">
-        <input
-          type="checkbox"
-          checked={showAnswers}
-          onChange={(e) =>
-            update(lessonId, block.id, { showAnswers: e.target.checked })
-          }
-          className="mt-0.5 h-4 w-4 accent-brand"
-        />
-        <span>
-          <span className="block font-medium text-gray-700">
-            {t('showAnswers')}
-          </span>
-          <span className="mt-0.5 block text-xs text-gray-500">
-            {t('showAnswersHelp')}
-          </span>
-        </span>
-      </label>
+      <ScoreSettings
+        blockId={block.id}
+        passingScore={passingScore}
+        showAnswers={showAnswers}
+        requireCorrect={requireCorrect}
+        onChange={(change, key) => update(lessonId, block.id, change, key)}
+      />
 
       <div className="space-y-4">
         {questions.map((q, index) => (
