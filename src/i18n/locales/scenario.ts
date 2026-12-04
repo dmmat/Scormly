@@ -6,7 +6,7 @@ const scenario: LocaleTable = {
     // ── ContinueBlock ──
     continueDefault: 'Continue',
     continueLocked: 'Locked until tasks are completed',
-    continueLockedHint: 'Complete the tasks above to continue.',
+    continueLockedHint: 'Complete the block above to continue.',
     buttonLabel: 'Button label',
     mode: 'Mode',
     modeUnrestricted: 'Free',
@@ -102,7 +102,7 @@ const scenario: LocaleTable = {
     // ── ContinueBlock ──
     continueDefault: 'Продовжити',
     continueLocked: 'Заблоковано до виконання завдань',
-    continueLockedHint: 'Виконайте завдання вище, щоб продовжити.',
+    continueLockedHint: 'Завершіть блок вище, щоб продовжити.',
     buttonLabel: 'Напис на кнопці',
     mode: 'Режим',
     modeUnrestricted: 'Вільний',
@@ -198,7 +198,7 @@ const scenario: LocaleTable = {
     // ── ContinueBlock ──
     continueDefault: 'Continuer',
     continueLocked: 'Verrouillé tant que les activités ne sont pas terminées',
-    continueLockedHint: 'Terminez les activités ci-dessus pour continuer.',
+    continueLockedHint: 'Terminez le bloc ci-dessus pour continuer.',
     buttonLabel: 'Libellé du bouton',
     mode: 'Mode',
     modeUnrestricted: 'Libre',
@@ -294,7 +294,7 @@ const scenario: LocaleTable = {
     // ── ContinueBlock ──
     continueDefault: 'Continuar',
     continueLocked: 'Bloqueado hasta que se completen las tareas',
-    continueLockedHint: 'Completa las tareas anteriores para continuar.',
+    continueLockedHint: 'Completa el bloque anterior para continuar.',
     buttonLabel: 'Texto del botón',
     mode: 'Modo',
     modeUnrestricted: 'Libre',
@@ -390,7 +390,7 @@ const scenario: LocaleTable = {
     // ── ContinueBlock ──
     continueDefault: 'Weiter',
     continueLocked: 'Gesperrt, bis die Aufgaben erledigt sind',
-    continueLockedHint: 'Erledigen Sie die Aufgaben oben, um fortzufahren.',
+    continueLockedHint: 'Schließen Sie den Block oben ab, um fortzufahren.',
     buttonLabel: 'Beschriftung der Schaltfläche',
     mode: 'Modus',
     modeUnrestricted: 'Frei',
