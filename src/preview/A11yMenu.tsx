@@ -35,10 +35,11 @@ export default function A11yMenu({
     function onPointer(e: PointerEvent) {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false)
     }
-    // The menu's own document: in the preview's device frame it isn't the app's.
-    const doc = wrapRef.current?.ownerDocument ?? document
-    doc.addEventListener('pointerdown', onPointer)
-    return () => doc.removeEventListener('pointerdown', onPointer)
+    // The menu's own document and, in the preview's device frame, the app's
+    // around it (a click on the author bar).
+    const docs = [...new Set([wrapRef.current?.ownerDocument ?? document, document])]
+    docs.forEach((doc) => doc.addEventListener('pointerdown', onPointer))
+    return () => docs.forEach((doc) => doc.removeEventListener('pointerdown', onPointer))
   }, [open])
 
   function close() {

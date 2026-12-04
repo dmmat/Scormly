@@ -75,7 +75,8 @@ export default function Workspace() {
       <div
         className="mx-auto px-4 py-6 sm:px-6 sm:py-12"
         // Lessons and the cover page share the course's content width (+ padding).
-        style={{ maxWidth: CONTENT_WIDTH_PX[contentWidth] + 48 }}
+        // --shelf-room: room for a selected first block's settings (BlockShell).
+        style={{ maxWidth: CONTENT_WIDTH_PX[contentWidth] + 48, marginTop: 'var(--shelf-room, 0px)' }}
       >
         {introActive ? (
           <IntroEditor>

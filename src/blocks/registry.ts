@@ -597,7 +597,8 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockMeta<T> } = {
       { id: 'ornament', data: { style: 'ornament' } },
       { id: 'arrow', data: { style: 'arrow' } },
       { id: 'wave', data: { style: 'wave' } },
-      { id: 'label', data: { style: 'label', label: c('tplChapterLabel') } },
+      // A function: the label is read in the current language when it's made.
+      { id: 'label', data: () => ({ style: 'label', label: c('tplChapterLabel') }) },
       { id: 'spacer', data: { style: 'spacer' } },
     ],
     create: () => ({

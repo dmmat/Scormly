@@ -714,3 +714,17 @@ captions and larger text, in the builder preview and in the exported player alik
   grid of the styles under it, instead of two rows of tiles above the block. Selecting a block near
   the top of the canvas scrolls just enough to show its settings, which sat under the app header
   (BlockShell).
+- 2026-12-04: Technical review fixes. Player and preview: a panel's block after a passed Continue
+  (the gate renders nothing, so the blocks around it join) is watched itself, not held by the
+  already shown one before it. Editor: an optional field emptied while editing stays while the
+  block is selected (`useStaysWhileSelected`; it used to unmount with the focus, and the next
+  Backspace deleted the block); the swatch popup is portaled into the themed root (theme colors);
+  the floating formatting bar is drawn in a fixed layer (no `overflow-hidden` parent clips it; its
+  table / link tools open under the row); the shelf bar no longer stays when a plain field of the
+  block takes the focus; a growing shelf is revealed again, with room above the first block of a
+  page (`--shelf-room`); the selection scroll is synchronous again (a comment's "go to block"
+  centers it). Preview: `tabStops()` (useDialog) keeps videos, audio and editables (their
+  tabIndex reads -1 without the attribute); a sentinel after the device screen sends Tab that
+  leaves it round to the dialog's first stop; Shift+Tab wraps to the screen's last control; the
+  Aa menu also closes on a click outside the frame. The divider `label` variant reads its text
+  lazily (current language); add-menu style previews are built only while the menu is open.

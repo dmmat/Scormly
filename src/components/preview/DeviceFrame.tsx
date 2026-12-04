@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { createPortal } from 'react-dom'
 import { useT } from '../../i18n/I18nProvider'
-import { FOCUSABLE } from '../../hooks/useDialog'
+import { tabStops } from '../../hooks/useDialog'
 
 // Phone and tablet emulation for the preview: the learner view is rendered
 // (through a portal, so it stays in the same React tree) into a same-origin
@@ -252,6 +252,19 @@ export function DeviceStage({ device, title, children }: { device: FramedDevice;
               className="block bg-white"
               style={{ width: spec.w, height: spec.h, borderRadius: screenRadius }}
             />
+            {/* Tab leaving the screen's last stop by itself (from a widget's
+                frame, or after a click below the last control) lands here
+                and goes round to the dialog's first stop. */}
+            <span
+              tabIndex={0}
+              data-focus-wrap=""
+              aria-hidden
+              className="sr-only"
+              onFocus={(e) => {
+                const dialog = e.currentTarget.closest<HTMLElement>('[role="dialog"]')
+                if (dialog) tabStops(dialog)[0]?.focus()
+              }}
+            />
           </div>
         </div>
       </div>
@@ -319,9 +332,7 @@ function mirrorStyles(doc: Document): { ready: Promise<unknown>; stop: () => voi
  *  reach the frame's document. */
 function forwardKeys(doc: Document): () => void {
   function atEdge(back: boolean): boolean {
-    const stops = [...doc.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-      (el) => el.tabIndex >= 0 && el.getClientRects().length > 0,
-    )
+    const stops = tabStops(doc)
     const active = doc.activeElement
     if (!stops.length) return true
     return back ? active === stops[0] || active === doc.body : active === stops[stops.length - 1]

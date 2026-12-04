@@ -5,7 +5,7 @@ import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
 import NoteView from '../../preview/components/NoteView'
 import RichTextEditor from '../../components/editor/RichTextEditor'
-import { AddFieldButton, Segmented, SettingsBar, SwatchPicker } from '../../components/editor/controls'
+import { AddFieldButton, Segmented, SettingsBar, SwatchPicker, useStaysWhileSelected } from '../../components/editor/controls'
 import { normalizeHex } from '../../theme/customTheme'
 import { stepHtml } from '../process'
 
@@ -33,7 +33,8 @@ export default function NoteBlock({
   useEffect(() => {
     if (!selected) setAddTitle(false)
   }, [selected])
-  const showTitle = !!title || addTitle
+  const keepTitle = useStaysWhileSelected(selected, !!title)
+  const showTitle = !!title || addTitle || keepTitle
 
   return (
     <div className="space-y-3">

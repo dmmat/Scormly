@@ -12,6 +12,7 @@ import {
   SettingsBar,
   UploadButton,
   useAssetUpload,
+  useStaysWhileSelected,
 } from '../../components/editor/controls'
 
 const QUOTE_VARIANTS: QuoteVariant[] = ['classic', 'statement', 'card', 'photo', 'image']
@@ -38,8 +39,10 @@ export default function QuoteBlock({
       setAddRole(false)
     }
   }, [selected])
-  const showAuthor = !!author || !!role || addAuthor
-  const showRole = !!role || addRole
+  const keepAuthor = useStaysWhileSelected(selected, !!author || !!role)
+  const keepRole = useStaysWhileSelected(selected, !!role)
+  const showAuthor = !!author || !!role || addAuthor || keepAuthor
+  const showRole = !!role || addRole || keepRole
   const imageUrl = useAssetUrl(image ?? '')
   const upload = useAssetUpload('image', (path) => update(lessonId, block.id, { image: path }))
     const usesImage = variant === 'card' || variant === 'photo' || variant === 'image'

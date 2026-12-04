@@ -1604,8 +1604,12 @@
         revealObserver.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    // Only a panel's first block is watched.
-    Array.prototype.forEach.call(els, function (el) { if (!joinsPrev(el)) revealObserver.observe(el); });
+    // Only the first waiting block of a panel is watched; the block before it
+    // may be shown already (a passed Continue between them renders nothing).
+    Array.prototype.forEach.call(els, function (el) {
+      var prev = el.previousElementSibling;
+      if (!joinsPrev(el) || !/\banim-/.test(prev.className) || prev.classList.contains('is-in')) revealObserver.observe(el);
+    });
   }
 
   // Completion screen shown after the learner clicks Finish.

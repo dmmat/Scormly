@@ -189,7 +189,8 @@ export default function AddBlockMenu({
               description: tb(`${m.type}Desc`),
               make: () => [createBlock(m.type, v.id)],
               add: () => handleAdd(m.type, v.id),
-              preview: createBlock(m.type, v.id),
+              // Only while open: every gap between blocks has a closed menu.
+              preview: open ? createBlock(m.type, v.id) : undefined,
               keywords: tb(m.type),
             }))
           }

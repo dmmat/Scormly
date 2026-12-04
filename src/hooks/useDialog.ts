@@ -8,6 +8,29 @@ export const FOCUSABLE =
   'iframe, video[controls], audio[controls], summary, [contenteditable]:not([contenteditable="false"]), ' +
   '[tabindex]:not([tabindex="-1"])'
 
+/** The elements Tab stops at in `root`, in order: not hidden (e.g. md-only
+ *  controls), not taken out of the order, and not a focus sentinel. A video
+ *  or an editable's tabIndex reads -1 without the attribute, yet Tab stops
+ *  at them. */
+export function tabStops(root: ParentNode): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) =>
+      (el.hasAttribute('tabindex') ? el.tabIndex >= 0 : true) &&
+      !el.hasAttribute('data-focus-wrap') &&
+      el.getClientRects().length > 0,
+  )
+}
+
+// Focus the last stop, inside a same-origin frame when that is the last one
+// (the preview's device screen), not the frame itself.
+function focusLast(list: HTMLElement[]) {
+  const last = list[list.length - 1]
+  const inner = last instanceof HTMLIFrameElement ? last.contentDocument : null
+  const stop = inner && tabStops(inner).pop()
+  if (stop) stop.focus()
+  else last.focus()
+}
+
 // Modal dialog focus handling: move focus into the dialog on open, keep Tab
 // cycling inside it, close on Esc, and give focus back to whatever had it
 // before (e.g. the button that opened the dialog).
@@ -23,12 +46,7 @@ export function useDialog(
     const root = ref.current
     if (!root) return
     const previous = document.activeElement as HTMLElement | null
-    // Only what Tab really stops at: not hidden (e.g. md-only controls) and
-    // not taken out of the order.
-    const focusables = () =>
-      [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-        (el) => el.tabIndex >= 0 && el.getClientRects().length > 0,
-      )
+    const focusables = () => tabStops(root)
     if (focusContainer) root.focus()
     else (focusables()[0] ?? root).focus()
 
@@ -46,7 +64,7 @@ export function useDialog(
       const active = document.activeElement
       if (e.shiftKey && (active === first || !root!.contains(active))) {
         e.preventDefault()
-        last.focus()
+        focusLast(list)
       } else if (!e.shiftKey && (active === last || !root!.contains(active))) {
         e.preventDefault()
         first.focus()

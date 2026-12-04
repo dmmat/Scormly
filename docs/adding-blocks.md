@@ -38,7 +38,7 @@ divider: {
   type: 'divider',
   label: 'Divider',
   description: 'Horizontal line',
-  category: 'navigation',
+  category: 'dividers',
   create: () => ({
     id: uid('block'),
     type: 'divider',
@@ -50,8 +50,9 @@ divider: {
 
 The registry entry automatically appears in the "+ Add block" menu under its
 `category`, one of `'text'`, `'media'`, `'structure'` (structure & explanation:
-process, steps, timeline, comparison, cards, tabs, accordion), `'interactive'`,
-`'assessment'` (knowledge check: scored blocks) or `'navigation'`. Within a
+process, steps, timeline, comparison, cards, tabs, accordion), `'dividers'`,
+`'interactive'`, `'assessment'` (knowledge check: scored blocks) or
+`'navigation'`. Within a
 category, blocks are listed in registry order. The name and description come
 from the `blocks` i18n namespace (`divider`, `dividerDesc`).
 
@@ -66,13 +67,16 @@ divider: {
   variants: [
     { id: 'solid' },
     { id: 'dashed', data: { style: 'dashed' } },
-    { id: 'label', data: { style: 'label', label: c('tplChapterLabel') } },
+    // A function, so the text is read in the current language.
+    { id: 'label', data: () => ({ style: 'label', label: c('tplChapterLabel') }) },
   ],
 },
 ```
 
 The add menu shows them as chips on the block's item, with a live preview,
-and inserts the chosen one; `createBlock(type, variantId)` builds one
+and inserts the chosen one; with `variantsAsItems: true` (dividers) it lists
+each style as its own item instead, drawn as it looks, found also by the
+block's name; `createBlock(type, variantId)` builds one
 anywhere else. Label each in both languages as `variant_<type>_<id>` in the
 `blocks` namespace (search matches these labels too); `tests/registry.test.ts`
 checks the labels and that no variant creates a broken block. Also add a line

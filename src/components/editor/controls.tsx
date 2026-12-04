@@ -24,6 +24,15 @@ export function SettingsBar({ children }: { children: ReactNode }) {
   )
 }
 
+/** True once `filled` has been true while the block is selected, until it is
+ *  deselected: an optional field emptied while being edited stays (removing
+ *  it would drop the focus, and the next Backspace would delete the block). */
+export function useStaysWhileSelected(selected: boolean, filled: boolean): boolean {
+  const [stays, setStays] = useState(false)
+  useEffect(() => setStays((s) => (selected ? s || filled : false)), [selected, filled])
+  return stays
+}
+
 /** "+ Subtitle": shows an optional field that is hidden while empty. */
 export function AddFieldButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -242,9 +251,9 @@ export function SwatchPicker<K extends string>({
           <span aria-hidden className="h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: current ?? '#fff' }} />
         )}
       </button>
-      {/* In the page's body: a blurred settings bar (backdrop-filter) or any
-          transformed parent would otherwise place this fixed popup relative
-          to itself instead of the viewport. */}
+      {/* In the themed builder root (its swatches read the theme's colors),
+          outside the block: a transformed or blurred parent would otherwise
+          place this fixed popup relative to itself instead of the viewport. */}
       {at && createPortal(
         <div
           ref={pop}
@@ -290,7 +299,7 @@ export function SwatchPicker<K extends string>({
             </label>
           )}
         </div>,
-        anchor.current?.ownerDocument.body ?? document.body,
+        anchor.current?.closest('[data-theme]') ?? document.body,
       )}
     </>
   )

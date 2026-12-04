@@ -82,20 +82,35 @@ export default function BlockShell({
 
   // Bring a newly selected block into view (e.g. one just added or duplicated
   // below the fold). 'nearest' is a no-op for blocks that are already visible.
-  // Near the top of the canvas its settings (the shelf above it) would sit
-  // under the app header: then the canvas scrolls just enough to show them.
-  // A frame later, once the settings are on the shelf.
+  // Its settings (the shelf, growing upward over the block above) would sit
+  // under the app header near the top of the canvas: whenever the shelf
+  // grows (settings, then the formatting bar, a table picker…) and the
+  // block's own top is in view, the canvas scrolls just enough to show them,
+  // or at the top of the page gets that much room above its content.
   useEffect(() => {
     if (!selected) return setStyleOpen(false)
-    const frame = requestAnimationFrame(() => {
-      const el = elRef.current
-      const canvas = el?.closest<HTMLElement>('.canvas')
-      const shelfTop = shelfRef.current?.getBoundingClientRect().top
-      const hidden = canvas && shelfTop !== undefined ? canvas.getBoundingClientRect().top + 8 - shelfTop : 0
-      if (canvas && hidden > 0) canvas.scrollBy({ top: -hidden, behavior: 'smooth' })
-      else el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    })
-    return () => cancelAnimationFrame(frame)
+    const el = elRef.current
+    el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    const shelfEl = shelfRef.current
+    const canvas = el?.closest<HTMLElement>('.canvas')
+    const RO = el?.ownerDocument.defaultView?.ResizeObserver
+    if (!el || !shelfEl || !canvas || !RO) return
+    const reveal = () => {
+      const top = canvas.getBoundingClientRect().top + 8
+      const hidden = top - shelfEl.getBoundingClientRect().top
+      // Not when working further down a block taller than the screen.
+      if (hidden <= 0 || el.getBoundingClientRect().top < top) return
+      if (canvas.scrollTop >= hidden) return canvas.scrollBy({ top: -hidden, behavior: 'smooth' })
+      const room = parseFloat(canvas.style.getPropertyValue('--shelf-room')) || 0
+      canvas.style.setProperty('--shelf-room', `${room + hidden - canvas.scrollTop}px`)
+      canvas.scrollTop = 0
+    }
+    const ro = new RO(reveal)
+    ro.observe(shelfEl)
+    return () => {
+      ro.disconnect()
+      canvas.style.removeProperty('--shelf-room')
+    }
   }, [selected])
   const style = {
     transform: CSS.Transform.toString(transform),

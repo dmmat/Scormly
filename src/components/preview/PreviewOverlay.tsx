@@ -661,9 +661,15 @@ function joinsPrev(el: Element): boolean {
   const prev = el.previousElementSibling
   return !!bg && PANEL_BGS.has(bg) && !!prev && prev.classList.contains('blk') && prev.getAttribute('data-bg') === bg
 }
+// The first block of el's panel still waiting to come in: one shown already
+// (before a passed Continue, say) doesn't hold the rest back.
 function panelHead(el: Element): Element {
   let head = el
-  while (joinsPrev(head)) head = head.previousElementSibling!
+  while (joinsPrev(head)) {
+    const prev = head.previousElementSibling!
+    if (!/\banim-/.test(prev.className) || prev.classList.contains('is-in')) break
+    head = prev
+  }
   return head
 }
 interface RevealComments {

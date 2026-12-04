@@ -3,7 +3,7 @@ import type { BlockComponentProps } from '../types'
 import type { BlockOfType, HeadingLevel, TextAlign } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
-import { AddFieldButton, AutoTextarea, SettingsBar } from '../../components/editor/controls'
+import { AddFieldButton, AutoTextarea, SettingsBar, useStaysWhileSelected } from '../../components/editor/controls'
 import RichTextEditor from '../../components/editor/RichTextEditor'
 
 const LEVELS: HeadingLevel[] = [1, 2, 3]
@@ -46,8 +46,10 @@ export default function HeadingBlock({
   useEffect(() => {
     if (addSubtitle) subtitleRef.current?.querySelector<HTMLElement>('[contenteditable]')?.focus()
   }, [addSubtitle])
-  const showEyebrow = !!eyebrow || addEyebrow
-  const showSubtitle = !!subtitle || addSubtitle
+  const keepEyebrow = useStaysWhileSelected(selected, !!eyebrow)
+  const keepSubtitle = useStaysWhileSelected(selected, !!subtitle)
+  const showEyebrow = !!eyebrow || addEyebrow || keepEyebrow
+  const showSubtitle = !!subtitle || addSubtitle || keepSubtitle
 
   return (
     <div className="space-y-3">
