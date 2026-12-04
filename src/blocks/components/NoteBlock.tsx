@@ -1,10 +1,11 @@
+import { useEffect, useState } from 'react'
 import type { BlockComponentProps } from '../types'
 import type { BlockOfType, NoteVariant } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
 import NoteView from '../../preview/components/NoteView'
 import RichTextEditor from '../../components/editor/RichTextEditor'
-import { Segmented, SettingsBar, SwatchPicker } from '../../components/editor/controls'
+import { AddFieldButton, Segmented, SettingsBar, SwatchPicker } from '../../components/editor/controls'
 import { normalizeHex } from '../../theme/customTheme'
 import { stepHtml } from '../process'
 
@@ -26,6 +27,13 @@ export default function NoteBlock({
   const update = useCourseStore((s) => s.updateBlockData)
   const { t } = useT('text')
   const { variant, title = '', icon, color } = block.data
+  // The label is optional: its field shows once it has text, or after
+  // "+ Label" (not just because the block is selected: the text would move).
+  const [addTitle, setAddTitle] = useState(false)
+  useEffect(() => {
+    if (!selected) setAddTitle(false)
+  }, [selected])
+  const showTitle = !!title || addTitle
 
   return (
     <div className="space-y-3">
@@ -60,16 +68,17 @@ export default function NoteBlock({
             />
             {t('noteIcon')}
           </label>
+          {!showTitle && <AddFieldButton label={t('addNoteTitle')} onClick={() => setAddTitle(true)} />}
         </SettingsBar>
       )}
       <NoteView variant={variant} icon={icon} color={color}>
-        {/* The label is optional: its field shows while the block is selected, or once it has text. */}
-        {(selected || title) && (
+        {showTitle && (
           <input
             type="text"
             value={title}
             placeholder={t('noteTitlePlaceholder')}
             aria-label={t('noteTitlePlaceholder')}
+            autoFocus={addTitle && !title}
             onChange={(e) => update(lessonId, block.id, { title: e.target.value }, `note-title-${block.id}`)}
             className="sc-note-title block w-full bg-transparent outline-none placeholder:text-current placeholder:opacity-40"
           />

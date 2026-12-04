@@ -75,7 +75,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
   },
   divider: {
     summary: 'Horizontal separator.',
-    data: `{ style: 'solid' | 'dashed' | 'dotted' | 'gradient' | 'dots' | 'ornament' | 'wave' | 'label' | 'spacer', label?: string }  // gradient = fading accent line; dots/ornament/wave = decorative separators; label = line with centered text (label, e.g. "Part 2"); spacer = empty vertical space`,
+    data: `{ style: 'solid' | 'dashed' | 'dotted' | 'double' | 'gradient' | 'bar' | 'dots' | 'ornament' | 'arrow' | 'wave' | 'label' | 'spacer', label?: string }  // gradient = fading accent line; bar = short centered accent bar; dots/ornament/arrow/wave = decorative separators (arrow: a down chevron in a ring, "read on"); label = line with centered text (label, e.g. "Part 2"); spacer = empty vertical space`,
   },
   courseOutline: {
     summary: 'Auto-generated links to the other lessons (excludes the lesson it is in).',
@@ -378,7 +378,7 @@ theme (muted = light gray, soft = accent tint, accent / gradient = accent color
 with white text, dark = near-black with white text, image = \`backgroundImage\`
 (assets/images/ path) dimmed under white text); consecutive blocks with
 the same background join into one panel. \`settings.spacing\` is its inner padding; on a block without a background, \`compact\` moves it closer to the blocks around it (use it to keep related blocks together) and \`spacious\` adds air.
-\`spacing: 'custom'\` sets the padding above and below the content exactly: \`paddingTop\` / \`paddingBottom\` in whole px, 0 to 160 (a missing value is 0; the presets ignore them). On a block without a background 0 is as close as \`compact\`, 16 matches \`normal\` and 44 \`spacious\`. It also applies where joined panels meet, so prefer the presets unless a block needs a precise gap.
+\`spacing: 'custom'\` sets the padding above and below the content exactly: \`paddingTop\` / \`paddingBottom\` in whole px, 0 to 160 (a missing value is 0; the presets ignore them). On a block without a background 0 is as close as \`compact\`, 16 matches \`normal\` and 44 \`spacious\` (at the default text size: custom stays in px when a learner enlarges the text, the presets grow with it). It also applies where joined panels meet, so prefer the presets unless a block needs a precise gap.
 \`settings.width\`: 'narrow' (~60% of the column, centered), 'normal' (default),
 'wide' (breaks out past the column), 'full' stretches the block edge to edge of the page: with a
 background it becomes a full-width band (content stays in the column); without

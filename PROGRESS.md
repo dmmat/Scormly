@@ -630,3 +630,87 @@ captions and larger text, in the builder preview and in the exported player alik
   `state.cleared` (was `watched`, still suspend key `w`) holds finished required blocks, and a
   100% score also counts when `w` was dropped for size. The lesson menu with free navigation
   stays open, as with required videos.
+- 2026-12-04: **Phone and tablet preview**: a Desktop / Tablet / Phone switch in the preview
+  (`components/preview/DeviceFrame.tsx`; remembered as `scormly.previewDevice`, hidden and forced to
+  desktop below `md`). Phone 390×844 and tablet 820×1180 are drawn on a gray stage under an author
+  bar (title, then switch, Comments, Close); the comments panel stays beside the stage. The switch,
+  Comments and Close are one group at the right end of the top bar in every mode (the desktop
+  header has them after the learner's Aa / Previous / Next, past a divider; both bars are h-14 with
+  the same padding), so the switch never moves when the device changes. The learner
+  header and body render through a portal into a same-origin `srcdoc` iframe of the device's real
+  CSS size, so every viewport media query (`sm:`, blocks.css) applies as on the device; the device
+  is only scaled down with a transform (ResizeObserver) and the caption shows the size and scale.
+  The frame gets copies of the app's `<style>` / `<link rel=stylesheet>` kept in sync by a
+  MutationObserver (Vite HMR, lazy CSS chunks), its own root with `data-theme`, the theme style and
+  the a11y classes, and no scrollbars. Code that used the global `window` / `document` now uses the
+  element's own (A11yMenu outside click, the widget's `scormly:height` messages, kit tokens, Reveal's
+  IntersectionObserver, `usePageWidthVar`, now a callback ref); the frame forwards Esc, and Tab at
+  its first / last stop, to the preview's dialog. The Aa panel spans the header on phones instead of
+  running off the left edge.
+- 2026-12-04: **Carousel on phones**: the prev / next buttons moved into the foot with the dots
+  (`.sc-carousel-nav`, in Carousel.tsx and the player's `renderCarousel`). Below 640px they sit
+  under the image, centered around the dots above the caption, so they no longer cover the slide;
+  on wider screens CSS lifts them over the middle of the image as before (a percentage margin-top
+  from the carousel's top: half of a 16:10 slide, 21:9 at full width).
+- 2026-12-04: **Phone pass over the demo course** (preview and player at 390px): a sorting item's
+  text keeps ~12rem so its category select wraps under it in the preview (the player already
+  stacked them); the preview header shows Previous / Next as
+  arrows below `sm` (Finish keeps its word) so the title and n/total fit; the player's "Lesson n of
+  N" no longer wraps; the demo's red-flag slides (`flagSlide`) use larger, wrapped type, readable
+  at phone width (the German "Ähnlich aussehende Absender" used to run off the slide).
+- 2026-12-04: **Review fixes (preview devices branch)**: the focus trap (`FOCUSABLE` in useDialog,
+  also used by the device frame) now counts `iframe`, `video[controls]`, `audio[controls]`,
+  `summary` and `contenteditable`, and skips hidden elements, so Tab reaches a required video
+  instead of wrapping before it (the gates left no way on by keyboard). Ctrl / Cmd+S inside the
+  device frame is forwarded to the app (save), not the browser's "Save page". Previous from the
+  next lesson lands on the last reached page (`lastReachedPage`, as in the player), not past an
+  unpassed page break. Custom padding without a panel pulls the content in by 16px
+  (`--blk-pull`; compact keeps 1rem), so 16 = normal at any text size; switching to Custom seeds
+  from what the learner sees, including a heading's `.sc-head-open` (the editor lifts it while the
+  block is selected). While commenting in the preview the bottom pull stays on the content, not on
+  the comments bar (index.css). The device-preview notes moved to their own release entry. Kept
+  flashcards at 11rem on phones: a long back no longer fits at 9rem.
+- 2026-12-04: **No "Try again" when all is correct**: a quiz, ordering or fill-in-the-blanks result
+  at 100% has no retry button (preview `ScoreResult`, which then focuses the result; the player's
+  quiz result and `exerciseFooter`). A heading's subtitle (`.sc-head-sub`) lost its 70ch cap and runs
+  the full width like a paragraph.
+- 2026-12-04: **Editor frame follows the block's width**: a wide or full-width block used to spill
+  out of its BlockShell (the ring, selected background and toolbar stayed column-wide). The shell
+  now breaks out with it (`.blk-shell-wide`: the wide width plus its 1rem sides; `.blk-shell-full`:
+  the page width, no sides, ring inset; index.css), and on phones wide stays in the column.
+- 2026-12-04: **Joined panels animate as one**: neighbours with the same background (one panel,
+  blocks.css sibling rules) used to come in one by one, 80ms apart, so a white line opened between
+  the parts while they slid. Now only a panel's first block is watched and the rest take its moment
+  and delay (preview `Reveal`: `panelHead`; player `observeReveals`: `joinsPrev`); in a panel zoom
+  becomes a fade (`--blk-in-zoom`), as each part would scale on its own. **Swatch popup** (note,
+  cards, table colors) is portaled to the body: the blurred SettingsBar (`backdrop-filter`) made it
+  the fixed popup's containing block, so it opened far from its button.
+- 2026-12-04: **Editing never moves the text** (block shelf): a selected BlockShell has a shelf on
+  its frame's top edge (left of the toolbar, above it on phones), growing upward over the block
+  above. `BlockBar` (components/editor/BlockBar.tsx) portals controls onto it; `SettingsBar` uses
+  it, so every block's settings row floats (blocks whose top row was custom markup now use
+  SettingsBar: heading, list, divider, course outline, fill-in-the-blanks, ordering). The rich-text
+  toolbar never sits in the flow: it floats above its field, or for a field at the top of the block
+  goes on the shelf under the settings, nearest the text (`BlockBar order={1}`). There it stays once
+  shown, until the block is deselected or another of its fields takes the focus (`FIELD_FOCUS` event
+  on the shelf), so clicking a setting (a note's color) no longer takes the bar away and drops the
+  settings row; a format button pressed then puts the caret back first. Optional fields no longer appear on
+  selection: a heading's eyebrow / subtitle, a note's label and a quote's author / role show once
+  they have text or after their "+" button (`AddFieldButton`), so `.sc-head-open` no longer depends
+  on selection. List remove buttons overlay the row and "Add item" is on the shelf. Measured on the
+  demo course: no block's top moves on select or focus; 30 of 50 blocks don't change at all, the
+  others (quiz, scenario, timeline… editors) only grow below.
+- 2026-12-04: **Dividers group** in the Add block menu (`category: 'dividers'`). A registry entry
+  with `variantsAsItems` lists each style as its own item drawn as it looks (BlockPreview in a
+  strip), found also by the block's name; group counts are counted from the items. New divider
+  styles `double`, `bar` (short centered accent bar) and `arrow` (chevron in a ring between two
+  lines), in the editor, preview, player and AGENTS.md.
+- 2026-12-04: Drop cap: the first paragraph is a flow root (`display: flow-root`), so the floated
+  letter of a one-line paragraph no longer hangs out of the block.
+- 2026-12-04: The editor canvas scrolls to the top when another lesson (or the cover page) opens
+  (Workspace, a layout effect on `activeLessonId`, so going to a block in another lesson still
+  scrolls to it afterwards).
+- 2026-12-04: Divider settings: one "Style" button (the current style drawn) opening an even
+  grid of the styles under it, instead of two rows of tiles above the block. Selecting a block near
+  the top of the canvas scrolls just enough to show its settings, which sat under the app header
+  (BlockShell).

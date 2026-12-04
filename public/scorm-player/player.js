@@ -1567,6 +1567,16 @@
     return w;
   }
 
+  // Neighbours with one of these backgrounds read as one panel (blocks.css):
+  // the panel comes in as a whole, with its first block, so no seam opens
+  // between its parts while they move. Mirrors the builder's preview.
+  var PANEL_BGS = { muted: 1, soft: 1, accent: 1, gradient: 1, dark: 1 };
+  function joinsPrev(el) {
+    var bg = el.getAttribute('data-bg');
+    var prev = el.previousElementSibling;
+    return !!(bg && PANEL_BGS[bg] && prev && prev.classList.contains('blk') && prev.getAttribute('data-bg') === bg);
+  }
+
   var revealObserver = null;
   function observeReveals() {
     if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
@@ -1574,19 +1584,28 @@
     if (!els.length || typeof IntersectionObserver === 'undefined') return;
     var last = 0;
     var step = 0;
+    function reveal(el, delay) {
+      el.style.animationDelay = delay;
+      el.classList.add('is-in');
+      state.revealed[el.getAttribute('data-block')] = true;
+    }
     revealObserver = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         var now = Date.now();
         step = now - last < 120 ? step + 1 : 0;
         last = now;
-        e.target.style.animationDelay = Math.min(step, 5) * 80 + 'ms';
-        e.target.classList.add('is-in');
-        state.revealed[e.target.getAttribute('data-block')] = true;
+        var delay = Math.min(step, 5) * 80 + 'ms';
+        reveal(e.target, delay);
+        // The rest of its panel comes in with it.
+        for (var next = e.target.nextElementSibling; next && joinsPrev(next); next = next.nextElementSibling) {
+          if (/\banim-/.test(next.className) && !next.classList.contains('is-in')) reveal(next, delay);
+        }
         revealObserver.unobserve(e.target);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    Array.prototype.forEach.call(els, function (el) { revealObserver.observe(el); });
+    // Only a panel's first block is watched.
+    Array.prototype.forEach.call(els, function (el) { if (!joinsPrev(el)) revealObserver.observe(el); });
   }
 
   // Completion screen shown after the learner clicks Finish.
@@ -1933,6 +1952,9 @@
     switch (d.style) {
       case 'spacer': return h('div', { class: 'sc-spacer', 'aria-hidden': 'true' });
       case 'gradient': return h('hr', { class: 'sc-divider sc-divider-gradient' });
+      case 'double': return h('hr', { class: 'sc-divider sc-divider-double' });
+      case 'bar': return h('hr', { class: 'sc-divider sc-divider-bar' });
+      case 'arrow': return h('div', { class: 'sc-divider sc-divider-arrow', role: 'separator' }, h('span', { 'aria-hidden': 'true' }));
       case 'dots': return h('div', { class: 'sc-divider sc-divider-dots', role: 'separator' }, [h('span'), h('span'), h('span')]);
       case 'ornament': return h('div', { class: 'sc-divider sc-divider-ornament', role: 'separator' }, h('span', { 'aria-hidden': 'true', text: '\u2726' }));
       case 'wave': return h('div', { class: 'sc-divider sc-divider-wave', role: 'separator' });
@@ -2369,13 +2391,13 @@
       });
       caption.textContent = imgs[index].caption || '';
     }
+    var prev = null;
+    var next = null;
     if (total > 1) {
-      var prev = h('button', { type: 'button', class: 'sc-carousel-btn sc-prev', 'aria-label': t('prevSlide'), onclick: function () { go(index - 1); } });
+      prev = h('button', { type: 'button', class: 'sc-carousel-btn sc-prev', 'aria-label': t('prevSlide'), onclick: function () { go(index - 1); } });
       prev.innerHTML = CHEVRON.left;
-      var next = h('button', { type: 'button', class: 'sc-carousel-btn sc-next', 'aria-label': t('nextSlide'), onclick: function () { go(index + 1); } });
+      next = h('button', { type: 'button', class: 'sc-carousel-btn sc-next', 'aria-label': t('nextSlide'), onclick: function () { go(index + 1); } });
       next.innerHTML = CHEVRON.right;
-      viewport.appendChild(prev);
-      viewport.appendChild(next);
       var startX = null;
       viewport.addEventListener('pointerdown', function (e) { startX = e.clientX; });
       viewport.addEventListener('pointercancel', function () { startX = null; });
@@ -2391,9 +2413,11 @@
       dots.push(d);
       return d;
     })) : null;
+    // Prev / next sit with the dots: over the image on wide screens, beside
+    // the dots on a phone (blocks.css).
     var root = h('div', { class: 'sc-carousel', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': t('carousel'), tabindex: '0' }, [
       viewport,
-      h('div', { class: 'sc-carousel-foot' }, [caption, dotsEl]),
+      h('div', { class: 'sc-carousel-foot' }, [caption, dotsEl ? h('div', { class: 'sc-carousel-nav' }, [prev, dotsEl, next]) : null]),
     ]);
     root.addEventListener('keydown', function (e) {
       if (e.target !== root) return;
@@ -3044,8 +3068,9 @@
           h('p', { class: (passed ? 'passed' : 'failed'), style: 'font-weight:500;margin:4px 0 0',
             text: passed ? t('passed') : t('failed') }),
           gate,
-          h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'),
-            onclick: function () { submitted = false; answers = {}; rollChoices(); openedAt = Date.now(); build(); focusFirstControl(wrap); } }),
+          // All correct: nothing left to try again.
+          score < 100 ? h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'),
+            onclick: function () { submitted = false; answers = {}; rollChoices(); openedAt = Date.now(); build(); focusFirstControl(wrap); } }) : null,
         ]);
         wrap.appendChild(res);
       } else {
@@ -3285,7 +3310,8 @@
       h('p', { class: (passed ? 'passed' : 'failed'), style: 'font-weight:500;margin:4px 0 0',
         text: passed ? t('passed') : t('failed') }),
       gate,
-      h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'), onclick: onRetry }),
+      // All correct: nothing left to try again.
+      score < 100 ? h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'), onclick: onRetry }) : null,
     ]);
   }
 

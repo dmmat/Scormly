@@ -66,15 +66,25 @@ export function flagSlide(n: number, title: string, text: string, icon: 'clock' 
     clip: '<path d="M60-10-20 70a40 40 0 0 1-56-56L20-82a28 28 0 0 1 40 40l-86 86a14 14 0 0 1-20-20l72-72" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>',
     key: '<circle cx="-40" cy="0" r="44" fill="none" stroke="#fff" stroke-width="16"/><path d="M4 0h92M70 0v36M96 0v26" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/>',
   }
+  // Large type, wrapped and centred as a block: the slide is shown as small
+  // as a phone's width (~360px), where 44px of the 1600px slide is ~10px.
+  const titleLines = wrap(title, 16)
+  const textLines = wrap(text, 27)
+  const height = 70 + titleLines.length * 112 + 30 + textLines.length * 72
+  const top = Math.max(110, Math.round((1000 - height) / 2))
+  const titleY = top + 70 + 100
+  const textY = titleY + (titleLines.length - 1) * 112 + 100
   return svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" ${FONT}>
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs>
 <rect width="1600" height="1000" fill="url(#g)"/>
 <circle cx="1350" cy="180" r="320" fill="#fff" opacity=".06"/><circle cx="1450" cy="900" r="260" fill="#fff" opacity=".05"/>
-<text x="200" y="210" fill="#fff" opacity=".55" font-size="44" font-weight="700" letter-spacing="8">${String(n).padStart(2, '0')} / 04</text>
-<g transform="translate(1220 520)"><circle r="190" fill="#fff" opacity=".12"/>${icons[icon]}</g>
-<text x="200" y="500" fill="#fff" font-size="96" font-weight="800">${esc(title)}</text>
-<text x="200" y="610" fill="#e0f2fe" font-size="44" font-weight="500">${wrap(text, 38)
-    .map((line, i) => `<tspan x="200" dy="${i === 0 ? 0 : 62}">${esc(line)}</tspan>`)
+<text x="160" y="${top + 40}" fill="#fff" opacity=".6" font-size="52" font-weight="700" letter-spacing="8">${String(n).padStart(2, '0')} / 04</text>
+<g transform="translate(1300 500) scale(.85)"><circle r="190" fill="#fff" opacity=".12"/>${icons[icon]}</g>
+<text x="160" y="${titleY}" fill="#fff" font-size="104" font-weight="800">${titleLines
+    .map((line, i) => `<tspan x="160" dy="${i === 0 ? 0 : 112}">${esc(line)}</tspan>`)
+    .join('')}</text>
+<text x="160" y="${textY}" fill="#e0f2fe" font-size="56" font-weight="500">${textLines
+    .map((line, i) => `<tspan x="160" dy="${i === 0 ? 0 : 72}">${esc(line)}</tspan>`)
     .join('')}</text>
 </svg>`)
 }

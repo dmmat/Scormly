@@ -1,4 +1,5 @@
 import type { BlockComponentProps } from '../types'
+import { SettingsBar } from '../../components/editor/controls'
 import type { BlockOfType } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT, translate } from '../../i18n/I18nProvider'
@@ -32,30 +33,35 @@ export default function ListBlock({
   return (
     <div className="space-y-3">
       {selected && (
-        <div className="flex gap-1">
-          <button
-            type="button"
-            onClick={() => update(lessonId, block.id, { ordered: false })}
-            className={`h-8 rounded-md px-3 text-sm font-medium ${
-              !ordered
-                ? 'bg-brand text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            {t('bulleted')}
+        <SettingsBar>
+          <div className="flex gap-1">
+            <button
+              type="button"
+              onClick={() => update(lessonId, block.id, { ordered: false })}
+              className={`h-8 rounded-md px-3 text-sm font-medium ${
+                !ordered
+                  ? 'bg-brand text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {t('bulleted')}
+            </button>
+            <button
+              type="button"
+              onClick={() => update(lessonId, block.id, { ordered: true })}
+              className={`h-8 rounded-md px-3 text-sm font-medium ${
+                ordered
+                  ? 'bg-brand text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {t('numbered')}
+            </button>
+          </div>
+          <button type="button" onClick={addItem} className="btn-secondary text-sm">
+            + {t('addItem')}
           </button>
-          <button
-            type="button"
-            onClick={() => update(lessonId, block.id, { ordered: true })}
-            className={`h-8 rounded-md px-3 text-sm font-medium ${
-              ordered
-                ? 'bg-brand text-white'
-                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-          >
-            {t('numbered')}
-          </button>
-        </div>
+        </SettingsBar>
       )}
       <ListTag
         className={`space-y-2 pl-6 text-gray-800 ${
@@ -64,19 +70,21 @@ export default function ListBlock({
       >
         {items.map((item, i) => (
           <li key={i}>
-            <div className="flex items-center gap-2">
+            {/* The remove button lies over the row's right end, so showing it
+                on selection doesn't change the line's height. */}
+            <div className="relative">
               <input
                 type="text"
                 value={item}
                 placeholder={t('listItemPlaceholder')}
                 onChange={(e) => setItem(i, e.target.value)}
-                className="w-full bg-transparent placeholder-gray-300 outline-none"
+                className="w-full bg-transparent pr-8 placeholder-gray-300 outline-none"
               />
               {selected && (
                 <button
                   type="button"
                   onClick={() => removeItem(i)}
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+                  className="absolute right-0 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-700"
                   aria-label={t('removeItem')}
                 >
                   ✕
@@ -86,11 +94,6 @@ export default function ListBlock({
           </li>
         ))}
       </ListTag>
-      {selected && (
-        <button type="button" onClick={addItem} className="btn-secondary text-sm">
-          + {t('addItem')}
-        </button>
-      )}
     </div>
   )
 }

@@ -7,6 +7,13 @@ const text: LocaleTable = {
     headingPlaceholder: 'Heading',
     eyebrowPlaceholder: 'Line above (optional)',
     subtitlePlaceholder: 'Subtitle (optional)',
+    // Buttons that add an optional field (it isn't shown empty, so selecting a
+    // block never moves its text)
+    addEyebrow: 'Line above',
+    addSubtitle: 'Subtitle',
+    addNoteTitle: 'Label',
+    addAuthor: 'Author',
+    addRole: 'Role',
     headingLevel: 'Heading level {level}',
 
     // Paragraph
@@ -45,6 +52,13 @@ const text: LocaleTable = {
     headingPlaceholder: 'Заголовок',
     eyebrowPlaceholder: 'Рядок над заголовком (необов’язково)',
     subtitlePlaceholder: 'Підзаголовок (необов’язково)',
+    // Buttons that add an optional field (it isn't shown empty, so selecting a
+    // block never moves its text)
+    addEyebrow: 'Рядок над',
+    addSubtitle: 'Підзаголовок',
+    addNoteTitle: 'Напис зверху',
+    addAuthor: 'Автор',
+    addRole: 'Посада',
     headingLevel: 'Рівень заголовка {level}',
 
     // Paragraph
@@ -83,6 +97,13 @@ const text: LocaleTable = {
     headingPlaceholder: 'Titre',
     eyebrowPlaceholder: 'Surtitre (facultatif)',
     subtitlePlaceholder: 'Sous-titre (facultatif)',
+    // Buttons that add an optional field (it isn't shown empty, so selecting a
+    // block never moves its text)
+    addEyebrow: 'Ligne au-dessus',
+    addSubtitle: 'Sous-titre',
+    addNoteTitle: 'Libellé',
+    addAuthor: 'Auteur',
+    addRole: 'Fonction',
     headingLevel: 'Titre de niveau {level}',
 
     // Paragraph
@@ -121,6 +142,13 @@ const text: LocaleTable = {
     headingPlaceholder: 'Título',
     eyebrowPlaceholder: 'Antetítulo (opcional)',
     subtitlePlaceholder: 'Subtítulo (opcional)',
+    // Buttons that add an optional field (it isn't shown empty, so selecting a
+    // block never moves its text)
+    addEyebrow: 'Línea encima',
+    addSubtitle: 'Subtítulo',
+    addNoteTitle: 'Etiqueta',
+    addAuthor: 'Autor',
+    addRole: 'Cargo',
     headingLevel: 'Título de nivel {level}',
 
     // Paragraph
@@ -159,6 +187,13 @@ const text: LocaleTable = {
     headingPlaceholder: 'Überschrift',
     eyebrowPlaceholder: 'Dachzeile (optional)',
     subtitlePlaceholder: 'Untertitel (optional)',
+    // Buttons that add an optional field (it isn't shown empty, so selecting a
+    // block never moves its text)
+    addEyebrow: 'Zeile darüber',
+    addSubtitle: 'Untertitel',
+    addNoteTitle: 'Label',
+    addAuthor: 'Autor',
+    addRole: 'Rolle',
     headingLevel: 'Überschrift Ebene {level}',
 
     // Paragraph

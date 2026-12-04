@@ -8,6 +8,16 @@ export default function DividerView({ style, label, editLabel }: DividerData & {
       return <div className="sc-spacer" aria-hidden />
     case 'gradient':
       return <hr className="sc-divider sc-divider-gradient" />
+    case 'double':
+      return <hr className="sc-divider sc-divider-double" />
+    case 'bar':
+      return <hr className="sc-divider sc-divider-bar" />
+    case 'arrow':
+      return (
+        <div role="separator" className="sc-divider sc-divider-arrow">
+          <span aria-hidden />
+        </div>
+      )
     case 'dots':
       return (
         <div role="separator" className="sc-divider sc-divider-dots">

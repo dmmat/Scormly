@@ -160,19 +160,23 @@ function loadKitCss(): Promise<string> {
 /** Font of an element of `tag` placed under `host` (typography rules style
  *  headings by tag). */
 function probeFont(host: Element, tag: string): string {
-  const el = document.createElement(tag)
+  const el = host.ownerDocument.createElement(tag)
   el.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none'
   host.appendChild(el)
-  const font = getComputedStyle(el).fontFamily
+  const font = styleOf(el).fontFamily
   el.remove()
   return font
 }
+
+// Computed style from the element's own window (the preview's device frame
+// has its own document and styles).
+const styleOf = (el: Element) => (el.ownerDocument.defaultView ?? window).getComputedStyle(el)
 
 /** The kit's --sc-* tokens as resolved where the frame sits: the course
  *  theme's accent and button shape, and the typography's fonts. Same rule as
  *  kitTokens() in the player. */
 export function kitTokensCss(host: Element): string {
-  const cs = getComputedStyle(host)
+  const cs = styleOf(host)
   const v = (name: string) => cs.getPropertyValue(name).trim()
   const tokens: Record<string, string> = {
     '--sc-accent': v('--color-brand'),

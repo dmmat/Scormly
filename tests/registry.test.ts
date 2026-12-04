@@ -12,7 +12,7 @@ import common from '../src/i18n/locales/common'
 import type { Block, BlockType, Course } from '../src/types/course'
 
 const TYPES = Object.keys(BLOCK_REGISTRY) as BlockType[]
-const CAT_KEY = { text: 'catText', media: 'catMedia', structure: 'catStructure', interactive: 'catInteractive', assessment: 'catAssessment', navigation: 'catNavigation' }
+const CAT_KEY = { text: 'catText', media: 'catMedia', structure: 'catStructure', dividers: 'catDividers', interactive: 'catInteractive', assessment: 'catAssessment', navigation: 'catNavigation' }
 
 const issueKeys = (block: Block) =>
   checkCourse({

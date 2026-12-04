@@ -1,4 +1,5 @@
 import type { BlockComponentProps } from '../types'
+import { SettingsBar } from '../../components/editor/controls'
 import type { BlockOfType } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
@@ -24,24 +25,26 @@ export default function CourseOutlineBlock({
   return (
     <div className="space-y-3">
       {selected && (
-        <div className="flex flex-wrap items-center gap-3">
-          <input
-            value={title}
-            onChange={(e) =>
-              update(lessonId, block.id, { title: e.target.value }, `outline-title-${block.id}`)
-            }
-            placeholder={t('outlineTitlePlaceholder')}
-            className="flex-1 rounded-md border border-gray-200 px-3 py-1.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
-          />
-          <label className="flex shrink-0 items-center gap-1.5 text-sm text-gray-600">
+        <SettingsBar>
+          <div className="flex flex-wrap items-center gap-3">
             <input
-              type="checkbox"
-              checked={numbered}
-              onChange={(e) => update(lessonId, block.id, { numbered: e.target.checked })}
+              value={title}
+              onChange={(e) =>
+                update(lessonId, block.id, { title: e.target.value }, `outline-title-${block.id}`)
+              }
+              placeholder={t('outlineTitlePlaceholder')}
+              className="min-w-[16rem] flex-1 rounded-md border border-gray-200 px-3 py-1.5 text-sm outline-none focus:border-brand focus:ring-1 focus:ring-brand"
             />
-            {t('outlineNumbered')}
-          </label>
-        </div>
+            <label className="flex shrink-0 items-center gap-1.5 text-sm text-gray-600">
+              <input
+                type="checkbox"
+                checked={numbered}
+                onChange={(e) => update(lessonId, block.id, { numbered: e.target.checked })}
+              />
+              {t('outlineNumbered')}
+            </label>
+          </div>
+        </SettingsBar>
       )}
 
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">

@@ -67,12 +67,12 @@ export default function ScenarioPreview({ block }: PreviewProps<'scenario'>) {
 // focus to the page; move it to the first new choice (or Restart) instead.
 function useFocusAfterChoice(nodeId: string | null) {
   const ref = useRef<HTMLDivElement>(null)
-  const first = useRef(true)
+  // Compared with the last node, not a first-run flag: StrictMode runs the
+  // effect twice on mount, which would focus (and scroll to) the block.
+  const shown = useRef(nodeId)
   useEffect(() => {
-    if (first.current) {
-      first.current = false
-      return
-    }
+    if (shown.current === nodeId) return
+    shown.current = nodeId
     ref.current?.querySelector<HTMLElement>('button')?.focus()
   }, [nodeId])
   return ref

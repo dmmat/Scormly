@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useCourseStore } from '../../store/courseStore'
@@ -12,6 +12,7 @@ import { useBlockWrapper } from '../../blocks/useBlockWrapper'
 import BlockStylePopover from './BlockStylePopover'
 import { useReviewStore } from '../../store/reviewStore'
 import { CommentBadge, CommentIcon } from '../review/reviewUi'
+import { BlockBarSlot } from './BlockBar'
 
 interface BlockShellProps {
   block: Block
@@ -46,10 +47,22 @@ export default function BlockShell({
   const styleButtonRef = useRef<HTMLButtonElement>(null)
   // The block's styled wrapper: the popover reads its padding from it.
   const blockRef = useRef<HTMLDivElement>(null)
+  // The shelf the block's own controls float on (BlockBar): state, so the
+  // block re-renders into it once it is mounted.
+  const [shelf, setShelfState] = useState<HTMLDivElement | null>(null)
+  const shelfRef = useRef<HTMLDivElement | null>(null)
+  const setShelf = useCallback((el: HTMLDivElement | null) => {
+    shelfRef.current = el
+    setShelfState(el)
+  }, [])
   function toggleStyle() {
     setStyleOpen((v) => !v)
   }
   const hasBackground = (block.settings.background ?? 'none') !== 'none'
+  // A wide or full-width block breaks out of the column; its frame (ring,
+  // toolbar, selected background) goes with it (index.css, .blk-shell-*).
+  const width = block.settings.width
+  const shellWidth = width === 'wide' ? ' blk-shell-wide' : width === 'full' ? ' blk-shell-full ring-inset' : ''
   const wrapper = useBlockWrapper(block.settings)
   const { t: td } = useT('design')
   const { t: tr } = useT('review')
@@ -69,9 +82,20 @@ export default function BlockShell({
 
   // Bring a newly selected block into view (e.g. one just added or duplicated
   // below the fold). 'nearest' is a no-op for blocks that are already visible.
+  // Near the top of the canvas its settings (the shelf above it) would sit
+  // under the app header: then the canvas scrolls just enough to show them.
+  // A frame later, once the settings are on the shelf.
   useEffect(() => {
-    if (selected) elRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    else setStyleOpen(false)
+    if (!selected) return setStyleOpen(false)
+    const frame = requestAnimationFrame(() => {
+      const el = elRef.current
+      const canvas = el?.closest<HTMLElement>('.canvas')
+      const shelfTop = shelfRef.current?.getBoundingClientRect().top
+      const hidden = canvas && shelfTop !== undefined ? canvas.getBoundingClientRect().top + 8 - shelfTop : 0
+      if (canvas && hidden > 0) canvas.scrollBy({ top: -hidden, behavior: 'smooth' })
+      else el?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    })
+    return () => cancelAnimationFrame(frame)
   }, [selected])
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -97,7 +121,7 @@ export default function BlockShell({
         selectBlock(block.id)
         setMenu({ x: e.clientX, y: e.clientY })
       }}
-      className={`group relative rounded-xl px-4 ${joinPrev ? 'pt-0' : 'pt-4'} ${joinNext ? 'pb-0' : 'pb-4'} transition-[box-shadow,background-color] duration-200 ${
+      className={`group relative rounded-xl px-4${shellWidth} ${joinPrev ? 'pt-0' : 'pt-4'} ${joinNext ? 'pb-0' : 'pb-4'} transition-[box-shadow,background-color] duration-200 ${
         selected
           ? `${hasBackground ? '' : 'bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.18)]'} ring-2 ring-brand`
           : 'ring-1 ring-transparent hover:bg-white/60 hover:ring-gray-200'
@@ -166,6 +190,16 @@ export default function BlockShell({
           </ToolbarButton>
         </div>
       )}
+      {selected && (
+        // On the frame's top edge, left of the toolbar (above it on phones),
+        // growing upward over the block above: the content below never moves.
+        <div
+          ref={setShelf}
+          className={`pointer-events-none absolute left-3 right-[13rem] z-30 flex flex-col items-start gap-1.5 max-sm:right-3 max-sm:bottom-[calc(100%+1.25rem)] ${
+            joinPrev ? 'bottom-full' : 'bottom-[calc(100%-1rem)]'
+          }`}
+        />
+      )}
       <CommentBadge blockId={block.id} />
       {selected && styleOpen && (
         <BlockStylePopover
@@ -181,7 +215,9 @@ export default function BlockShell({
         {...wrapper}
         className={`${wrapper.className}${joinPrev ? ' blk-join-top' : ''}${joinNext ? ' blk-join-bottom' : ''}`}
       >
-        <BlockRenderer block={block} lessonId={lessonId} selected={selected} />
+        <BlockBarSlot.Provider value={selected ? shelf : undefined}>
+          <BlockRenderer block={block} lessonId={lessonId} selected={selected} />
+        </BlockBarSlot.Provider>
       </div>
 
       {menu && (

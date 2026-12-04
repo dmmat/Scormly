@@ -1,4 +1,5 @@
 import {
+  useContext,
   useEffect,
   useLayoutEffect,
   useReducer,
@@ -15,6 +16,7 @@ import { cleanPaste } from './pasteClean'
 import { saveAsset, resolveAssetUrl } from '../../lib/assets'
 import { KEYS } from '../../lib/keyboard'
 import ContextMenu, { type ContextMenuItem } from './ContextMenu'
+import { BlockBar, BlockBarSlot } from './BlockBar'
 import {
   RT_TABLE_STYLES,
   adjacentCell,
@@ -134,17 +136,42 @@ export default function RichTextEditor({
   const [picker, setPicker] = useState(false)
   // Link editor: the URL being typed, and the link the caret was in (if any).
   const [link, setLink] = useState<{ url: string; anchor: HTMLAnchorElement | null } | null>(null)
-  // A short strip (inline text, basic tools) floats above the text instead of
-  // pushing it down, and hangs from the right edge when it would leave the page.
+  // The toolbar never takes space in the text, so focusing it moves nothing.
+  // It floats just above the field; for a field at the top of a selected
+  // block it sits on the block's shelf instead, under the block's settings
+  // (BlockBar), which a bar above the field would cover. Near the field it
+  // hangs from the right edge when it would leave the page.
   const floating = inline || tools === 'basic'
+  const shelf = useContext(BlockBarSlot)
+  // On the shelf the bar stays once shown, until the block is deselected or
+  // another field of it takes the focus: clicking a setting (a color) would
+  // otherwise take the bar away from under the settings and move them.
+  const [stay, setStay] = useState(false)
+  useEffect(() => {
+    if (!shelf) return setStay(false)
+    const other = (e: Event) => (e as CustomEvent).detail !== ref.current && setStay(false)
+    shelf.addEventListener(FIELD_FOCUS, other)
+    return () => shelf.removeEventListener(FIELD_FOCUS, other)
+  }, [shelf])
+  // Also when the click that focused the text is the one that selected the
+  // block: its shelf comes after the focus.
+  useEffect(() => {
+    if (!focused || !shelf) return
+    setStay(true)
+    shelf.dispatchEvent(new CustomEvent(FIELD_FOCUS, { detail: ref.current }))
+  }, [focused, shelf])
+  const [onShelf, setOnShelf] = useState(false)
+  const showBar = focused || !!link || picker || (stay && onShelf && !!shelf)
   const barRef = useRef<HTMLDivElement>(null)
   const [barRight, setBarRight] = useState(false)
   useLayoutEffect(() => {
-    const bar = barRef.current
     const root = rootRef.current
-    if (!floating || !bar || !root) return
-    setBarRight(root.getBoundingClientRect().left + bar.offsetWidth > window.innerWidth - 12)
-  }, [floating, focused])
+    if (!showBar || !root) return
+    const top = root.getBoundingClientRect()
+    setOnShelf(!!shelf && top.top - shelf.getBoundingClientRect().bottom < 48)
+    const bar = barRef.current
+    if (bar) setBarRight(top.left + bar.offsetWidth > window.innerWidth - 12)
+  }, [showBar, shelf])
   // Re-render after table edits that change the DOM but not React state.
   const [, bump] = useReducer((n: number) => n + 1, 0)
 
@@ -238,7 +265,9 @@ export default function RichTextEditor({
   useEffect(() => {
     if (!imgSel) return
     function onDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) clearImageSelection()
+      // The toolbar may sit on the block's shelf, outside the root.
+      const target = e.target as Node
+      if (!rootRef.current?.contains(target) && !barRef.current?.contains(target)) clearImageSelection()
     }
     document.addEventListener('pointerdown', onDown)
     return () => document.removeEventListener('pointerdown', onDown)
@@ -308,7 +337,8 @@ export default function RichTextEditor({
   }
 
   function exec(command: string, value?: string) {
-    ref.current?.focus()
+    // The bar may have stayed up after a block setting took the focus.
+    if (document.activeElement !== ref.current) restoreSelection()
     document.execCommand(command, false, value)
     emit()
   }
@@ -576,12 +606,15 @@ export default function RichTextEditor({
           items={tableMenuItems(tableMenu.cell)}
         />
       )}
-      {(focused || link || picker) && (
-        // As wide as its buttons, not the text below.
+      {showBar && (
+        <ShelfOr on={onShelf && !!shelf}>
+        {/* As wide as its buttons, not the text below. */}
         <div
           ref={barRef}
           className={`${
-            floating ? `absolute bottom-full z-20 mb-1.5 w-max ${barRight ? 'right-0' : 'left-0'}` : 'relative mb-2 w-fit max-w-full'
+            onShelf && shelf
+              ? 'w-max max-w-full'
+              : `absolute bottom-full z-30 mb-1.5 w-max max-w-[min(42rem,calc(100vw-1.5rem))] ${barRight ? 'right-0' : 'left-0'}`
           } rounded-lg border border-gray-200/80 bg-white p-1 text-gray-600 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_6px_16px_-8px_rgba(15,23,42,0.25)]`}
         >
           <div className={`flex items-center gap-0.5 ${floating ? 'flex-nowrap' : 'flex-wrap'}`}>
@@ -697,6 +730,7 @@ export default function RichTextEditor({
             />
           )}
         </div>
+        </ShelfOr>
       )}
 
       {/* Kept outside the toolbar so it survives the blur when the OS file
@@ -727,6 +761,15 @@ export default function RichTextEditor({
       />
     </div>
   )
+}
+
+// Sent on the block's shelf when one of its text fields takes the focus.
+const FIELD_FOCUS = 'scormly-field-focus'
+
+// The formatting bar on the selected block's shelf (under its settings,
+// nearest the text), or in place.
+function ShelfOr({ on, children }: { on: boolean; children: ReactNode }) {
+  return on ? <BlockBar order={1}>{children}</BlockBar> : <>{children}</>
 }
 
 function Divider() {

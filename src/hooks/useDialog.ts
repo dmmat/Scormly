@@ -1,7 +1,12 @@
 import { useEffect, useRef, type RefObject } from 'react'
 
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+// Everything Tab can reach, media controls and frames included: the trap
+// wraps at the last of these, so one left out (a required video) would be
+// skipped for good.
+export const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), ' +
+  'iframe, video[controls], audio[controls], summary, [contenteditable]:not([contenteditable="false"]), ' +
+  '[tabindex]:not([tabindex="-1"])'
 
 // Modal dialog focus handling: move focus into the dialog on open, keep Tab
 // cycling inside it, close on Esc, and give focus back to whatever had it
@@ -18,7 +23,12 @@ export function useDialog(
     const root = ref.current
     if (!root) return
     const previous = document.activeElement as HTMLElement | null
-    const focusables = () => [...root.querySelectorAll<HTMLElement>(FOCUSABLE)]
+    // Only what Tab really stops at: not hidden (e.g. md-only controls) and
+    // not taken out of the order.
+    const focusables = () =>
+      [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+        (el) => el.tabIndex >= 0 && el.getClientRects().length > 0,
+      )
     if (focusContainer) root.focus()
     else (focusables()[0] ?? root).focus()
 

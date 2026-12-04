@@ -915,6 +915,28 @@ body {
 }
 /* Edge-to-edge bands: keep the outline inside the screen. */
 .blk-full.pv-commentable:is(:hover, :focus-within, .pv-comment-active) { outline-offset: -3px; }
+/* Editor: the frame of a wide / full-width block breaks out of the column
+   with it (blocks.css .blk-wide / .blk-full), so the block stays inside its
+   selection ring. Wide: the block's width plus the frame's 1rem sides. Full:
+   the page's width, no sides, the ring drawn inside (it would be clipped). */
+.blk-shell-wide {
+  --wide-w: min(calc(var(--page-w, 100%) - 3rem), calc(var(--col-w, 768px) + 20rem));
+  width: calc(var(--wide-w) + 2rem);
+  margin-left: calc(50% - (var(--wide-w) + 2rem) / 2);
+}
+.blk-shell-full {
+  width: var(--page-w, 100%);
+  margin-left: calc(50% - var(--page-w, 100%) / 2);
+  padding-inline: 0;
+  border-radius: 0;
+}
+@media (max-width: 639px) { .blk-shell-wide { width: auto; margin-left: 0; } }
+
+/* While commenting, the comments bar (absolute) is the block's last child: the
+   compact / custom bottom pull (blocks.css) stays on the content above it. */
+.pv-commentable:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :nth-last-child(2) {
+  margin-bottom: calc(-1 * var(--blk-pull));
+}
 .pv-comment-add { opacity: 0; transition: opacity 0.15s ease; }
 .pv-commentable:is(:hover, :focus-within, .pv-comment-active) .pv-comment-add { opacity: 1; }
 @media (hover: none) {

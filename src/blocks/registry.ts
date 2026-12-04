@@ -8,7 +8,7 @@ import { uid } from '../lib/id'
 import { translate } from '../i18n/I18nProvider'
 
 /** Basic-block groups of the add menu (labels: `common` cat<Name>). */
-export type BlockCategory = 'text' | 'media' | 'structure' | 'interactive' | 'assessment' | 'navigation'
+export type BlockCategory = 'text' | 'media' | 'structure' | 'dividers' | 'interactive' | 'assessment' | 'navigation'
 
 type DataOf<T extends BlockType> = BlockOfType<T>['data']
 
@@ -29,6 +29,9 @@ export interface BlockMeta<T extends BlockType = BlockType> {
   create: () => BlockOfType<T>
   /** Styles offered in the add menu; the first is the default (no overrides). */
   variants?: BlockVariant<T>[]
+  /** The add menu lists each style as its own item with a preview (one
+   *  click), in place of one item with style chips. */
+  variantsAsItems?: boolean
 }
 
 const baseSettings = { spacing: 'normal' as const }
@@ -581,14 +584,18 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockMeta<T> } = {
   },
   divider: {
     type: 'divider',
-    category: 'navigation',
+    category: 'dividers',
+    variantsAsItems: true,
     variants: [
       { id: 'solid' },
       { id: 'dashed', data: { style: 'dashed' } },
       { id: 'dotted', data: { style: 'dotted' } },
+      { id: 'double', data: { style: 'double' } },
       { id: 'gradient', data: { style: 'gradient' } },
+      { id: 'bar', data: { style: 'bar' } },
       { id: 'dots', data: { style: 'dots' } },
       { id: 'ornament', data: { style: 'ornament' } },
+      { id: 'arrow', data: { style: 'arrow' } },
       { id: 'wave', data: { style: 'wave' } },
       { id: 'label', data: { style: 'label', label: c('tplChapterLabel') } },
       { id: 'spacer', data: { style: 'spacer' } },
@@ -618,6 +625,7 @@ export const BLOCK_CATEGORIES: { category: BlockCategory }[] = [
   { category: 'text' },
   { category: 'media' },
   { category: 'structure' },
+  { category: 'dividers' },
   { category: 'interactive' },
   { category: 'assessment' },
   { category: 'navigation' },
