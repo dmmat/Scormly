@@ -71,7 +71,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
   },
   continue: {
     summary: 'Continue button / page gate.',
-    data: `{ mode: 'unrestricted' | 'restricted', label: string, nextCard?: boolean, newPage?: boolean }  // hides later blocks until clicked (restricted: locked until the quizzes, exercises, reflections and required videos above it on its page are done, and required to leave the lesson); newPage: true mid-lesson ends a page: the learner sees one page at a time and the button (or Next) opens the next one; as the lesson's last block it replaces the "Next lesson" card unless nextCard is true`,
+    data: `{ mode: 'unrestricted' | 'restricted', label: string, nextCard?: boolean, newPage?: boolean }  // hides later blocks until clicked (restricted: locked until the quizzes, exercises, reflections and required videos above it on its page are done (a quiz or exercise with requireCorrect: solved), and required to leave the lesson); newPage: true mid-lesson ends a page: the learner sees one page at a time and the button (or Next) opens the next one; as the lesson's last block it replaces the "Next lesson" card unless nextCard is true`,
   },
   divider: {
     summary: 'Horizontal separator.',
@@ -116,6 +116,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     data: `{
     passingScore: number,  // 0–100
     showAnswers?: boolean,  // reveal correct answers after submitting (default true)
+    requireCorrect?: boolean,  // the learner can't move on (Next, page breaks, restricted Continue, the next lesson) until every answer is right (100%); retries are unlimited
     questions: (
       | { id: string, type: 'single' | 'multiple', prompt: string, feedback?: string,
           options: { id: string, text: string, correct: boolean, feedback?: string }[] }
@@ -151,7 +152,8 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     items: { id: string, text: string, categoryId?: string }[],  // sequence: list items in the CORRECT order (shown shuffled); categories: categoryId = the item's correct category
     categories: { id: string, title: string }[],  // used in 'categories' mode
     passingScore: number,  // 0–100; score = % of items placed correctly
-    showAnswers?: boolean  // reveal correct positions/categories after submitting (default true)
+    showAnswers?: boolean,  // reveal correct positions/categories after submitting (default true)
+    requireCorrect?: boolean  // as on the quiz: hold the learner until it scores 100%
   }`,
   },
   fillBlanks: {
@@ -161,6 +163,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     mode: 'type' | 'select',  // type = text inputs; select = dropdowns listing every blank's canonical answer
     passingScore: number,  // 0–100; score = % of blanks answered correctly
     showAnswers?: boolean,  // default true
+    requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
     caseSensitive?: boolean  // default false
   }`,
   },
@@ -465,7 +468,8 @@ behaviour or a layout no block has.
 - **Continue gates**: a \`continue\` block in the middle of a lesson hides the
   blocks after it until the learner clicks it; split long lessons into parts
   with it. A \`restricted\` one also waits for the quizzes, exercises,
-  reflections and required videos above it (on its page). One at the very end
+  reflections and required videos above it (on its page); a quiz or exercise
+  with \`requireCorrect\` counts only once every answer is right. One at the very end
   of a lesson leads to the next lesson. With \`newPage: true\` it splits the
   lesson into pages shown one at a time instead of revealing the rest below.
 - **Units**: to organise many lessons, add \`units\` and give each lesson the

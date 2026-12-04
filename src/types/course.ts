@@ -520,6 +520,13 @@ export interface QuizData {
    * true when omitted (legacy quizzes).
    */
   showAnswers?: boolean
+  /**
+   * The learner can't move on (Next, page breaks, restricted Continue, the
+   * next lesson) until every answer is right (100%); they retry until then.
+   * Once solved it stays solved, even if a later retry scores less. Same on
+   * the ordering and fill-in-the-blanks blocks.
+   */
+  requireCorrect?: boolean
 }
 
 // ── Image hotspots ──────────────────────────────────────────────────────────
@@ -587,6 +594,8 @@ export interface OrderingData {
   passingScore: number
   /** Reveal correct positions/categories after submitting (default true). */
   showAnswers?: boolean
+  /** Hold the learner until it is solved, as QuizData.requireCorrect. */
+  requireCorrect?: boolean
 }
 
 export interface FillBlanksData {
@@ -599,6 +608,8 @@ export interface FillBlanksData {
   passingScore: number
   /** Reveal correct answers after submitting (default true). */
   showAnswers?: boolean
+  /** Hold the learner until it is solved, as QuizData.requireCorrect. */
+  requireCorrect?: boolean
   /** Compare typed answers case-sensitively (default false). */
   caseSensitive?: boolean
 }
@@ -787,10 +798,17 @@ export function isScoredBlock(block: Block): boolean {
 /** Blocks the learner has to finish before a restricted Continue below them
  *  unlocks: scored blocks, reflections and videos that require watching. */
 export function isTaskBlock(block: Block): boolean {
+  return isScoredBlock(block) || block.type === 'reflection' || isRequiredBlock(block)
+}
+
+/** Blocks that hold the learner whatever the gates: needed to leave the
+ *  lesson and to pass a page break below them. Videos that require watching
+ *  and scored blocks that require the right answers. */
+export function isRequiredBlock(block: Block): boolean {
   return (
-    isScoredBlock(block) ||
-    block.type === 'reflection' ||
-    (block.type === 'video' && !!block.data.requireWatch)
+    (block.type === 'video' && !!block.data.requireWatch) ||
+    ((block.type === 'quiz' || block.type === 'ordering' || block.type === 'fillBlanks') &&
+      !!block.data.requireCorrect)
   )
 }
 

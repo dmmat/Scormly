@@ -15,6 +15,7 @@ const preview: LocaleTable = {
     courseCompleteText: 'You have reached the end of the course.',
     review: 'Review the course',
     watchToContinue: 'Watch the video to continue.',
+    answerToContinue: 'Answer correctly to continue.',
 
     // Quiz
     submit: 'Submit answer',
@@ -54,6 +55,7 @@ const preview: LocaleTable = {
     courseCompleteText: 'Ви пройшли курс до кінця.',
     review: 'Переглянути курс',
     watchToContinue: 'Перегляньте відео, щоб продовжити.',
+    answerToContinue: 'Відповідайте правильно, щоб продовжити.',
 
     // Quiz
     submit: 'Відповісти',
@@ -93,6 +95,7 @@ const preview: LocaleTable = {
     courseCompleteText: 'Vous avez atteint la fin du cours.',
     review: 'Revoir le cours',
     watchToContinue: 'Regardez la vidéo pour continuer.',
+    answerToContinue: 'Répondez correctement pour continuer.',
 
     // Quiz
     submit: 'Valider la réponse',
@@ -132,6 +135,7 @@ const preview: LocaleTable = {
     courseCompleteText: 'Has llegado al final del curso.',
     review: 'Repasar el curso',
     watchToContinue: 'Mira el video para continuar.',
+    answerToContinue: 'Responde correctamente para continuar.',
 
     // Quiz
     submit: 'Enviar respuesta',
@@ -171,6 +175,7 @@ const preview: LocaleTable = {
     courseCompleteText: 'Sie haben das Ende des Kurses erreicht.',
     review: 'Kurs wiederholen',
     watchToContinue: 'Sehen Sie sich das Video an, um fortzufahren.',
+    answerToContinue: 'Antworten Sie richtig, um fortzufahren.',
 
     // Quiz
     submit: 'Antwort abgeben',

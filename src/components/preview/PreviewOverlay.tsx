@@ -11,7 +11,7 @@ import { BLOCK_REGISTRY } from '../../blocks/registry'
 import { useBlockWrapper } from '../../blocks/useBlockWrapper'
 import { usePageWidthVar } from '../../hooks/usePageWidthVar'
 import { themeStyle } from '../../theme/customTheme'
-import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, isScoredBlock, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
+import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, isRequiredBlock, isScoredBlock, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
 import { useReviewStore } from '../../store/reviewStore'
 import ReviewPanel from '../review/ReviewPanel'
 import { CommentIcon, useOpenComments } from '../review/reviewUi'
@@ -64,8 +64,9 @@ export default function PreviewOverlay() {
   // Clicked `continue` gates: blockId → true. Kept for the whole preview, like
   // the player remembers them (content past a passed gate stays open).
   const [continued, setContinued] = useState<Record<string, boolean>>({})
-  // Finished tasks (answered quizzes, reflections, watched required videos),
-  // for restricted gates and leaving a lesson; kept like `continued`.
+  // Finished tasks (answered quizzes, reflections, watched required videos;
+  // a quiz that requires the right answers once it is solved), for restricted
+  // gates and leaving a lesson; kept like `continued`.
   const [done, setDone] = useState<Record<string, boolean>>({})
   const markDone = useCallback((id: string) => setDone((d) => (d[id] ? d : { ...d, [id]: true })), [])
   // First block a Continue just revealed, brought into view after render.
@@ -178,13 +179,14 @@ export default function PreviewOverlay() {
 
   // Whether the learner may leave this lesson (Next / Finish, the next-lesson
   // card), as in the player: its restricted Continue gates passed and its
-  // required videos watched; with linear navigation and the quiz completion
-  // rule also every scored block answered. `passed` = the clicked gates.
+  // required blocks done (videos watched, quizzes solved); with linear
+  // navigation and the quiz completion rule also every scored block answered.
+  // `passed` = the clicked gates.
   function canLeaveLesson(passed: Record<string, boolean> = continued): boolean {
     const quizRule = settings?.navigation === 'linear' && settings?.completion === 'quiz'
     return (lesson?.blocks ?? []).every((b) => {
       if (b.type === 'continue' && b.data.mode === 'restricted') return !!passed[b.id]
-      if (b.type === 'video' && b.data.requireWatch) return !!done[b.id]
+      if (isRequiredBlock(b)) return !!done[b.id]
       if (quizRule && isScoredBlock(b)) return !!done[b.id]
       return true
     })
@@ -234,7 +236,7 @@ export default function PreviewOverlay() {
   }
 
   // A restricted Continue stays locked until every task above it on its page
-  // is done; a page break also waits for the page's required videos (like the
+  // is done; a page break also waits for the page's required blocks (like the
   // player).
   function continueLocked(block: Block): boolean {
     if (block.type !== 'continue' || !lesson) return false
@@ -243,7 +245,7 @@ export default function PreviewOverlay() {
     const onPage = pages[pageIndex] ?? []
     const above = onPage.slice(0, onPage.indexOf(block))
     return above.some((b) =>
-      restricted ? isTaskBlock(b) && !done[b.id] : b.type === 'video' && !!b.data.requireWatch && !done[b.id],
+      (restricted ? isTaskBlock(b) : isRequiredBlock(b)) && !done[b.id],
     )
   }
 

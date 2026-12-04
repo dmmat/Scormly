@@ -233,6 +233,7 @@ export default function OrderingBlock({
           blockId={block.id}
           passingScore={block.data.passingScore}
           showAnswers={block.data.showAnswers ?? true}
+          requireCorrect={!!block.data.requireCorrect}
           onChange={(change, key) => patch(change, key)}
         />
         </div>

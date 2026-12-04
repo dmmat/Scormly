@@ -1,5 +1,22 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useContext, useEffect, useId, useRef, useState } from 'react'
 import { useT } from '../../i18n/I18nProvider'
+import { PreviewDone, useMarkDone } from '../progress'
+
+// A scored block's progress in the preview: a submit counts as done (restricted
+// gates, leaving the lesson) when answered, or with requireCorrect only at
+// 100%. `gateNote`: the hint shown until then, in a preview lesson (the
+// player shows the same one).
+export function useScoredDone(blockId: string, requireCorrect = false) {
+  const { t } = useT('preview')
+  const markDone = useMarkDone()
+  const done = useContext(PreviewDone)
+  return {
+    gateNote: requireCorrect && done && !done[blockId] ? t('answerToContinue') : undefined,
+    finish(score: number) {
+      if (!requireCorrect || score >= 100) markDone(blockId)
+    },
+  }
+}
 
 // Submit button / score panel shared by the scored exercise previews
 // (quiz, ordering, fill in the blanks). The result sits in a persistent live
@@ -15,6 +32,7 @@ export default function ScoreResult({
   onSimulate,
   canPass = false,
   canFail = false,
+  gateNote,
 }: {
   submitted: boolean
   score: number
@@ -27,6 +45,9 @@ export default function ScoreResult({
   onSimulate?: (outcome: 'pass' | 'fail') => void
   canPass?: boolean
   canFail?: boolean
+  /** Why the learner can't move on yet (a quiz that requires the right
+   *  answers); inside the result so it is announced with it. */
+  gateNote?: string
 }) {
   const { t } = useT('preview')
   const submitRef = useRef<HTMLButtonElement>(null)
@@ -67,6 +88,7 @@ export default function ScoreResult({
           )}
         </div>
       )}
+      {!submitted && gateNote && <p className={gateClass}>{gateNote}</p>}
       <div role="status" aria-live="polite">
         {submitted && (
           <div className="rounded-lg border border-gray-200 bg-gray-50 p-5">
@@ -75,6 +97,7 @@ export default function ScoreResult({
               <span aria-hidden>{passed ? '✓ ' : '✗ '}</span>
               {passed ? t('passed') : t('failed')}
             </p>
+            {gateNote && <p className={`${gateClass} mt-3`}>{gateNote}</p>}
             <button
               ref={retryRef}
               type="button"
@@ -92,6 +115,9 @@ export default function ScoreResult({
     </>
   )
 }
+
+// Same look as a required video's hint (VideoPreview, the player's .video-gate).
+const gateClass = 'rounded-md bg-brand/[0.08] px-3 py-2 text-sm font-medium text-brand-dark'
 
 const chip =
   'inline-flex items-center gap-1.5 rounded-full border border-dashed px-3 py-1.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50'
