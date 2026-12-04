@@ -606,3 +606,17 @@ captions and larger text, in the builder preview and in the exported player alik
   footer has plain language links. Builder routes are unchanged.
 - 2026-11-13: **German interface**: `de` added to `LANGUAGES` (builder, landing at `/de`, release notes,
   chat scenarios, sample course); `tests/i18n.test.ts` covers it like the other languages.
+- 2026-12-04: **Custom block padding**: `settings.spacing: 'custom'` with `paddingTop` /
+  `paddingBottom` (whole px, 0–160, `PAD_MAX` / `padPx` in `blocks/styleClasses.ts`, mirrored in
+  the player). Block style popover → Padding → Custom shows a slider (4 px steps) and a number field
+  per side; picking Custom starts from the padding the block shows, picking a preset clears the
+  values. Without a background custom keeps compact's -1rem pull, so 0 = compact, 16 = normal,
+  44 = spacious. Rendered as `--blk-pt` / `--blk-pb` on `.blk-pad-custom`, which wins over panel defaults
+  and joined-panel seams. Segmented controls wrap their pills under the label when a row is narrow.
+- 2026-12-04: **Preview gates like the player**: the preview's Next / Finish and next-lesson card
+  use the player's rules (`canAdvanceHere` / `canLeaveLesson`): restricted Continue gates passed,
+  required videos watched, and with linear navigation + the quiz rule every scored block answered.
+  A Continue at the lesson end leads on only then. Clicked gates and finished tasks are kept for the
+  whole preview (the player remembers them too), and a required video shows the player's
+  "Watch the video to continue" hint until watched (`PreviewDone` context). The lesson menu stays
+  free in the preview so the author can always jump anywhere.

@@ -1,15 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
-import type { Block, BlockBackground, BlockSettings, BlockWidth } from '../../types/course'
+import type { Block, BlockBackground, BlockSpacing, BlockWidth } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
-import { BLOCK_BACKGROUNDS } from '../../blocks/styleClasses'
+import { BLOCK_BACKGROUNDS, PAD_MAX, padPx } from '../../blocks/styleClasses'
 import { IMAGE_ACCEPT, Segmented, useAssetUpload } from './controls'
 import { useAssetUrl } from '../../hooks/useAssetUrl'
 
-type Spacing = NonNullable<BlockSettings['spacing']>
-
 const MARGIN = 8 // px kept free around the popover at the edges of its area
+const COMPACT_PULL = 16 // px: the -1rem a block without a panel moves in by (blocks.css)
 const GAP = 6 // px between the toolbar button and the popover
 
 // The visible area the popover stays in: the canvas scroll container (so it
@@ -30,7 +29,8 @@ function boundsOf(anchor: HTMLElement): { top: number; bottom: number; left: num
   }
 }
 
-// Block format: a background from the theme palette and the inner padding.
+// Block format: a background from the theme palette, the width and the
+// padding (a preset, or custom top / bottom px with a slider and a field).
 // Floats over the block, anchored to the toolbar's palette button: below it,
 // or above when there's no room, always inside the viewport (it follows the
 // button while the canvas scrolls). Rendered in the themed builder root so
@@ -40,12 +40,15 @@ export default function BlockStylePopover({
   block,
   lessonId,
   anchorRef,
+  blockRef,
   onClose,
 }: {
   block: Block
   lessonId: string
   /** The toolbar button that opened the popover. */
   anchorRef: RefObject<HTMLElement | null>
+  /** The block's styled wrapper (its padding seeds the custom values). */
+  blockRef: RefObject<HTMLElement | null>
   onClose: () => void
 }) {
   const updateSettings = useCourseStore((s) => s.updateBlockSettings)
@@ -60,6 +63,24 @@ export default function BlockStylePopover({
   const upload = useAssetUpload('image', (path) =>
     updateSettings(lessonId, block.id, { background: 'image', backgroundImage: path }),
   )
+
+  function pickSpacing(v: BlockSpacing) {
+    if (v === spacing) return
+    if (v !== 'custom') {
+      updateSettings(lessonId, block.id, { spacing: v, paddingTop: undefined, paddingBottom: undefined })
+      return
+    }
+    // Custom starts from the padding the block shows now, so nothing jumps.
+    // Without a panel, custom 0 is as close as compact (its -1rem pull).
+    const el = blockRef.current
+    const cs = el ? getComputedStyle(el) : null
+    const pull = background === 'none' && spacing !== 'compact' ? COMPACT_PULL : 0
+    updateSettings(lessonId, block.id, {
+      spacing: 'custom',
+      paddingTop: padPx((cs ? parseFloat(cs.paddingTop) : 0) + pull),
+      paddingBottom: padPx((cs ? parseFloat(cs.paddingBottom) : 0) + pull),
+    })
+  }
 
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
 
@@ -217,19 +238,98 @@ export default function BlockStylePopover({
             ['full', t('width_fullBleed')],
           ]}
         />
-        <Segmented<Spacing>
+        <Segmented<BlockSpacing>
           label={t('padding')}
           value={spacing}
-          onChange={(v) => updateSettings(lessonId, block.id, { spacing: v })}
+          onChange={pickSpacing}
           options={[
             ['compact', t('pad_compact')],
             ['normal', t('pad_normal')],
             ['spacious', t('pad_spacious')],
+            ['custom', t('pad_custom')],
           ]}
         />
+        {spacing === 'custom' && (
+          <div className="space-y-2 rounded-lg bg-gray-50 px-3 py-2.5">
+            <PadField
+              label={t('padTop')}
+              unit={t('padUnit')}
+              value={padPx(block.settings.paddingTop)}
+              onChange={(v) => updateSettings(lessonId, block.id, { paddingTop: v }, `pad-top-${block.id}`)}
+            />
+            <PadField
+              label={t('padBottom')}
+              unit={t('padUnit')}
+              value={padPx(block.settings.paddingBottom)}
+              onChange={(v) => updateSettings(lessonId, block.id, { paddingBottom: v }, `pad-bottom-${block.id}`)}
+            />
+          </div>
+        )}
         <p className="text-xs leading-snug text-gray-500">{t('blockWidthHelp')}</p>
       </div>
     </div>,
     host,
+  )
+}
+
+// One custom padding value: a slider to drag (4 px steps) and a field to type
+// any whole px. While the field has focus it shows what is typed; the value
+// used is clamped to 0..PAD_MAX, and the field shows it again on blur.
+function PadField({
+  label,
+  unit,
+  value,
+  onChange,
+}: {
+  label: string
+  unit: string
+  value: number
+  onChange: (v: number) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <div className="flex items-center gap-3">
+      <span className="w-16 shrink-0 text-xs font-medium text-gray-500">{label}</span>
+      <input
+        type="range"
+        min={0}
+        max={PAD_MAX}
+        step={4}
+        value={value}
+        aria-label={label}
+        aria-valuetext={`${value} ${unit}`}
+        onChange={(e) => onChange(Number(e.target.value))}
+        className="h-2 min-w-0 flex-1 cursor-pointer accent-brand"
+      />
+      <span className="flex shrink-0 items-center gap-1">
+        <input
+          type="number"
+          min={0}
+          max={PAD_MAX}
+          step={1}
+          inputMode="numeric"
+          value={draft ?? String(value)}
+          aria-label={`${label} (${unit})`}
+          onFocus={(e) => {
+            setDraft(String(value))
+            e.currentTarget.select()
+          }}
+          onChange={(e) => {
+            const raw = e.target.value
+            const n = Number(raw)
+            if (raw.trim() === '' || !Number.isFinite(n)) {
+              setDraft(raw)
+              return
+            }
+            const v = padPx(n)
+            setDraft(n === v ? raw : String(v))
+            onChange(v)
+          }}
+          onBlur={() => setDraft(null)}
+          className="h-7 w-14 rounded-md border border-gray-300 bg-white px-1.5 text-center text-xs tabular-nums text-gray-900 outline-none focus:border-brand"
+        />
+        <span className="text-xs text-gray-500">{unit}</span>
+      </span>
+    </div>
   )
 }

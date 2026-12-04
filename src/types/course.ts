@@ -53,10 +53,17 @@ export type BlockBackground =
 
 export type BlockWidth = 'narrow' | 'normal' | 'wide' | 'full'
 
+/** Block padding preset, or 'custom' (BlockSettings.paddingTop / paddingBottom). */
+export type BlockSpacing = 'compact' | 'normal' | 'spacious' | 'custom'
+
 // Shared visual settings for a block (spacing, background, etc.).
 export interface BlockSettings {
   /** Inner padding of the block (most visible with a background). */
-  spacing?: 'compact' | 'normal' | 'spacious'
+  spacing?: BlockSpacing
+  /** With spacing 'custom': the padding above / below the content, in whole
+   *  px from 0 to PAD_MAX (a missing value is 0). Ignored by the presets. */
+  paddingTop?: number
+  paddingBottom?: number
   /** Background color of the block; 'none' (default) = transparent. */
   background?: BlockBackground
   /** Photo for background 'image' (assets/ path); dimmed so text stays readable. */

@@ -25,10 +25,20 @@ export function photoBackground(url: string): string {
   return `linear-gradient(rgb(10 12 20 / 0.55), rgb(10 12 20 / 0.62)), url("${url.replace(/"/g, '%22')}")`
 }
 
+/** Largest custom padding (settings.paddingTop / paddingBottom), in px. */
+export const PAD_MAX = 160
+
+/** A custom padding value as used: whole px from 0 to PAD_MAX, anything else
+ *  is 0. The player's padPx does the same. */
+export function padPx(value: unknown): number {
+  const n = typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0
+  return Math.min(PAD_MAX, Math.max(0, n))
+}
+
 /**
  * Wrapper attributes for a block: `blk` + padding class, plus `data-bg` when
  * the block has a background (neighbours with the same background are joined
- * into one panel by CSS).
+ * into one panel by CSS). Custom padding comes as --blk-pt / --blk-pb.
  */
 export function blockWrapperProps(
   settings: BlockSettings | undefined,
@@ -37,18 +47,28 @@ export function blockWrapperProps(
 ): {
   className: string
   'data-bg'?: BlockBackground
-  style?: { backgroundImage: string }
+  style?: CSSProperties
 } {
   const bg = settings?.background ?? 'none'
   const pad = settings?.spacing ?? 'normal'
   let className = `blk blk-pad-${pad}`
   const width = settings?.width ?? 'normal'
   if (width !== 'normal') className += ` blk-${width}`
-  if (bg === 'none') return { className }
-  className += ' blk-has-bg'
-  if (DARK_BACKGROUNDS.includes(bg)) className += ' blk-on-dark'
-  if (bg === 'image' && imageUrl) return { className, 'data-bg': bg, style: { backgroundImage: photoBackground(imageUrl) } }
-  return { className, 'data-bg': bg }
+  const style: CSSProperties & Record<string, string> = {}
+  if (pad === 'custom') {
+    style['--blk-pt'] = `${padPx(settings?.paddingTop)}px`
+    style['--blk-pb'] = `${padPx(settings?.paddingBottom)}px`
+  }
+  if (bg !== 'none') {
+    className += ' blk-has-bg'
+    if (DARK_BACKGROUNDS.includes(bg)) className += ' blk-on-dark'
+    if (bg === 'image' && imageUrl) style.backgroundImage = photoBackground(imageUrl)
+  }
+  return {
+    className,
+    ...(bg !== 'none' ? { 'data-bg': bg } : {}),
+    ...(Object.keys(style).length ? { style } : {}),
+  }
 }
 
 /** Classes for a table: full width, or fitted to its content and placed. */

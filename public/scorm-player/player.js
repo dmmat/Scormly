@@ -1504,7 +1504,15 @@
   // ── Block wrappers, entrance animations, lesson transitions ──────────────
   var BACKGROUNDS = { muted: 1, soft: 1, accent: 1, gradient: 1, dark: 1, image: 1 };
   var DARK_BG = { accent: 1, gradient: 1, dark: 1, image: 1 };
-  var PADDINGS = { compact: 1, normal: 1, spacious: 1 };
+  var PADDINGS = { compact: 1, normal: 1, spacious: 1, custom: 1 };
+  var PAD_MAX = 160;
+
+  // Custom padding in px: whole, 0..PAD_MAX, anything else 0 (as padPx in
+  // the builder's styleClasses.ts).
+  function padPx(v) {
+    var n = typeof v === 'number' && isFinite(v) ? Math.round(v) : 0;
+    return Math.min(PAD_MAX, Math.max(0, n));
+  }
 
   function blockAnimation() {
     if (motionReduced() || typeof IntersectionObserver === 'undefined') return 'none';
@@ -1517,16 +1525,21 @@
     return tr === 'slide' ? ' lesson-enter-slide-' + state.navDirection : ' lesson-enter-fade';
   }
 
-  // Panel styling (settings.background / spacing) + animation class. Blocks
+  // Panel styling (settings.background / spacing / custom padding) + animation class. Blocks
   // already revealed in this lesson (re-renders after a gate) don't animate again.
   function wrapBlock(b, el, anim) {
     var s = b.settings || {};
     var bg = BACKGROUNDS[s.background] ? s.background : null;
-    var cls = 'blk blk-pad-' + (PADDINGS[s.spacing] ? s.spacing : 'normal');
+    var pad = PADDINGS[s.spacing] ? s.spacing : 'normal';
+    var cls = 'blk blk-pad-' + pad;
     if (s.width === 'narrow' || s.width === 'wide' || s.width === 'full') cls += ' blk-' + s.width;
     if (bg) cls += ' blk-has-bg' + (DARK_BG[bg] ? ' blk-on-dark' : '');
     if (anim !== 'none' && !state.revealed[b.id]) cls += ' anim-' + anim;
     var w = h('div', { class: cls, 'data-bg': bg, 'data-block': b.id }, el);
+    if (pad === 'custom') {
+      w.style.setProperty('--blk-pt', padPx(s.paddingTop) + 'px');
+      w.style.setProperty('--blk-pb', padPx(s.paddingBottom) + 'px');
+    }
     // Photo panel: the image under a dimming gradient (same as the builder).
     if (bg === 'image' && s.backgroundImage) {
       w.style.backgroundImage = 'linear-gradient(rgb(10 12 20 / 0.55), rgb(10 12 20 / 0.62)), url("' +

@@ -31,7 +31,8 @@ export function Segmented<V extends string | number>({
   onChange: (v: V) => void
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex items-center gap-2">
+    // Wraps the pills under the label when a row is too narrow for both.
+    <div role="radiogroup" aria-label={label} className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
       <span className="text-xs font-medium text-gray-500">{label}</span>
       <span className="inline-flex rounded-lg bg-gray-100 p-0.5">
         {options.map(([v, text]) => {
