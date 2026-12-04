@@ -6,12 +6,12 @@ import BlockPreview from '../../preview/BlockPreview'
 import IntroView from '../../preview/IntroView'
 import A11yMenu from '../../preview/A11yMenu'
 import { A11yContext, a11yClasses, useA11yPrefs } from '../../preview/a11y'
-import { PreviewAuthorTools, PreviewProgress } from '../../preview/progress'
+import { PreviewAuthorTools, PreviewDone, PreviewProgress } from '../../preview/progress'
 import { BLOCK_REGISTRY } from '../../blocks/registry'
 import { useBlockWrapper } from '../../blocks/useBlockWrapper'
 import { usePageWidthVar } from '../../hooks/usePageWidthVar'
 import { themeStyle } from '../../theme/customTheme'
-import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
+import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, isScoredBlock, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
 import { useReviewStore } from '../../store/reviewStore'
 import ReviewPanel from '../review/ReviewPanel'
 import { CommentIcon, useOpenComments } from '../review/reviewUi'
@@ -61,9 +61,11 @@ export default function PreviewOverlay() {
   const [visited, setVisited] = useState<Record<number, boolean>>({})
   // Direction of the last lesson change, for the slide transition.
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
-  // Clicked `continue` gates: blockId → true (cleared on lesson change).
+  // Clicked `continue` gates: blockId → true. Kept for the whole preview, like
+  // the player remembers them (content past a passed gate stays open).
   const [continued, setContinued] = useState<Record<string, boolean>>({})
-  // Finished tasks (answered quizzes, reflections…), for restricted gates.
+  // Finished tasks (answered quizzes, reflections, watched required videos),
+  // for restricted gates and leaving a lesson; kept like `continued`.
   const [done, setDone] = useState<Record<string, boolean>>({})
   const markDone = useCallback((id: string) => setDone((d) => (d[id] ? d : { ...d, [id]: true })), [])
   // First block a Continue just revealed, brought into view after render.
@@ -160,8 +162,6 @@ export default function PreviewOverlay() {
     setMenuOpen(false)
     setIndex(Math.min(total - 1, Math.max(0, i)))
     setPage(0)
-    setContinued({})
-    setDone({})
   }
 
   function goPage(p: number) {
@@ -176,14 +176,45 @@ export default function PreviewOverlay() {
     setOnIntro(true)
   }
 
-  // Next page, else the next lesson (or the end). Like the header buttons
-  // elsewhere in the preview, it doesn't wait for restricted gates.
+  // Whether the learner may leave this lesson (Next / Finish, the next-lesson
+  // card), as in the player: its restricted Continue gates passed and its
+  // required videos watched; with linear navigation and the quiz completion
+  // rule also every scored block answered. `passed` = the clicked gates.
+  function canLeaveLesson(passed: Record<string, boolean> = continued): boolean {
+    const quizRule = settings?.navigation === 'linear' && settings?.completion === 'quiz'
+    return (lesson?.blocks ?? []).every((b) => {
+      if (b.type === 'continue' && b.data.mode === 'restricted') return !!passed[b.id]
+      if (b.type === 'video' && b.data.requireWatch) return !!done[b.id]
+      if (quizRule && isScoredBlock(b)) return !!done[b.id]
+      return true
+    })
+  }
+
+  // Whether Next may be used here: on a page ending in a page break, that
+  // break unlocked and the page's restricted gates passed; else leaving the
+  // lesson. Mirrors the player's canAdvanceHere.
+  function canAdvanceHere(): boolean {
+    if (lastPage) return canLeaveLesson()
+    const onPage = pages[pageIndex] ?? []
+    const pageBreak = onPage[onPage.length - 1]
+    return (
+      !continueLocked(pageBreak) &&
+      onPage.every((b) => b === pageBreak || b.type !== 'continue' || b.data.mode !== 'restricted' || !!continued[b.id])
+    )
+  }
+
+  // Next page, else the next lesson (or the end), once the learner may go on.
   function goNext() {
+    if (!canAdvanceHere()) return
     if (!lastPage) {
       const pageBreak = pages[pageIndex][pages[pageIndex].length - 1]
       setContinued((c) => ({ ...c, [pageBreak.id]: true }))
       return goPage(pageIndex + 1)
     }
+    leaveLesson()
+  }
+
+  function leaveLesson() {
     setDirection('next')
     if (index >= total - 1) setFinished(true)
     else goTo(index + 1)
@@ -200,8 +231,6 @@ export default function PreviewOverlay() {
     const i = Math.max(0, index - 1)
     setIndex(i)
     setPage(splitPages(course.lessons[i]?.blocks ?? []).length - 1)
-    setContinued({})
-    setDone({})
   }
 
   // A restricted Continue stays locked until every task above it on its page
@@ -221,7 +250,15 @@ export default function PreviewOverlay() {
   function handleContinue(blockId: string) {
     const blocks = lesson?.blocks ?? []
     const at = blocks.findIndex((b) => b.id === blockId)
-    if (at < 0 || at === blocks.length - 1) return goNext()
+    if (at < 0) return goNext()
+    // At the very end it leads on, once the lesson may be left (the click
+    // itself counts as passing it, like in the player).
+    if (at === blocks.length - 1) {
+      const passed = { ...continued, [blockId]: true }
+      setContinued(passed)
+      if (canLeaveLesson(passed)) leaveLesson()
+      return
+    }
     setContinued((c) => ({ ...c, [blockId]: true }))
     if (isPageBreak(blocks, at)) return goPage(pageIndex + 1)
     setRevealed(blocks[at + 1].id)
@@ -361,7 +398,8 @@ export default function PreviewOverlay() {
               <button
                 type="button"
                 onClick={goNext}
-                className={`${isLast ? 'btn-primary' : 'btn-secondary'} text-sm`}
+                disabled={!canAdvanceHere()}
+                className={`${isLast ? 'btn-primary' : 'btn-secondary'} text-sm disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 {isLast ? t('finish') : t('next')}
               </button>
@@ -418,6 +456,7 @@ export default function PreviewOverlay() {
           >
             <A11yContext.Provider value={{ captions: prefs.captions }}>
             <PreviewProgress.Provider value={markDone}>
+            <PreviewDone.Provider value={onIntro ? null : done}>
             <PreviewAuthorTools.Provider value>
               <div key={screenKey} className={transitionClass}>
                 {finished ? (
@@ -487,6 +526,7 @@ export default function PreviewOverlay() {
                       <NextCard
                         label={isLast ? t('finish') : td('nextLesson')}
                         title={isLast ? '' : course.lessons[index + 1]?.title ?? ''}
+                        disabled={!canLeaveLesson()}
                         onClick={goNext}
                       />
                     )}
@@ -494,6 +534,7 @@ export default function PreviewOverlay() {
                 ) : null}
               </div>
             </PreviewAuthorTools.Provider>
+            </PreviewDone.Provider>
             </PreviewProgress.Provider>
             </A11yContext.Provider>
           </main>
@@ -603,12 +644,24 @@ function BlockComments({ blockId, onPick }: { blockId: string; onPick: (blockId:
   )
 }
 
-function NextCard({ label, title, onClick }: { label: string; title: string; onClick: () => void }) {
+function NextCard({
+  label,
+  title,
+  disabled,
+  onClick,
+}: {
+  label: string
+  title: string
+  /** The lesson can't be left yet (gates, required videos, quiz rule). */
+  disabled?: boolean
+  onClick: () => void
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="group mt-16 flex w-full items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white px-6 py-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-md"
+      disabled={disabled}
+      className="group mt-16 flex w-full items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white px-6 py-5 text-left shadow-sm transition enabled:hover:-translate-y-0.5 enabled:hover:border-brand/40 enabled:hover:shadow-md disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span className="min-w-0">
         <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-brand-dark">{label}</span>
@@ -616,7 +669,7 @@ function NextCard({ label, title, onClick }: { label: string; title: string; onC
       </span>
       <span
         aria-hidden
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white transition group-hover:translate-x-1"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white transition group-enabled:group-hover:translate-x-1"
       >
         →
       </span>

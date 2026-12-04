@@ -1,14 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import type { PreviewProps } from '../types'
 import { useAssetUrl } from '../../hooks/useAssetUrl'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
 import { useA11yContext } from '../a11y'
 import Transcript from './Transcript'
-import { useMarkDone } from '../progress'
+import { PreviewDone, useMarkDone } from '../progress'
 
 export default function VideoPreview({ block }: PreviewProps<'video'>) {
   const { t } = useT('a11y')
+  const { t: tp } = useT('preview')
   const url = useAssetUrl(block.data.src)
   const poster = useAssetUrl(block.data.poster ?? '')
   const captionsUrl = useAssetUrl(block.data.captions ?? '')
@@ -18,6 +19,10 @@ export default function VideoPreview({ block }: PreviewProps<'video'>) {
   const markDone = useMarkDone()
   // Watching ~95% (or to the end) counts as watched, like the player.
   const watched = () => block.data.requireWatch && markDone(block.id)
+  // In a preview lesson a required video says so until it is watched (the
+  // player shows the same hint); Next stays locked meanwhile.
+  const done = useContext(PreviewDone)
+  const gate = !!block.data.requireWatch && !!done && !done[block.id]
 
   // `default` only applies when the track loads; keep an already-loaded track
   // in sync when the learner flips the "captions on by default" setting.
@@ -54,6 +59,11 @@ export default function VideoPreview({ block }: PreviewProps<'video'>) {
           />
         )}
       </video>
+      {gate && (
+        <p className="mt-2 rounded-md bg-brand/[0.08] px-3 py-2 text-sm font-medium text-brand-dark">
+          {tp('watchToContinue')}
+        </p>
+      )}
       <Transcript text={block.data.transcript} />
     </div>
   )

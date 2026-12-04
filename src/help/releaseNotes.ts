@@ -12,6 +12,31 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-padding-preview-gates',
+    items: {
+      en: [
+        'Custom padding: in a block’s style menu, choose “Custom” under Padding and set the space above and below the block in pixels (0–160), with a slider or by typing the number.',
+        'Preview works like the exported course: Next and the next-lesson card wait until required videos are watched (drag a video to the end to go on) and locked Continue buttons are passed. A hint under the video says what to do.',
+      ],
+      uk: [
+        'Власні відступи: у меню стилю блоку виберіть «Власні» у «Відступах» і задайте відступ зверху й знизу в пікселях (0–160) повзунком або числом.',
+        'Перегляд працює як експортований курс: «Далі» і картка наступного уроку чекають, поки обов’язкові відео переглянуті (щоб іти далі, перетягніть відео в кінець) і заблоковані кнопки «Продовжити» пройдені. Під відео з’являється підказка.',
+      ],
+      fr: [
+        'Espacement personnalisé : dans le menu de style d’un bloc, choisissez « Perso » sous Espacement et réglez l’espace au-dessus et au-dessous du bloc en pixels (0 à 160), au curseur ou en tapant la valeur.',
+        'L’aperçu fonctionne comme le cours exporté : Suivant et la carte de la leçon suivante attendent que les vidéos obligatoires soient vues (faites glisser la vidéo jusqu’à la fin pour avancer) et que les boutons Continuer verrouillés soient franchis. Un message sous la vidéo l’indique.',
+      ],
+      es: [
+        'Espaciado propio: en el menú de estilo de un bloque, elige «Propio» en Espaciado y ajusta el espacio encima y debajo del bloque en píxeles (0 a 160) con el control deslizante o escribiendo el número.',
+        'La vista previa funciona como el curso exportado: Siguiente y la tarjeta de la próxima lección esperan a que se vean los videos obligatorios (arrastra el video hasta el final para avanzar) y a que se superen los botones Continuar bloqueados. Un aviso bajo el video lo indica.',
+      ],
+      de: [
+        'Eigener Innenabstand: Wählen Sie im Stilmenü eines Blocks unter Innenabstand „Eigene“ und stellen Sie den Abstand über und unter dem Block in Pixeln (0–160) per Schieberegler oder Zahleneingabe ein.',
+        'Die Vorschau verhält sich wie der exportierte Kurs: Weiter und die Karte zur nächsten Lektion warten, bis Pflichtvideos angesehen (ziehen Sie das Video ans Ende, um weiterzukommen) und gesperrte Weiter-Schaltflächen passiert sind. Ein Hinweis unter dem Video sagt, was zu tun ist.',
+      ],
+    },
+  },
+  {
     id: '2026-11-19-cards-tables',
     date: '2026-11-19',
     items: {

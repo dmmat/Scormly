@@ -530,9 +530,15 @@ html[data-a11y-contrast] .sc-intro-split .sc-intro-text, html[data-a11y-contrast
 .blk-pad-spacious:not(.blk-has-bg) { padding-block: 1.75rem; }
 /* Compact without a panel: the block moves closer to its neighbours. The
    negative margins sit on the content, so they add to whatever gap the page
-   puts between blocks (editor, preview and player space them differently). */
-.blk-pad-compact:not(.blk-has-bg) > :first-child { margin-top: -1rem; }
-.blk-pad-compact:not(.blk-has-bg) > :last-child { margin-bottom: -1rem; }
+   puts between blocks (editor, preview and player space them differently).
+   Custom padding without a panel starts from there too: 0 is as close as
+   compact, 16px matches normal. */
+:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :first-child { margin-top: -1rem; }
+:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :last-child { margin-bottom: -1rem; }
+/* Custom padding (spacing 'custom'): the author's own top / bottom in px, set
+   inline as --blk-pt / --blk-pb. Explicit values win over the panel defaults
+   and over the seams of joined panels. */
+.blk.blk-pad-custom { padding-top: var(--blk-pt, 0px) !important; padding-bottom: var(--blk-pb, 0px) !important; }
 
 [data-bg="none"] { background-color: #fff; }
 [data-bg="muted"] { background-color: #f4f4f6; }

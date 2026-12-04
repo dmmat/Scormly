@@ -169,6 +169,7 @@ export interface CourseState {
     lessonId: string,
     blockId: string,
     settings: Partial<Block['settings']>,
+    coalesceKey?: string,
   ) => void
   deleteBlock: (lessonId: string, blockId: string) => void
   duplicateBlock: (lessonId: string, blockId: string) => void
@@ -496,12 +497,12 @@ export const useCourseStore = create<CourseState>((set, get) => {
         if (block) Object.assign(block.data, data)
       }, coalesceKey),
 
-    updateBlockSettings: (lessonId, blockId, settings) =>
+    updateBlockSettings: (lessonId, blockId, settings, coalesceKey) =>
       mutate((c) => {
         const lesson = findContainer(c, lessonId)
         const block = lesson?.blocks.find((b) => b.id === blockId)
         if (block) Object.assign(block.settings, settings)
-      }),
+      }, coalesceKey),
 
     deleteBlock: (lessonId, blockId) => {
       mutate((c) => {

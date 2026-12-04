@@ -44,6 +44,8 @@ export default function BlockShell({
   const [styleOpen, setStyleOpen] = useState(false)
   // The style popover floats over the block, anchored to this button.
   const styleButtonRef = useRef<HTMLButtonElement>(null)
+  // The block's styled wrapper: the popover reads its padding from it.
+  const blockRef = useRef<HTMLDivElement>(null)
   function toggleStyle() {
     setStyleOpen((v) => !v)
   }
@@ -170,10 +172,12 @@ export default function BlockShell({
           block={block}
           lessonId={lessonId}
           anchorRef={styleButtonRef}
+          blockRef={blockRef}
           onClose={() => setStyleOpen(false)}
         />
       )}
       <div
+        ref={blockRef}
         {...wrapper}
         className={`${wrapper.className}${joinPrev ? ' blk-join-top' : ''}${joinNext ? ' blk-join-bottom' : ''}`}
       >
