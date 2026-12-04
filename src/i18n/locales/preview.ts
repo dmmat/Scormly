@@ -16,6 +16,11 @@ const preview: LocaleTable = {
     review: 'Review the course',
     watchToContinue: 'Watch the video to continue.',
     answerToContinue: 'Answer correctly to continue.',
+    // Screen the preview shows the course on (author tool)
+    device: 'Screen',
+    device_desktop: 'Desktop',
+    device_tablet: 'Tablet',
+    device_phone: 'Phone',
 
     // Quiz
     submit: 'Submit answer',
@@ -56,6 +61,11 @@ const preview: LocaleTable = {
     review: 'Переглянути курс',
     watchToContinue: 'Перегляньте відео, щоб продовжити.',
     answerToContinue: 'Відповідайте правильно, щоб продовжити.',
+    // Screen the preview shows the course on (author tool)
+    device: 'Екран',
+    device_desktop: 'Комп’ютер',
+    device_tablet: 'Планшет',
+    device_phone: 'Телефон',
 
     // Quiz
     submit: 'Відповісти',
@@ -96,6 +106,11 @@ const preview: LocaleTable = {
     review: 'Revoir le cours',
     watchToContinue: 'Regardez la vidéo pour continuer.',
     answerToContinue: 'Répondez correctement pour continuer.',
+    // Screen the preview shows the course on (author tool)
+    device: 'Écran',
+    device_desktop: 'Ordinateur',
+    device_tablet: 'Tablette',
+    device_phone: 'Téléphone',
 
     // Quiz
     submit: 'Valider la réponse',
@@ -136,6 +151,11 @@ const preview: LocaleTable = {
     review: 'Repasar el curso',
     watchToContinue: 'Mira el video para continuar.',
     answerToContinue: 'Responde correctamente para continuar.',
+    // Screen the preview shows the course on (author tool)
+    device: 'Pantalla',
+    device_desktop: 'Escritorio',
+    device_tablet: 'Tableta',
+    device_phone: 'Teléfono',
 
     // Quiz
     submit: 'Enviar respuesta',
@@ -176,6 +196,11 @@ const preview: LocaleTable = {
     review: 'Kurs wiederholen',
     watchToContinue: 'Sehen Sie sich das Video an, um fortzufahren.',
     answerToContinue: 'Antworten Sie richtig, um fortzufahren.',
+    // Screen the preview shows the course on (author tool)
+    device: 'Bildschirm',
+    device_desktop: 'Desktop',
+    device_tablet: 'Tablet',
+    device_phone: 'Smartphone',
 
     // Quiz
     submit: 'Antwort abgeben',

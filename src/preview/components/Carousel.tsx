@@ -54,33 +54,32 @@ export default function Carousel({ images }: { images: ImageRef[] }) {
             />
           ))}
         </div>
-        {total > 1 && (
-          <>
-            <button type="button" className="sc-carousel-btn sc-prev" aria-label={t('prevSlide')} onClick={() => go(current - 1)}>
-              <Chevron dir="left" />
-            </button>
-            <button type="button" className="sc-carousel-btn sc-next" aria-label={t('nextSlide')} onClick={() => go(current + 1)}>
-              <Chevron dir="right" />
-            </button>
-          </>
-        )}
       </div>
       <div className="sc-carousel-foot">
         <p className="sc-carousel-caption" aria-live="polite">
           {images[current]?.caption || ''}
         </p>
+        {/* Over the image on wide screens, beside the dots on a phone (blocks.css). */}
         {total > 1 && (
-          <div className="sc-carousel-dots">
-            {images.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={t('goToSlide', { n: i + 1 })}
-                aria-current={i === current || undefined}
-                className={i === current ? 'is-active' : ''}
-                onClick={() => go(i)}
-              />
-            ))}
+          <div className="sc-carousel-nav">
+            <button type="button" className="sc-carousel-btn sc-prev" aria-label={t('prevSlide')} onClick={() => go(current - 1)}>
+              <Chevron dir="left" />
+            </button>
+            <div className="sc-carousel-dots">
+              {images.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  aria-label={t('goToSlide', { n: i + 1 })}
+                  aria-current={i === current || undefined}
+                  className={i === current ? 'is-active' : ''}
+                  onClick={() => go(i)}
+                />
+              ))}
+            </div>
+            <button type="button" className="sc-carousel-btn sc-next" aria-label={t('nextSlide')} onClick={() => go(current + 1)}>
+              <Chevron dir="right" />
+            </button>
           </div>
         )}
       </div>

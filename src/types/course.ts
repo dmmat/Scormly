@@ -338,13 +338,17 @@ export interface ContinueData {
 
 // ── Divider ──────────────────────────────────────────────────────────────────
 
-/** Lines (solid/dashed/dotted/gradient), decorative separators (dots,
- *  ornament, wave), a line with a centered text label, or empty space. */
+/** Lines (solid/dashed/dotted/double/gradient), a short accent bar,
+ *  decorative separators (dots, ornament, arrow, wave), a line with a
+ *  centered text label, or empty space. */
 export type DividerStyle =
   | 'solid'
   | 'dashed'
   | 'dotted'
+  | 'double'
   | 'gradient'
+  | 'bar'
+  | 'arrow'
   | 'dots'
   | 'ornament'
   | 'wave'

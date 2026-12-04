@@ -12,6 +12,46 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-preview-devices',
+    items: {
+      en: [
+        'Phone and tablet preview: the new switch at the top of the preview shows the course on a phone or a tablet drawn in the middle of the screen, laid out exactly as learners see it on that screen size. Navigation, the lessons menu and exercises work inside it, comments stay beside it, and your choice is remembered.',
+        'Courses read better on phones: the slider’s buttons sit under the picture instead of on it, sorting exercises put the list under each item, and Previous / Next in the preview header become arrows.',
+        'Fixes: a quiz or exercise answered all correctly no longer offers “Try again”, and the text under a heading now runs the full width like other text instead of a narrow column. In the editor a wide or full-width block now sits inside its selection frame. A panel made of several blocks with the same background comes in as one piece, without a white line between its parts, and the color picker of notes, cards and tables opens next to its button. A drop cap on a short paragraph stays inside its block. Another lesson opens in the editor at its top, not where you were in the previous one.',
+        'Editing no longer moves your text: a selected block’s settings and the formatting toolbar float above it instead of pushing the content down, and optional fields (a heading’s line above and subtitle, a note’s label, a quote’s author and role) appear only once you add them with their “+” button.',
+        'Dividers have their own group in the Add block menu, each style shown as it looks, so one click adds the one you want. New styles: double line, accent bar and arrow.',
+      ],
+      uk: [
+        'Перегляд на телефоні й планшеті: новий перемикач угорі перегляду показує курс на телефоні чи планшеті, намальованому посередині екрана, з тим самим розташуванням, яке студенти бачать на такому екрані. Навігація, меню уроків і вправи працюють і там, коментарі лишаються поруч, а вибір запам’ятовується.',
+        'Курси зручніші на телефоні: кнопки слайдера стоять під картинкою, а не на ній, у сортуванні список стоїть під кожним елементом, а «Назад» / «Далі» в шапці перегляду стають стрілками.',
+        'Виправлення: після повністю правильної відповіді на квіз чи вправу кнопки «Спробувати ще раз» більше немає, а текст під заголовком тепер іде на всю ширину, як інший текст, а не вузькою колонкою. У редакторі широкий блок і блок на всю ширину тепер повністю всередині своєї рамки виділення. Панель із кількох блоків з однаковим фоном з’являється цілком, без білої смуги між частинами, а вибір кольору в примітках, картках і таблицях відкривається біля своєї кнопки. Буквиця в короткому абзаці більше не виходить за межі блоку. Інший урок відкривається в редакторі з початку, а не там, де ви були в попередньому.',
+        'Редагування більше не зсуває текст: налаштування виділеного блоку й панель форматування висять над ним, а не штовхають вміст униз, а необов’язкові поля (рядок над заголовком і підзаголовок, напис зверху в примітці, автор і посада в цитаті) з’являються, лише коли ви додаєте їх кнопкою «+».',
+        'Розділювачі мають власну групу в меню «Додати блок», де кожен стиль показано таким, як він виглядає, тож потрібний додається одним кліком. Нові стилі: подвійна лінія, акцентна смужка і стрілка.',
+      ],
+      fr: [
+        'Aperçu sur téléphone et tablette : le nouveau sélecteur en haut de l’aperçu affiche le cours sur un téléphone ou une tablette dessinés au milieu de l’écran, avec la mise en page exacte que les apprenants voient sur cette taille d’écran. La navigation, le menu des leçons et les exercices y fonctionnent, les commentaires restent à côté et votre choix est mémorisé.',
+        'Les cours se lisent mieux sur téléphone : les boutons du carrousel sont sous l’image et non dessus, dans les exercices de tri la liste passe sous chaque élément, et Précédent / Suivant deviennent des flèches dans l’en-tête de l’aperçu.',
+        'Corrections : un quiz ou un exercice entièrement réussi ne propose plus « Réessayer », et le texte sous un titre occupe désormais toute la largeur comme le reste du texte, au lieu d’une colonne étroite. Dans l’éditeur, un bloc large ou pleine largeur tient désormais dans son cadre de sélection. Un panneau fait de plusieurs blocs au même fond apparaît d’un seul tenant, sans ligne blanche entre ses parties, et le choix de couleur des notes, cartes et tableaux s’ouvre à côté de son bouton. Une lettrine dans un paragraphe court reste dans son bloc. Une autre leçon s’ouvre dans l’éditeur en haut, et non là où vous étiez dans la précédente.',
+        'Modifier ne déplace plus votre texte : les réglages du bloc sélectionné et la barre de mise en forme flottent au-dessus au lieu de pousser le contenu, et les champs facultatifs (ligne au-dessus et sous-titre d’un titre, libellé d’une note, auteur et fonction d’une citation) n’apparaissent qu’une fois ajoutés avec leur bouton « + ».',
+        'Les séparateurs ont leur propre groupe dans le menu Ajouter un bloc, chaque style montré tel qu’il apparaît : un clic ajoute celui qu’il vous faut. Nouveaux styles : double trait, barre d’accent et flèche.',
+      ],
+      es: [
+        'Vista previa en teléfono y tableta: el nuevo selector en la parte superior de la vista previa muestra el curso en un teléfono o una tableta dibujados en el centro de la pantalla, con el diseño exacto que ven los alumnos en ese tamaño de pantalla. La navegación, el menú de lecciones y los ejercicios funcionan dentro, los comentarios quedan al lado y tu elección se recuerda.',
+        'Los cursos se leen mejor en el teléfono: los botones del carrusel están bajo la imagen y no encima, en los ejercicios de clasificación la lista pasa debajo de cada elemento, y Anterior / Siguiente se convierten en flechas en la cabecera de la vista previa.',
+        'Correcciones: un cuestionario o ejercicio respondido todo bien ya no ofrece «Intentar de nuevo», y el texto bajo un título ahora ocupa todo el ancho como el resto del texto, en lugar de una columna estrecha. En el editor, un bloque ancho o a todo el ancho ahora queda dentro de su marco de selección. Un panel de varios bloques con el mismo fondo aparece de una pieza, sin línea blanca entre sus partes, y el selector de color de notas, tarjetas y tablas se abre junto a su botón. Una letra capital en un párrafo corto se queda dentro de su bloque. Otra lección se abre en el editor desde arriba, no donde estabas en la anterior.',
+        'Editar ya no mueve el texto: los ajustes del bloque seleccionado y la barra de formato flotan encima en lugar de empujar el contenido, y los campos opcionales (línea encima y subtítulo de un título, etiqueta de una nota, autor y cargo de una cita) solo aparecen al añadirlos con su botón «+».',
+        'Los separadores tienen su propio grupo en el menú Añadir bloque, cada estilo mostrado tal como se ve, así que el que necesitas se añade con un clic. Nuevos estilos: línea doble, barra de acento y flecha.',
+      ],
+      de: [
+        'Vorschau auf Smartphone und Tablet: Der neue Umschalter oben in der Vorschau zeigt den Kurs auf einem Smartphone oder Tablet in der Mitte des Bildschirms, genau so angeordnet, wie Lernende ihn auf dieser Bildschirmgröße sehen. Navigation, Lektionsmenü und Übungen funktionieren darin, Kommentare bleiben daneben, und Ihre Auswahl wird gespeichert.',
+        'Kurse lesen sich auf dem Smartphone besser: Die Schaltflächen des Karussells liegen unter dem Bild statt darauf, in Sortierübungen steht die Liste unter jedem Eintrag, und Zurück / Weiter werden im Kopf der Vorschau zu Pfeilen.',
+        'Korrekturen: Ein komplett richtig beantwortetes Quiz oder eine Übung bietet kein „Erneut versuchen“ mehr an, und der Text unter einer Überschrift nutzt jetzt wie anderer Text die volle Breite statt einer schmalen Spalte. Im Editor liegt ein breiter oder seitenbreiter Block jetzt innerhalb seines Auswahlrahmens. Ein Feld aus mehreren Blöcken mit gleichem Hintergrund erscheint in einem Stück, ohne weiße Linie zwischen den Teilen, und die Farbauswahl von Hinweisen, Karten und Tabellen öffnet sich neben ihrer Schaltfläche. Eine Initiale in einem kurzen Absatz bleibt in ihrem Block. Eine andere Lektion öffnet sich im Editor oben, nicht dort, wo Sie in der vorherigen waren.',
+        'Bearbeiten verschiebt den Text nicht mehr: Die Einstellungen des gewählten Blocks und die Formatleiste schweben darüber, statt den Inhalt nach unten zu schieben, und optionale Felder (Zeile über und Untertitel einer Überschrift, Label eines Hinweises, Autor und Rolle eines Zitats) erscheinen erst, wenn Sie sie mit ihrer „+“-Schaltfläche hinzufügen.',
+        'Trenner haben eine eigene Gruppe im Menü „Block hinzufügen“, jeder Stil so gezeigt, wie er aussieht, sodass der passende mit einem Klick eingefügt ist. Neue Stile: Doppellinie, Akzentbalken und Pfeil.',
+      ],
+    },
+  },
+  {
     id: '2026-12-require-correct',
     items: {
       en: [

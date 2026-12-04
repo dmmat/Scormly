@@ -35,8 +35,11 @@ export default function A11yMenu({
     function onPointer(e: PointerEvent) {
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false)
     }
-    document.addEventListener('pointerdown', onPointer)
-    return () => document.removeEventListener('pointerdown', onPointer)
+    // The menu's own document and, in the preview's device frame, the app's
+    // around it (a click on the author bar).
+    const docs = [...new Set([wrapRef.current?.ownerDocument ?? document, document])]
+    docs.forEach((doc) => doc.addEventListener('pointerdown', onPointer))
+    return () => docs.forEach((doc) => doc.removeEventListener('pointerdown', onPointer))
   }, [open])
 
   function close() {
@@ -46,7 +49,8 @@ export default function A11yMenu({
 
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === 'Escape' && open) {
-      // Keep the preview dialog's own Esc handler (on document) from firing.
+      // Keep the preview dialog's own Esc handler (on document; a device
+      // frame forwards Esc from its document) from firing.
       e.stopPropagation()
       e.preventDefault()
       close()
@@ -61,7 +65,9 @@ export default function A11yMenu({
   ]
 
   return (
-    <div ref={wrapRef} className="relative" onKeyDown={onKeyDown}>
+    // On a phone the panel spans the header (the positioned ancestor) instead
+    // of hanging off the button, which would push it past the left edge.
+    <div ref={wrapRef} className="relative max-sm:static" onKeyDown={onKeyDown}>
       <button
         ref={buttonRef}
         type="button"
@@ -80,7 +86,7 @@ export default function A11yMenu({
         role="group"
         aria-label={t('menu')}
         hidden={!open}
-        className="absolute right-0 top-full z-20 mt-2 w-72 rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-900 shadow-lg"
+        className="absolute right-0 top-full z-20 mt-2 w-72 max-sm:inset-x-3 max-sm:w-auto rounded-lg border border-gray-200 bg-white p-4 text-sm text-gray-900 shadow-lg"
       >
         <fieldset>
           <legend className="mb-2 font-semibold">{t('textSize')}</legend>

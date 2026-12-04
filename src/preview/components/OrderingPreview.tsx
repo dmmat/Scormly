@@ -227,7 +227,8 @@ function ItemChip({
         </button>
       )}
       {ok !== undefined && <ResultMark ok={ok} />}
-      <span className="min-w-0 flex-1 text-gray-800">{item.text}</span>
+      {/* Keeps ~12rem for the text: on a narrow row the select wraps under it. */}
+      <span className="min-w-0 flex-[1_1_12rem] text-gray-800">{item.text}</span>
       {note && <span className="text-xs text-gray-500">{note}</span>}
       <select
         value={value ?? ''}

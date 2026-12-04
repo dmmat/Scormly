@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode, type TextareaHTMLAttributes } from 'react'
+import { createPortal } from 'react-dom'
+import { BlockBar } from './BlockBar'
 import { saveAsset, UnsupportedFormatError, toastUploadError, type AssetKind } from '../../lib/assets'
 
 // Small shared controls for block settings panels (shown while a block is
@@ -7,14 +9,41 @@ import { saveAsset, UnsupportedFormatError, toastUploadError, type AssetKind } f
 export const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'
 
 /** Settings strip shown under/over a selected block. */
+/** A block's settings row. In the editor it floats on the selected block's
+ *  shelf (BlockBar), over the block above, so the block itself never moves. */
 export function SettingsBar({ children }: { children: ReactNode }) {
   return (
-    <div
-      onClick={(e) => e.stopPropagation()}
-      className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-gray-200/80 bg-white/90 px-3 py-2.5 text-gray-700 shadow-sm backdrop-blur"
+    <BlockBar>
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-gray-200 bg-white px-3 py-2.5 text-gray-700 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_8px_20px_-8px_rgba(15,23,42,0.25)]"
+      >
+        {children}
+      </div>
+    </BlockBar>
+  )
+}
+
+/** True once `filled` has been true while the block is selected, until it is
+ *  deselected: an optional field emptied while being edited stays (removing
+ *  it would drop the focus, and the next Backspace would delete the block). */
+export function useStaysWhileSelected(selected: boolean, filled: boolean): boolean {
+  const [stays, setStays] = useState(false)
+  useEffect(() => setStays((s) => (selected ? s || filled : false)), [selected, filled])
+  return stays
+}
+
+/** "+ Subtitle": shows an optional field that is hidden while empty. */
+export function AddFieldButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="inline-flex h-8 items-center gap-1 rounded-md border border-dashed border-gray-300 px-2.5 text-xs font-medium text-gray-600 hover:border-brand hover:text-brand-dark"
     >
-      {children}
-    </div>
+      <span aria-hidden>+</span>
+      {label}
+    </button>
   )
 }
 
@@ -222,7 +251,10 @@ export function SwatchPicker<K extends string>({
           <span aria-hidden className="h-3.5 w-3.5 rounded-full border border-black/20" style={{ background: current ?? '#fff' }} />
         )}
       </button>
-      {at && (
+      {/* In the themed builder root (its swatches read the theme's colors),
+          outside the block: a transformed or blurred parent would otherwise
+          place this fixed popup relative to itself instead of the viewport. */}
+      {at && createPortal(
         <div
           ref={pop}
           role="radiogroup"
@@ -266,7 +298,8 @@ export function SwatchPicker<K extends string>({
               />
             </label>
           )}
-        </div>
+        </div>,
+        anchor.current?.closest('[data-theme]') ?? document.body,
       )}
     </>
   )

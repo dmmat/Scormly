@@ -1,4 +1,4 @@
-import { Fragment, useRef } from 'react'
+import { Fragment, useCallback, useLayoutEffect, useRef } from 'react'
 import {
   DndContext,
   KeyboardSensor,
@@ -47,12 +47,26 @@ export default function Workspace() {
   const introActive = useCourseStore((s) => s.activeLessonId === INTRO_ID)
   const contentWidth = useCourseStore((s) => s.course.settings?.contentWidth ?? DEFAULT_CONTENT_WIDTH)
   const typography = useCourseStore((s) => s.course.settings?.typography ?? 'modern')
-  const mainRef = useRef<HTMLElement>(null)
-  usePageWidthVar(mainRef)
+  const pageWidthRef = usePageWidthVar()
+  const mainRef = useRef<HTMLElement | null>(null)
+  const setMain = useCallback(
+    (el: HTMLElement | null) => {
+      mainRef.current = el
+      pageWidthRef(el)
+    },
+    [pageWidthRef],
+  )
+  // Another lesson (or the cover page) opens at its top, not at the scroll
+  // position of the one before. A layout effect: a block selected along with
+  // the lesson (a comment, a pre-export issue) still scrolls into view after.
+  const activeId = useCourseStore((s) => s.activeLessonId)
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0
+  }, [activeId])
 
   return (
     <main
-      ref={mainRef}
+      ref={setMain}
       data-tour="canvas"
       className={`canvas typo-${typography} flex-1 overflow-y-auto overflow-x-hidden`}
       style={{ '--col-w': `${CONTENT_WIDTH_PX[contentWidth]}px` } as React.CSSProperties}
@@ -61,7 +75,8 @@ export default function Workspace() {
       <div
         className="mx-auto px-4 py-6 sm:px-6 sm:py-12"
         // Lessons and the cover page share the course's content width (+ padding).
-        style={{ maxWidth: CONTENT_WIDTH_PX[contentWidth] + 48 }}
+        // --shelf-room: room for a selected first block's settings (BlockShell).
+        style={{ maxWidth: CONTENT_WIDTH_PX[contentWidth] + 48, marginTop: 'var(--shelf-room, 0px)' }}
       >
         {introActive ? (
           <IntroEditor>

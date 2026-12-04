@@ -1,16 +1,21 @@
-import { useEffect, type RefObject } from 'react'
+import { useCallback, useRef } from 'react'
 
 // Exposes the scroll container's inner width as the CSS variable --page-w, so
 // full-bleed content (full-width images, cover pages) can break out of the
 // centered content column: width: var(--page-w); margin-left: calc(50% - var(--page-w) / 2).
-export function usePageWidthVar(ref: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const el = ref.current
-    if (!el || typeof ResizeObserver === 'undefined') return
+// Returns a callback ref, so it follows the container when it is replaced
+// (the preview moves it into a device frame and back).
+export function usePageWidthVar(): (el: HTMLElement | null) => void {
+  const observer = useRef<ResizeObserver | null>(null)
+  return useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect()
+    observer.current = null
+    // The element's own window: it may live in a device frame.
+    const RO = el?.ownerDocument.defaultView?.ResizeObserver
+    if (!el || !RO) return
     const apply = () => el.style.setProperty('--page-w', `${el.clientWidth}px`)
     apply()
-    const ro = new ResizeObserver(apply)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [ref])
+    observer.current = new RO(apply)
+    observer.current.observe(el)
+  }, [])
 }

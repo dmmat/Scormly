@@ -8,7 +8,7 @@ import { IMAGE_ACCEPT, Segmented, useAssetUpload } from './controls'
 import { useAssetUrl } from '../../hooks/useAssetUrl'
 
 const MARGIN = 8 // px kept free around the popover at the edges of its area
-const COMPACT_PULL = 16 // px: the -1rem a block without a panel moves in by (blocks.css)
+const CUSTOM_PULL = 16 // px: custom padding without a panel moves in by this (--blk-pull, blocks.css)
 const GAP = 6 // px between the toolbar button and the popover
 
 // The visible area the popover stays in: the canvas scroll container (so it
@@ -70,15 +70,31 @@ export default function BlockStylePopover({
       updateSettings(lessonId, block.id, { spacing: v, paddingTop: undefined, paddingBottom: undefined })
       return
     }
-    // Custom starts from the padding the block shows now, so nothing jumps.
-    // Without a panel, custom 0 is as close as compact (its -1rem pull).
+    // Custom starts from the space the block shows now, so nothing jumps:
+    // its padding plus the content's own pull, as the learner sees it.
+    // Without a panel custom pulls in by CUSTOM_PULL, so that is added back.
     const el = blockRef.current
     const cs = el ? getComputedStyle(el) : null
-    const pull = background === 'none' && spacing !== 'compact' ? COMPACT_PULL : 0
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const panel = background !== 'none'
+    // A heading with an eyebrow or subtitle sits 0.75rem closer to what
+    // follows, and "spacious" adds no space below it (blocks.css,
+    // .sc-head-open). Worked out from the data rather than measured: the
+    // editor may show a field just added and still empty, which the learner
+    // won't see. With a panel it applies to custom as well; without one
+    // custom's pull replaces it.
+    const headOpen = !panel && block.type === 'heading' && !!(block.data.eyebrow || block.data.subtitle)
+    const padTop = cs ? parseFloat(cs.paddingTop) : 0
+    const padBottom = headOpen && spacing === 'spacious' ? 0 : cs ? parseFloat(cs.paddingBottom) : 0
+    // The content's own pull at each edge: compact without a panel, 1rem.
+    const compact = !panel && spacing === 'compact'
+    const pullTop = compact ? rem : 0
+    const pullBottom = compact ? rem : headOpen ? 0.75 * rem : 0
+    const add = panel ? 0 : CUSTOM_PULL
     updateSettings(lessonId, block.id, {
       spacing: 'custom',
-      paddingTop: padPx((cs ? parseFloat(cs.paddingTop) : 0) + pull),
-      paddingBottom: padPx((cs ? parseFloat(cs.paddingBottom) : 0) + pull),
+      paddingTop: padPx(padTop - pullTop + add),
+      paddingBottom: padPx(padBottom - pullBottom + add),
     })
   }
 

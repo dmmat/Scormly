@@ -77,8 +77,11 @@ export function HtmlFrame({ data, inert, onMissing }: { data: HtmlData; inert?: 
         ref.current?.contentWindow?.postMessage({ type: 'scormly:measure' }, '*')
       }
     }
-    window.addEventListener('message', onMessage)
-    return () => window.removeEventListener('message', onMessage)
+    // The page posts to its parent window: in the preview's device frame
+    // that is the frame's window, not the app's.
+    const win = hostRef.current?.ownerDocument.defaultView ?? window
+    win.addEventListener('message', onMessage)
+    return () => win.removeEventListener('message', onMessage)
   }, [])
 
   // The host stays mounted so the course look can be read before the page is built.

@@ -25,7 +25,7 @@ body {
 }
 .player-head-main { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
 .player-title { font-weight: 600; color: #111827; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.player-progress { font-size: 0.875rem; color: #9ca3af; }
+.player-progress { font-size: 0.875rem; color: #9ca3af; white-space: nowrap; }
 .player-nav { display: flex; gap: 0.5rem; }
 
 .player-body { flex: 1; overflow-x: clip; }
@@ -533,9 +533,12 @@ html[data-a11y-contrast] .sc-intro-split .sc-intro-text, html[data-a11y-contrast
    negative margins sit on the content, so they add to whatever gap the page
    puts between blocks (editor, preview and player space them differently).
    Custom padding without a panel starts from there too: 0 is as close as
-   compact, 16px matches normal. */
-:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :first-child { margin-top: -1rem; }
-:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :last-child { margin-bottom: -1rem; }
+   compact, 16px matches normal. Its pull is in px like the author's numbers,
+   so that holds at any text size (Aa); compact grows with the text. */
+.blk-pad-compact:not(.blk-has-bg) { --blk-pull: 1rem; }
+.blk-pad-custom:not(.blk-has-bg) { --blk-pull: 16px; }
+:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :first-child { margin-top: calc(-1 * var(--blk-pull)); }
+:is(.blk-pad-compact, .blk-pad-custom):not(.blk-has-bg) > :last-child { margin-bottom: calc(-1 * var(--blk-pull)); }
 /* Custom padding (spacing 'custom'): the author's own top / bottom in px, set
    inline as --blk-pt / --blk-pb. Explicit values win over the panel defaults
    and over the seams of joined panels. */
@@ -569,6 +572,9 @@ html[data-a11y-contrast] .sc-intro-split .sc-intro-text, html[data-a11y-contrast
 .blk[data-bg="accent"] + .blk[data-bg="accent"],
 .blk[data-bg="gradient"] + .blk[data-bg="gradient"],
 .blk[data-bg="dark"] + .blk[data-bg="dark"] {
+  /* The panel comes in as one (preview and player reveal it together): a
+     zoom would scale each part on its own and open seams, so it fades. */
+  --blk-in-zoom: sc-in-fade;
   margin-block-start: 0 !important;
   border-top-left-radius: 0;
   border-top-right-radius: 0;
@@ -579,6 +585,7 @@ html[data-a11y-contrast] .sc-intro-split .sc-intro-text, html[data-a11y-contrast
 .blk[data-bg="accent"]:has(+ .blk[data-bg="accent"]),
 .blk[data-bg="gradient"]:has(+ .blk[data-bg="gradient"]),
 .blk[data-bg="dark"]:has(+ .blk[data-bg="dark"]) {
+  --blk-in-zoom: sc-in-fade;
   margin-block-end: 0 !important;
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
@@ -725,7 +732,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .sc-gallery figcaption { margin-top: 0.4rem; text-align: center; font-size: 0.8rem; font-style: normal; color: #6b7280; }
 
 /* ── Carousel ───────────────────────────────────────────────────────────── */
-.sc-carousel { outline: none; }
+.sc-carousel { position: relative; outline: none; }
 .sc-carousel:focus-visible .sc-carousel-viewport { outline: 2px solid var(--brand-dark); outline-offset: 3px; }
 .sc-carousel-viewport {
   position: relative; overflow: hidden; touch-action: pan-y; user-select: none;
@@ -736,10 +743,15 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .sc-carousel-track { display: flex; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
 .sc-carousel-slide { flex: 0 0 100%; aspect-ratio: 16 / 10; }
 .sc-carousel-slide img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* Prev / next live in the foot with the dots (.sc-carousel-nav). On wider
+ * screens they are lifted over the middle of the image, placed from the
+ * carousel's top: a percentage margin is a share of the width, and half a
+ * 16:10 slide is width × 10 / 16 / 2. A phone keeps them in the foot, where
+ * they don't cover the slide. */
 .sc-carousel-btn {
-  position: absolute; top: 50%; z-index: 1;
-  display: flex; align-items: center; justify-content: center;
-  width: 2.75rem; height: 2.75rem; margin-top: -1.375rem; padding: 0;
+  position: absolute; top: 0; z-index: 1;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 2.75rem; height: 2.75rem; margin-top: calc(100% * 10 / 32 - 1.375rem); padding: 0;
   border: 0; border-radius: 9999px; cursor: pointer;
   background: rgb(255 255 255 / 0.92); color: #111827;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.2);
@@ -752,7 +764,26 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .sc-next { right: 0.875rem; }
 .sc-carousel-foot { display: flex; align-items: center; gap: 1rem; margin-top: 0.875rem; min-height: 1.5rem; }
 .sc-carousel-caption { flex: 1; margin: 0; font-size: 0.9rem; line-height: 1.5; color: #4b5563; }
+.sc-carousel-nav { display: contents; }
 .sc-carousel-dots { display: flex; gap: 0.375rem; margin-left: auto; }
+/* Full width: a 21:9 slide (the phone layout below has no overlay). */
+@media (min-width: 640px) {
+  .blk-full:not(.blk-has-bg) .sc-carousel-btn { margin-top: calc(100% * 9 / 42 - 1.375rem); }
+}
+@media (max-width: 639px) {
+  .sc-carousel-foot { flex-wrap: wrap; gap: 0 1rem; }
+  /* First and centered, so the buttons stay put whatever the caption's length. */
+  .sc-carousel-nav { display: flex; align-items: center; gap: 0.875rem; order: -1; margin: 0 auto 0.5rem; }
+  .sc-carousel-caption { flex-basis: 100%; }
+  .sc-carousel-dots { margin-left: 0; }
+  .sc-carousel-btn {
+    position: static; width: 2.25rem; height: 2.25rem; margin: 0;
+    border: 1px solid #e5e7eb; background: #fff;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+  }
+  .sc-carousel-btn:hover { background: #f3f4f6; transform: none; }
+  .sc-carousel-btn:focus-visible { outline-color: var(--brand-dark); }
+}
 .sc-carousel-dots button {
   width: 0.5rem; height: 0.5rem; padding: 0; border: 0; border-radius: 9999px; cursor: pointer;
   background: #d1d5db; transition: width 0.3s ease, background-color 0.3s ease;
@@ -982,6 +1013,9 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 /* ── Paragraph styles ───────────────────────────────────────────────────── */
 .sc-para-lead { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.4rem); line-height: 1.55; letter-spacing: -0.005em; }
 .sc-para-lead :is(p, .rich-text) { line-height: 1.55; }
+/* The paragraph holds its floated letter: a short one grows to the letter's
+   height instead of letting it hang into the space below the block. */
+.sc-para-dropcap p:first-child { display: flow-root; }
 .sc-para-dropcap p:first-child::first-letter {
   float: left; margin: 0.3rem 0.6rem 0 0; font-size: 3.6em; line-height: 0.82; font-weight: 800;
   color: var(--brand);
@@ -1002,17 +1036,31 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   height: 3px; border-radius: 3px;
   background: linear-gradient(90deg, transparent, var(--brand) 50%, transparent);
 }
+.sc-divider-double { border-top: 6px double #d1d5db; }
+/* A short bar in the theme color: a section accent rather than a rule. */
+.sc-divider-bar { width: 3.5rem; height: 4px; margin-inline: auto; border-radius: 4px; background: var(--brand); }
 .sc-divider-dots { display: flex; justify-content: center; gap: 0.9rem; padding: 0.5rem 0; }
 .sc-divider-dots span { width: 0.45rem; height: 0.45rem; border-radius: 9999px; background: var(--brand); }
 .sc-divider-dots span:nth-child(2) { opacity: 0.6; }
 .sc-divider-dots span:nth-child(3) { opacity: 0.3; }
 .sc-divider-ornament,
+.sc-divider-arrow,
 .sc-divider-label { display: flex; align-items: center; gap: 1rem; color: var(--brand); }
 .sc-divider-ornament::before, .sc-divider-ornament::after,
+.sc-divider-arrow::before, .sc-divider-arrow::after,
 .sc-divider-label::before, .sc-divider-label::after {
   content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.35;
 }
 .sc-divider-ornament span { font-size: 1.1rem; line-height: 1; }
+/* "Read on": a chevron in a ring between two lines (drawn in CSS). */
+.sc-divider-arrow > span {
+  display: flex; align-items: center; justify-content: center; flex: none;
+  width: 2rem; height: 2rem; border-radius: 9999px; border: 1.5px solid currentColor;
+}
+.sc-divider-arrow > span::before {
+  content: ""; width: 0.5rem; height: 0.5rem; margin-top: -0.25rem;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
 .sc-divider-label > span {
   padding: 0.3rem 0.9rem; border-radius: 9999px;
   border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
@@ -1025,11 +1073,11 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x center / 40px 14px;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x center / 40px 14px;
 }
-.blk-on-dark :is(.sc-divider-ornament, .sc-divider-label) { color: #fff; }
+.blk-on-dark :is(.sc-divider-ornament, .sc-divider-arrow, .sc-divider-label) { color: #fff; }
 .blk-on-dark .sc-divider-label > span { color: #fff; background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.4); }
-.blk-on-dark :is(.sc-divider-gradient, .sc-divider-wave, .sc-divider-dots span) { background-color: #fff; }
+.blk-on-dark :is(.sc-divider-gradient, .sc-divider-wave, .sc-divider-dots span, .sc-divider-bar) { background-color: #fff; }
 .blk-on-dark .sc-divider-gradient { background: linear-gradient(90deg, transparent, #fff 50%, transparent); }
-.blk-on-dark .sc-divider-line { border-top-color: rgb(255 255 255 / 0.4); }
+.blk-on-dark :is(.sc-divider-line, .sc-divider-double) { border-top-color: rgb(255 255 255 / 0.4); }
 
 /* ── Divider: spacer ────────────────────────────────────────────────────── */
 .sc-spacer { height: 3rem; }
@@ -1555,7 +1603,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 /* Left-aligned, a hairline runs from the eyebrow to the edge. */
 .sc-head-left .sc-head-eyebrow { display: flex; align-items: center; gap: 0.65rem; }
 .sc-head-left .sc-head-eyebrow::after { content: ""; flex: 1; height: 1px; background: color-mix(in srgb, currentColor 22%, transparent); }
-.sc-head-sub { margin: 0.6rem 0 0; max-width: 70ch; color: #4b5563; font-size: 1.05rem; line-height: 1.6; }
+.sc-head-sub { margin: 0.6rem 0 0; color: #4b5563; font-size: 1.05rem; line-height: 1.6; }
 /* A heading that opens a section (eyebrow or subtitle) stays close to what it
    introduces, and "spacious" on it means air above only. */
 .sc-head-open { margin-bottom: -0.75rem; }
@@ -1565,8 +1613,6 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .sc-head-sub[contenteditable], .sc-head-sub [contenteditable] { color: inherit; font-size: inherit; line-height: inherit; }
 .sc-head-sub :is(strong, b) { color: #1f2937; font-weight: 600; }
 .blk-on-dark .sc-head .sc-head-sub :is(strong, b) { color: inherit; }
-.sc-head-center .sc-head-sub { margin-inline: auto; }
-.sc-head-right .sc-head-sub { margin-left: auto; }
 .blk-on-dark .sc-head :is(.sc-head-eyebrow, .sc-head-sub) { color: #fff; }
 .blk-on-dark .sc-head .sc-head-sub { opacity: 0.85; }
 
@@ -1723,7 +1769,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .anim-fade, .anim-slide, .anim-zoom { opacity: 0; }
 .anim-fade.is-in { animation: sc-in-fade 0.7s ease-out both; }
 .anim-slide.is-in { animation: sc-in-slide 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-zoom.is-in { animation: sc-in-zoom 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-zoom.is-in { animation: var(--blk-in-zoom, sc-in-zoom) 0.75s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Lesson transitions (course setting lessonTransition). */
 @keyframes sc-lesson-fade { from { opacity: 0; } to { opacity: 1; } }
