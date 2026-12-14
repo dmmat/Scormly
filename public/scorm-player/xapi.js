@@ -15,7 +15,8 @@
    others (`progressed`, `answered`, objective results) deliberately do not.
    `completed` and `passed` are sent at most once per registration (the flags
    survive relaunches inside the resume state, and are set only once the LRS
-   has accepted the statement). A session carries at most one of passed /
+   has accepted the statement; one posted while the page unloads is looked
+   up in the LRS on the next launch). A session carries at most one of passed /
    failed (§9.3), so `failed` waits for the end of the session (a pass later
    in the same session replaces it) and never follows a `passed`.
    Statements go out one at a time in order; on unload whatever is still
@@ -51,6 +52,7 @@
   var CMI5_CATEGORY = { id: 'https://w3id.org/xapi/cmi5/context/categories/cmi5' };
   var MOVEON_CATEGORY = { id: 'https://w3id.org/xapi/cmi5/context/categories/moveon' };
   var SESSION_EXT = 'https://w3id.org/xapi/cmi5/context/extensions/sessionid';
+  var MASTERY_EXT = 'https://w3id.org/xapi/cmi5/context/extensions/masteryscore';
   var PROGRESS_EXT = 'https://w3id.org/xapi/cmi5/result/extensions/progress';
   var SUSPEND_STATE_ID = 'suspendData';
   var V = {
@@ -83,9 +85,14 @@
   var regSent = { completed: false, passed: false, failed: false };
   // Result statements waiting in the outbox or in flight (not yet accepted).
   var pending = { completed: false, passed: false, failed: false };
+  // Statement ids of result statements posted while the page unloaded: their
+  // response was never read, so the next launch asks the LRS (persisted, x5.u).
+  var unconfirmed = {};
   var failedScore = null;    // score of a fail to report when the session ends
   // Statements not yet handed to fetch, oldest first: { stmt, flag? }.
   var outbox = [];
+  // Statement ids of result statements handed to fetch, not yet answered.
+  var inFlight = {};
   // Resume state is written only after it has been read: a player that gave
   // up waiting for a slow handshake must not overwrite the saved blob first.
   var handshakeDone = false;
@@ -134,6 +141,12 @@
     ctx.contextActivities.category = cats;
     ctx.extensions = ctx.extensions || {};
     if (!ctx.extensions[SESSION_EXT]) ctx.extensions[SESSION_EXT] = sessionId;
+    // §9.6.3.2: passed / failed judged by the LMS's masteryScore must carry
+    // it (SCORM Cloud rejects them with a 403 otherwise).
+    if (opts && opts.mastery && launchData && typeof launchData.masteryScore === 'number'
+      && ctx.extensions[MASTERY_EXT] == null) {
+      ctx.extensions[MASTERY_EXT] = launchData.masteryScore;
+    }
     return ctx;
   }
 
@@ -159,7 +172,7 @@
   function resultStatement(passed, sc) {
     var res = { success: !!passed, duration: elapsed(), score: { scaled: sc.scaled } };
     if (typeof sc.raw === 'number') { res.score.raw = sc.raw; res.score.min = sc.min; res.score.max = sc.max; }
-    return statement(passed ? V.passed : V.failed, res, { cmi5: true, moveOn: true });
+    return statement(passed ? V.passed : V.failed, res, { cmi5: true, moveOn: true, mastery: true });
   }
 
   // Passed: once per registration, sent right away. Failed: remembered and
@@ -237,9 +250,14 @@
       // Queued before LaunchData arrived (the player stops waiting after a
       // timeout): a Browse / Review launch only gets terminated (§10.2.2).
       if (auMode() !== 'Normal' && stmt.verb !== V.terminated) { if (flag) pending[flag] = false; return; }
+      // Queued by a player that started before the saved flags were read.
+      if (flag && regSent[flag]) { pending[flag] = false; return; }
+      if (flag) inFlight[flag] = stmt.id;
       return post(stmt).then(function (ok) {
         if (!flag) return;
         pending[flag] = false;
+        delete inFlight[flag];
+        delete unconfirmed[flag];
         if (ok) { regSent[flag] = true; persistFlags(); }
       });
     });
@@ -247,17 +265,35 @@
 
   // The page is going away: post everything still waiting as one keepalive
   // batch (xAPI orders statements by timestamp, so the queue order holds).
-  // Its response can't be read any more, so its result flags are saved now.
+  // Its response can't be read any more, and neither can that of a statement
+  // still in flight: a result statement among them is not known to be stored
+  // (the LRS may reject it, the request may die with the page), so only its
+  // id is saved, and the next launch checks it (confirmUnloaded).
   function flushOutbox() {
     if (!active || !auth) return null;
     var items = outbox.splice(0);
-    // Result flags of these and of a statement still in flight.
     var flagged = false;
-    Object.keys(pending).forEach(function (f) {
-      if (pending[f]) { regSent[f] = true; pending[f] = false; flagged = true; }
-    });
+    items.forEach(function (it) { if (it.flag) { unconfirmed[it.flag] = it.stmt.id; flagged = true; } });
+    Object.keys(inFlight).forEach(function (f) { unconfirmed[f] = inFlight[f]; flagged = true; });
     if (flagged) persistFlags(true);
     return items.length ? post(items.map(function (it) { return it.stmt; })) : null;
+  }
+
+  // Did the result statements the last session posted while unloading reach
+  // the LRS? Stored: the flag is set. Anything else (not found, or the LRS
+  // won't say): the statement is sent again, as a duplicate is rejected or
+  // ignored by the LMS while a missing one leaves the course unfinished.
+  function confirmUnloaded() {
+    var flags = Object.keys(unconfirmed);
+    return Promise.all(flags.map(function (f) {
+      return fetch(endpoint + 'statements?statementId=' + encodeURIComponent(unconfirmed[f]), { headers: headers() })
+        .then(function (r) { return r.ok; })
+        .catch(function () { return false; })
+        .then(function (stored) {
+          delete unconfirmed[f];
+          if (stored) regSent[f] = true;
+        });
+    }));
   }
 
   // xAPI State API helpers, used for resume (suspendData). The state is scoped
@@ -282,11 +318,13 @@
   // Merge the sent flags into the player's JSON blob (key x5); non-JSON blobs
   // are stored as-is.
   function withFlags(str) {
-    if (!regSent.completed && !regSent.passed && !regSent.failed) return str;
+    var waiting = Object.keys(unconfirmed).length > 0;
+    if (!regSent.completed && !regSent.passed && !regSent.failed && !waiting) return str;
     try {
       var o = JSON.parse(str);
       if (o && typeof o === 'object' && !Array.isArray(o)) {
         o.x5 = { c: regSent.completed ? 1 : 0, p: regSent.passed ? 1 : 0, f: regSent.failed ? 1 : 0 };
+        if (waiting) o.x5.u = unconfirmed;
         return JSON.stringify(o);
       }
     } catch (e) { /* not JSON */ }
@@ -300,6 +338,12 @@
         regSent.completed = !!o.x5.c;
         regSent.passed = !!o.x5.p;
         regSent.failed = !!o.x5.f;
+        var u = o.x5.u;
+        if (u && typeof u === 'object') {
+          Object.keys(regSent).forEach(function (f) {
+            if (typeof u[f] === 'string' && !regSent[f]) unconfirmed[f] = u[f];
+          });
+        }
         delete o.x5;
         return JSON.stringify(o);
       }
@@ -367,6 +411,9 @@
       })
       .then(function (sd) {
         resumedSuspend = extractFlags(sd || '');
+        return confirmUnloaded();
+      })
+      .then(function () {
         resumeMissed = startedEarly;
         if (!resumeMissed) { handshakeDone = true; flushSuspend(); }
         // cmi5 §11: the LMS keeps the learner's language in an agent profile,
