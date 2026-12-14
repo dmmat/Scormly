@@ -126,7 +126,7 @@ export interface XapiFetchMock {
   calls: XapiCall[]
 }
 
-export function makeXapiFetch(opts: { launchData?: Record<string, unknown>; resumeBlob?: string; learnerPrefs?: Record<string, unknown>; statementResponse?: string; suspendDelayMs?: number } = {}): XapiFetchMock {
+export function makeXapiFetch(opts: { launchData?: Record<string, unknown>; resumeBlob?: string; learnerPrefs?: Record<string, unknown>; statementResponse?: string; suspendDelayMs?: number; statementLookupOk?: boolean } = {}): XapiFetchMock {
   const launchData = opts.launchData || {}
   const resumeBlob = opts.resumeBlob || ''
   const calls: XapiCall[] = []
@@ -149,6 +149,10 @@ export function makeXapiFetch(opts: { launchData?: Record<string, unknown>; resu
       return opts.suspendDelayMs
         ? new Promise<typeof res>((r) => setTimeout(() => r(res), opts.suspendDelayMs))
         : Promise.resolve(res)
+    }
+    // GET statements?statementId=…: is that statement stored?
+    if (url.indexOf('statementId=') >= 0) {
+      return Promise.resolve({ ok: opts.statementLookupOk !== false, json: () => Promise.resolve({}), text: () => Promise.resolve('') })
     }
     if (url.indexOf('/statements') >= 0 && method === 'POST' && opts.statementResponse != null) {
       const text = opts.statementResponse
@@ -215,10 +219,12 @@ export function loadXapi(opts: {
   course?: Record<string, unknown>
   statementResponse?: string
   suspendDelayMs?: number
+  /** Answer of the LRS when asked for a statement by id (default: stored). */
+  statementLookupOk?: boolean
   /** Shorten the player's 8 s wait for the launch handshake to this. */
   readyTimeoutMs?: number
 } = {}): LoadedXapi {
-  const { fetch, calls } = makeXapiFetch({ launchData: opts.launchData, resumeBlob: opts.resumeBlob, learnerPrefs: opts.learnerPrefs, statementResponse: opts.statementResponse, suspendDelayMs: opts.suspendDelayMs })
+  const { fetch, calls } = makeXapiFetch({ launchData: opts.launchData, resumeBlob: opts.resumeBlob, learnerPrefs: opts.learnerPrefs, statementResponse: opts.statementResponse, suspendDelayMs: opts.suspendDelayMs, statementLookupOk: opts.statementLookupOk })
   const readyTimeout = opts.readyTimeoutMs
   const timer = (fn: () => void, ms?: number) => setTimeout(fn, readyTimeout != null && ms === 8000 ? readyTimeout : ms)
   const win: Record<string, unknown> = {

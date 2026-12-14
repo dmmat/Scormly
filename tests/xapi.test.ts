@@ -9,6 +9,7 @@ const CMI5_CAT = 'https://w3id.org/xapi/cmi5/context/categories/cmi5'
 const MOVEON_CAT = 'https://w3id.org/xapi/cmi5/context/categories/moveon'
 const PROGRESS_EXT = 'https://w3id.org/xapi/cmi5/result/extensions/progress'
 const SESSION_EXT = 'https://w3id.org/xapi/cmi5/context/extensions/sessionid'
+const MASTERY_EXT = 'https://w3id.org/xapi/cmi5/context/extensions/masteryscore'
 
 const V = {
   initialized: 'http://adlnet.gov/expapi/verbs/initialized',
@@ -739,5 +740,94 @@ describe('xAPI: LMS that drops statements with a 200', () => {
     await wait()
     expect(warn).not.toHaveBeenCalled()
     warn.mockRestore()
+  })
+})
+
+describe('xAPI: masteryScore context extension (cmi5 §9.6.3.2)', () => {
+  test('passed / failed carry the LaunchData masteryScore, completed does not', async () => {
+    const run = async (raw: number) => {
+      const { SCORM, statements, wait } = loadXapi({
+        params: defaultLaunch(),
+        launchData: { launchMode: 'Normal', masteryScore: 0.8 },
+      })
+      SCORM.init()
+      await wait()
+      SCORM.setScore(raw, 0, 100)
+      SCORM.report(true, raw >= 80 ? 'passed' : 'failed')
+      SCORM.finish()
+      await wait()
+      return statements()
+    }
+    const passedRun = await run(90)
+    expect(passedRun.find((s) => s.verb.id === V.passed)?.context?.extensions?.[MASTERY_EXT]).toBe(0.8)
+    const completed = passedRun.find((s) => s.verb.id === V.completed)
+    expect(completed?.context?.extensions && MASTERY_EXT in completed.context.extensions).toBe(false)
+    const failedRun = await run(50)
+    expect(failedRun.find((s) => s.verb.id === V.failed)?.context?.extensions?.[MASTERY_EXT]).toBe(0.8)
+  })
+
+  test('is left out when the LMS sent no masteryScore', async () => {
+    const { SCORM, statements, wait } = loadXapi({ params: defaultLaunch(), launchData: { launchMode: 'Normal' } })
+    SCORM.init()
+    await wait()
+    SCORM.setScore(90, 0, 100)
+    await wait()
+    const passed = statements().find((s) => s.verb.id === V.passed)
+    expect(passed).toBeTruthy()
+    expect(passed?.context?.extensions && MASTERY_EXT in passed.context.extensions).toBe(false)
+  })
+})
+
+describe('xAPI: result statements posted while the page unloads', () => {
+  test('are saved as unconfirmed, not as sent', async () => {
+    const { SCORM, statements, stateCalls, wait } = loadXapi({
+      params: defaultLaunch(),
+      launchData: { launchMode: 'Normal', masteryScore: 0.5 },
+    })
+    SCORM.init()
+    await wait()
+    SCORM.setSuspend('{"l":1}')
+    SCORM.setScore(90, 0, 100)
+    SCORM.finish(true)
+    await wait()
+    const passed = statements().find((s) => s.verb.id === V.passed) as unknown as { id: string }
+    const puts = stateCalls().filter((c) => c.method === 'PUT')
+    const saved = JSON.parse(String(puts[puts.length - 1].body)) as { x5: { p: number; u: Record<string, string> } }
+    expect(saved.x5.p).toBe(0)
+    expect(saved.x5.u.passed).toBe(passed.id)
+  })
+
+  const resumeBlob = JSON.stringify({ l: 1, x5: { c: 0, p: 0, f: 0, u: { passed: 'abc-123' } } })
+
+  test('next launch: found in the LRS, so not sent again', async () => {
+    const { SCORM, calls, statements, wait } = loadXapi({
+      params: defaultLaunch(),
+      launchData: { launchMode: 'Normal', masteryScore: 0.5 },
+      resumeBlob,
+    })
+    SCORM.init()
+    await wait()
+    expect(calls.some((c) => c.method === 'GET' && c.url.indexOf('statements?statementId=abc-123') >= 0)).toBe(true)
+    expect(SCORM.getSuspend()).toBe('{"l":1}')
+    SCORM.setScore(90, 0, 100)
+    await wait()
+    expect(statements().some((s) => s.verb.id === V.passed)).toBe(false)
+  })
+
+  test('next launch: not in the LRS, so sent again', async () => {
+    const { SCORM, statements, stateCalls, wait } = loadXapi({
+      params: defaultLaunch(),
+      launchData: { launchMode: 'Normal', masteryScore: 0.5 },
+      resumeBlob,
+      statementLookupOk: false,
+    })
+    SCORM.init()
+    await wait()
+    SCORM.setSuspend('{"l":1}')
+    SCORM.setScore(90, 0, 100)
+    await wait()
+    expect(statements().filter((s) => s.verb.id === V.passed).length).toBe(1)
+    const puts = stateCalls().filter((c) => c.method === 'PUT')
+    expect(JSON.parse(String(puts[puts.length - 1].body)).x5).toEqual({ c: 0, p: 1, f: 0 })
   })
 })
