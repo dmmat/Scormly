@@ -1,0 +1,75 @@
+// Guards for the course-wide lesson header settings and the explanations for
+// right / wrong answers: the AI guide and the player must name the same values
+// as the types, and junk from a hand-edited project.json must stay harmless.
+
+import { describe, test, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { buildAgentGuide } from '../src/lib/agentGuide'
+import { repairCourse } from '../src/lib/repairCourse'
+import {
+  LESSON_HEADER_STYLES, answerFeedback, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, type Course,
+} from '../src/types/course'
+
+const course = { id: 'c', title: 't', description: '', theme: 'rose', settings: { completion: 'view', scored: false, passingScore: 80, navigation: 'free' }, lessons: [] } as unknown as Course
+const md = buildAgentGuide(course)
+
+describe('AGENTS.md and the player agree with the types', () => {
+  test('lessonHeader lists exactly LESSON_HEADER_STYLES', () => {
+    const line = md.split('\n').find((l) => l.trim().startsWith('lessonHeader?:'))!
+    const documented = [...line.split('//')[0].matchAll(/'([a-z]+)'/g)].map((m) => m[1])
+    expect(documented).toEqual(LESSON_HEADER_STYLES)
+  })
+  test('align / size / number documented', () => {
+    expect(md).toContain("lessonHeaderAlign?: 'left' | 'center'")
+    expect(md).toContain("lessonHeaderSize?: 'small' | 'normal' | 'large'")
+    expect(md).toContain('lessonHeaderNumber?: boolean')
+  })
+  test('feedbackCorrect / feedbackIncorrect on every question type and both exercise blocks', () => {
+    for (const t of ["'single' | 'multiple'", "'matching'", "'sequence'", "'fillBlanks', prompt"]) {
+      const line = md.split('\n').find((l) => l.includes(`type: ${t}`))!
+      expect(line, t).toContain('feedbackCorrect?: string, feedbackIncorrect?: string')
+    }
+    expect(md.match(/feedbackCorrect\?: string, feedbackIncorrect\?: string {2}\/\/ optional explanation shown with the result/g)?.length).toBe(2)
+  })
+  test('player mirrors the TS lesson header rules', () => {
+    const player = readFileSync('public/scorm-player/player.js', 'utf8')
+    const arr = player.match(/lessonHeader: \[([^\]]+)\]\.indexOf/)![1]
+    expect(['plain', ...[...arr.matchAll(/'([a-z]+)'/g)].map((m) => m[1])]).toEqual(LESSON_HEADER_STYLES)
+  })
+})
+
+describe('junk values from a hand-edited project.json', () => {
+  const junk: unknown[] = [123, ['band'], { a: 1 }, null, true, '', 'centered', 'card', '<script>x</script>']
+  test('repairCourse keeps the junk and reports nothing', () => {
+    for (const v of junk) {
+      const { course: c, fixes } = repairCourse({
+        id: 'c', title: 't', settings: { lessonHeader: v, lessonHeaderAlign: v, lessonHeaderSize: v, lessonHeaderNumber: v },
+        lessons: [{ id: 'l', title: 'L', status: 'draft', blocks: [
+          { id: 'b', type: 'fillBlanks', settings: {}, data: { text: '[a]', mode: 'type', passingScore: 80, feedbackCorrect: v, feedbackIncorrect: v, feedback: v } },
+        ] }],
+      })
+      expect(fixes).toEqual([])
+      expect(c.settings!.lessonHeader).toEqual(v)
+      expect((c.lessons[0].blocks[0].data as unknown as Record<string, unknown>).feedbackCorrect).toEqual(v)
+    }
+  })
+  test('helpers render junk safely', () => {
+    for (const v of junk) {
+      const s = { lessonHeader: v, lessonHeaderAlign: v, lessonHeaderSize: v, lessonHeaderNumber: v } as never
+      expect(LESSON_HEADER_STYLES).toContain(lessonHeaderStyle(s))
+      expect(lessonHeaderClass(s)).toMatch(/^sc-lhead sc-lhead-[a-z]+( sc-lhead-center)?( sc-lhead-(sm|lg))?$/)
+      expect(typeof lessonNumberShown(s)).toBe('boolean')
+      expect(typeof answerFeedback({ feedbackCorrect: v, feedbackIncorrect: v, feedback: v } as never, true)).toBe('string')
+    }
+    expect(lessonHeaderStyle({ lessonHeader: 'centered' as never })).toBe('plain')
+    expect(lessonHeaderStyle({ lessonHeader: 'card' as never })).toBe('plain')
+    expect(lessonHeaderStyle({ lessonHeader: 'toString' as never })).toBe('plain')
+  })
+  test('fallback rule', () => {
+    expect(answerFeedback({ feedback: ' old ' }, true)).toBe('old')
+    expect(answerFeedback({ feedback: 'old', feedbackCorrect: 'new' }, true)).toBe('new')
+    expect(answerFeedback({ feedback: 'old', feedbackCorrect: 'new' }, false)).toBe('old')
+    // an empty own text hides the older one (the editor writes '' when a field is cleared)
+    expect(answerFeedback({ feedback: 'old', feedbackCorrect: '' }, true)).toBe('')
+  })
+})

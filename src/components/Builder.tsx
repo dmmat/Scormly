@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Header from './layout/Header'
+import { warmExportChunks } from '../export/runExport'
 import Sidebar from './layout/Sidebar'
 import Workspace from './layout/Workspace'
 import WelcomeScreen from './welcome/WelcomeScreen'
@@ -51,6 +52,16 @@ export default function Builder() {
     if (demo && !useCourseStore.getState().directoryHandle) openSample()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo])
+  // Once the editor has settled, fetch what an export needs (see warmExportChunks).
+  useEffect(() => {
+    // Safari has no requestIdleCallback.
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(warmExportChunks, 3000)
+      return () => clearTimeout(timer)
+    }
+    const id = requestIdleCallback(warmExportChunks, { timeout: 10000 })
+    return () => cancelIdleCallback(id)
+  }, [])
   // Try to restore the project named in the URL (after a page refresh / shared link).
   const [restoring, setRestoring] = useState(true)
 

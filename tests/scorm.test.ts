@@ -484,6 +484,12 @@ describe('SCORM: LMS compatibility', () => {
     const { SCORM } = loadScorm('2004', { 'cmi.scaled_passing_score': '0.8' })
     SCORM.init()
     expect(SCORM.getLmsMastery()).toBe(80)
+    // 0.55 * 100 is 55.00000000000001: a learner with exactly 55% must pass.
+    for (const [raw, pct] of [['0.55', 55], ['0.56', 56], ['0.07', 7], ['0.28', 28], ['0.705', 70.5]] as const) {
+      const lms = loadScorm('2004', { 'cmi.scaled_passing_score': raw })
+      lms.SCORM.init()
+      expect(lms.SCORM.getLmsMastery()).toBe(pct)
+    }
     const none = loadScorm('2004')
     none.SCORM.init()
     expect(none.SCORM.getLmsMastery()).toBe(null)

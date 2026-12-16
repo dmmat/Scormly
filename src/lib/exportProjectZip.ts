@@ -2,7 +2,7 @@ import type JSZip from 'jszip'
 import { loadJSZip } from './zip'
 import type { Course } from '../types/course'
 import { useCourseStore } from '../store/courseStore'
-import { addAssets, downloadZip, sanitize } from '../export/packageCommon'
+import { addAssets, downloadZip, sanitize, zipFileOptions } from '../export/packageCommon'
 import { AGENT_GUIDE_FILE, buildAgentGuide } from './agentGuide'
 import { extForMime } from './assets'
 import { readUserInstructions, USER_INSTRUCTIONS_FILE } from './userInstructions'
@@ -26,7 +26,7 @@ export async function buildProjectZip(
   // project.json stays small enough to read and edit.
   const { json, files } = extractDataUrls(JSON.stringify(course, null, 2))
   zip.file('project.json', json)
-  for (const [path, bytes] of files) zip.file(path, bytes)
+  for (const [path, bytes] of files) zip.file(path, bytes, zipFileOptions(path))
   zip.file(AGENT_GUIDE_FILE, buildAgentGuide(course))
   zip.file(USER_INSTRUCTIONS_FILE, await readUserInstructions(directoryHandle))
   if (threads.length) zip.file(COMMENTS_FILE, serializeComments(threads))

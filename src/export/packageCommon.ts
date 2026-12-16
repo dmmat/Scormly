@@ -104,11 +104,36 @@ async function addDir(
       )
     } else if (isShipped(path, referenced, dirs)) {
       const file = await (child as FileSystemFileHandle).getFile()
-      zip.file(path, file)
+      addMedia(zip, path, file)
       paths.push(path)
     }
   }
   return paths
+}
+
+// Who is told how far the .zip being built is (0–100): the export toast.
+let progressListener: ((percent: number) => void) | null = null
+export function onZipProgress(listener: ((percent: number) => void) | null): void {
+  progressListener = listener
+}
+
+// Sizes of the media added to a zip (bytes by path), for a progress bar that
+// follows the amount of data. Text files (player, manifest) count as SMALL_FILE.
+const mediaSizes = new WeakMap<JSZip, Map<string, number>>()
+const SMALL_FILE = 20_000
+function addMedia(zip: JSZip, path: string, data: Blob): void {
+  zip.file(path, data, zipFileOptions(path))
+  let sizes = mediaSizes.get(zip)
+  if (!sizes) mediaSizes.set(zip, (sizes = new Map()))
+  sizes.set(path, data.size)
+}
+
+// Video, audio, photos and archives are compressed already: deflating them
+// again only costs time (minutes on a course with large videos), so they are
+// stored as they are. Text, SVG and uncompressed formats still get deflated.
+const STORED = /\.(mp4|m4v|mov|webm|mkv|mp3|m4a|aac|ogg|oga|opus|flac|jpe?g|png|gif|webp|avif|heic|zip|gz|7z|rar|woff2?|pdf|docx|xlsx|pptx)$/i
+export function zipFileOptions(path: string): { compression: 'STORE' } | undefined {
+  return STORED.test(path) ? { compression: 'STORE' } : undefined
 }
 
 /**
@@ -243,7 +268,7 @@ export async function addAssets(
     for (const path of new Set([...referenced, ...bundled])) {
       const blob = getMemoryAsset(path)
       if (blob) {
-        zip.file(path, blob)
+        addMedia(zip, path, blob)
         added.push(path)
       }
     }
@@ -262,11 +287,38 @@ export async function addAssets(
 
 /** Generate the zip and trigger a browser download; resolves to the filename. */
 export async function downloadZip(zip: JSZip, filename: string): Promise<string> {
-  const blob = await zip.generateAsync({
-    type: 'blob',
-    compression: 'DEFLATE',
-    compressionOptions: { level: 6 },
-  })
+  // JSZip counts progress in files, so forty small player files would weigh as
+  // much as a video. The bar goes by bytes instead: the media before the file
+  // being written, plus JSZip's share of that file.
+  const sizes = mediaSizes.get(zip)
+  const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir)
+  const before = new Map<string, number>()
+  let total = 0
+  for (const name of names) {
+    before.set(name, total)
+    total += (sizes?.get(name) ?? 0) + SMALL_FILE
+  }
+  let shown = -1
+  const blob = await zip.generateAsync(
+    {
+      type: 'blob',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 },
+    },
+    // Fires for every chunk written: report whole percents only, never backwards.
+    ({ percent, currentFile }) => {
+      const at = currentFile ? before.get(currentFile) : undefined
+      let done = percent
+      if (at !== undefined && currentFile && total > 0) {
+        const within = Math.min(1, Math.max(0, (percent / 100) * names.length - names.indexOf(currentFile)))
+        done = ((at + within * ((sizes?.get(currentFile) ?? 0) + SMALL_FILE)) / total) * 100
+      }
+      const whole = Math.min(100, Math.floor(done))
+      if (whole <= shown) return
+      shown = whole
+      progressListener?.(whole)
+    },
+  )
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

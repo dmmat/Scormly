@@ -641,7 +641,9 @@
     requestExit: function () {}, // SCORM 2004 navigation only
     getLmsMastery: function () {
       var m = launchData && launchData.masteryScore;
-      return typeof m === 'number' ? m * 100 : null;
+      // Rounded: 0.55 * 100 is 55.00000000000001, and a learner with 55%
+      // would be told they failed while the LMS records a pass.
+      return typeof m === 'number' ? Math.round(m * 10000) / 100 : null;
     },
     getPreferredLanguage: function () {
       // languagePreference is a comma-separated list in priority order; the

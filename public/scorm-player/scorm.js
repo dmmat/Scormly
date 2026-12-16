@@ -218,7 +218,8 @@
       // Initialized by the LMS from the manifest's minNormalizedMeasure (or an
       // admin override); the LMS judges success_status against it.
       var sp = parseFloat(get('cmi.scaled_passing_score'));
-      ctx.lmsMastery = isFinite(sp) ? sp * 100 : null;
+      // Rounded: 0.55 * 100 is 55.00000000000001 (see xapi.js getLmsMastery).
+      ctx.lmsMastery = isFinite(sp) ? Math.round(sp * 10000) / 100 : null;
     } else {
       ctx.learner = {
         id: get('cmi.core.student_id') || '',

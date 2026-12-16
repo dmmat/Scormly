@@ -4,7 +4,8 @@ import { toast } from '../store/toastStore'
 import { translate } from '../i18n/I18nProvider'
 import { useCourseStore } from '../store/courseStore'
 import { checkCourse, hasBlockingIssues, type CourseIssue } from './courseCheck'
-import { PlayerFilesError } from './packageCommon'
+import { onZipProgress, PlayerFilesError } from './packageCommon'
+import { AppChunkError, loadChunk, loadJSZip } from '../lib/zip'
 
 export type ExportTarget = 'scorm2004' | 'scorm12' | 'cmi5' | 'project'
 
@@ -18,10 +19,21 @@ export const useExportStore = create<{
 
 const RUN: Record<ExportTarget, () => Promise<string>> = {
   // The packagers load on the first export, not with the editor.
-  scorm2004: async () => (await import('./exportScorm')).exportScorm('2004'),
-  scorm12: async () => (await import('./exportScorm')).exportScorm('1.2'),
-  cmi5: async () => (await import('./exportCmi5')).exportCmi5(),
+  scorm2004: async () => (await loadChunk(() => import('./exportScorm'))).exportScorm('2004'),
+  scorm12: async () => (await loadChunk(() => import('./exportScorm'))).exportScorm('1.2'),
+  cmi5: async () => (await loadChunk(() => import('./exportCmi5'))).exportCmi5(),
   project: downloadProjectZip,
+}
+
+/**
+ * Fetch the packagers and JSZip ahead of the first export, once the editor is
+ * idle. A tab left open across a site update can then still export and save
+ * its .zip: the old files it would ask for are no longer on the server.
+ */
+export function warmExportChunks(): void {
+  for (const load of [() => import('./exportScorm'), () => import('./exportCmi5'), loadJSZip]) {
+    void load().catch(() => {})
+  }
 }
 
 /**
@@ -41,15 +53,22 @@ export function requestExport(target: ExportTarget): void {
 export async function runExport(target: ExportTarget): Promise<void> {
   if (useExportStore.getState().exporting) return
   useExportStore.setState({ exporting: true })
-  const progress = toast({ id: 'export', message: translate('common', 'exporting') })
+  // Stays up for as long as the export runs: a course with large videos takes minutes.
+  const message = translate('common', 'exporting')
+  const progress = toast({ id: 'export', message, sticky: true })
+  onZipProgress((percent) => toast({ id: progress, message, sticky: true, progress: percent }))
   try {
     const filename = await RUN[target]()
     toast({ id: progress, tone: 'success', message: translate('common', 'exportDone', { file: filename }) })
   } catch (err) {
     console.error('[export]', err)
-    const key = err instanceof PlayerFilesError ? 'exportFailedPlayer' : 'exportFailed'
+    const key =
+      err instanceof AppChunkError ? 'exportFailedApp'
+      : err instanceof PlayerFilesError ? 'exportFailedPlayer'
+      : 'exportFailed'
     toast({ id: progress, tone: 'error', message: translate('common', key) })
   } finally {
+    onZipProgress(null)
     useExportStore.setState({ exporting: false })
   }
 }
