@@ -291,12 +291,14 @@ export async function downloadZip(zip: JSZip, filename: string): Promise<string>
   // much as a video. The bar goes by bytes instead: the media before the file
   // being written, plus JSZip's share of that file.
   const sizes = mediaSizes.get(zip)
-  const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir)
+  // Every entry, folders included: JSZip's percent counts them too.
+  const names = Object.keys(zip.files)
+  const weight = (name: string) => (zip.files[name].dir ? 0 : (sizes?.get(name) ?? 0) + SMALL_FILE)
   const before = new Map<string, number>()
   let total = 0
   for (const name of names) {
     before.set(name, total)
-    total += (sizes?.get(name) ?? 0) + SMALL_FILE
+    total += weight(name)
   }
   let shown = -1
   const blob = await zip.generateAsync(
@@ -311,7 +313,7 @@ export async function downloadZip(zip: JSZip, filename: string): Promise<string>
       let done = percent
       if (at !== undefined && currentFile && total > 0) {
         const within = Math.min(1, Math.max(0, (percent / 100) * names.length - names.indexOf(currentFile)))
-        done = ((at + within * ((sizes?.get(currentFile) ?? 0) + SMALL_FILE)) / total) * 100
+        done = ((at + within * weight(currentFile)) / total) * 100
       }
       const whole = Math.min(100, Math.floor(done))
       if (whole <= shown) return
