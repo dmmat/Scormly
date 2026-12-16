@@ -33,29 +33,10 @@ export default function Toaster() {
         <div
           key={toast.id}
           role={toast.tone === 'error' ? 'alert' : 'status'}
-          className="toast-in pointer-events-auto relative flex w-full max-w-md items-center gap-3 overflow-hidden rounded-xl bg-gray-900 py-2.5 pl-4 pr-2 text-sm text-white shadow-lg"
+          className="toast-in pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl bg-gray-900 py-2.5 pl-4 pr-2 text-sm text-white shadow-lg"
         >
           {TONE_ICON[toast.tone] && <span className="shrink-0">{TONE_ICON[toast.tone]}</span>}
           <span className="min-w-0 flex-1">{toast.message}</span>
-          {toast.progress !== undefined && (
-            <>
-              {/* The number changes all the time: kept out of the live region's text. */}
-              <span aria-hidden className="shrink-0 tabular-nums text-gray-300">{toast.progress}%</span>
-              <span
-                role="progressbar"
-                aria-label={toast.message}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={toast.progress}
-                className="absolute inset-x-0 bottom-0 h-1 bg-white/10"
-              >
-                <span
-                  className="block h-full bg-brand-light transition-[width] duration-200"
-                  style={{ width: `${toast.progress}%` }}
-                />
-              </span>
-            </>
-          )}
           {toast.action && (
             <button
               type="button"

@@ -12,10 +12,13 @@ export type ExportTarget = 'scorm2004' | 'scorm12' | 'cmi5' | 'project'
 // One export at a time, shared by the desktop menu, the mobile menu and the
 // project menu, so repeated clicks can't start parallel packaging runs.
 // `pending` holds a package export waiting on the pre-export check dialog.
+// `progress`: how far the .zip being built is (0–100; null before the first
+// figure), shown by ExportProgressDialog.
 export const useExportStore = create<{
   exporting: boolean
+  progress: number | null
   pending: { target: ExportTarget; issues: CourseIssue[] } | null
-}>()(() => ({ exporting: false, pending: null }))
+}>()(() => ({ exporting: false, progress: null, pending: null }))
 
 const RUN: Record<ExportTarget, () => Promise<string>> = {
   // The packagers load on the first export, not with the editor.
@@ -52,23 +55,21 @@ export function requestExport(target: ExportTarget): void {
 /** Build + download a package, reporting the outcome as a toast. */
 export async function runExport(target: ExportTarget): Promise<void> {
   if (useExportStore.getState().exporting) return
-  useExportStore.setState({ exporting: true })
-  // Stays up for as long as the export runs: a course with large videos takes minutes.
-  const message = translate('common', 'exporting')
-  const progress = toast({ id: 'export', message, sticky: true })
-  onZipProgress((percent) => toast({ id: progress, message, sticky: true, progress: percent }))
+  // The editor is covered by ExportProgressDialog until this ends.
+  useExportStore.setState({ exporting: true, progress: null })
+  onZipProgress((progress) => useExportStore.setState({ progress }))
   try {
     const filename = await RUN[target]()
-    toast({ id: progress, tone: 'success', message: translate('common', 'exportDone', { file: filename }) })
+    toast({ id: 'export', tone: 'success', message: translate('common', 'exportDone', { file: filename }) })
   } catch (err) {
     console.error('[export]', err)
     const key =
       err instanceof AppChunkError ? 'exportFailedApp'
       : err instanceof PlayerFilesError ? 'exportFailedPlayer'
       : 'exportFailed'
-    toast({ id: progress, tone: 'error', message: translate('common', key) })
+    toast({ id: 'export', tone: 'error', message: translate('common', key) })
   } finally {
     onZipProgress(null)
-    useExportStore.setState({ exporting: false })
+    useExportStore.setState({ exporting: false, progress: null })
   }
 }

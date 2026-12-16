@@ -7,10 +7,6 @@ export interface Toast {
   message: string
   tone: ToastTone
   action?: { label: string; onClick: () => void }
-  /** A running task: 0–100 draws a progress bar (undefined = no bar). */
-  progress?: number
-  /** Stays until replaced or dismissed (a task still running). */
-  sticky?: boolean
 }
 
 interface ToastState {
@@ -45,8 +41,7 @@ export function toast(opts: Omit<Toast, 'id' | 'tone'> & { id?: string; tone?: T
   useToastStore.setState((s) => ({
     toasts: [...s.toasts.filter((t) => t.id !== id), next].slice(-MAX_VISIBLE),
   }))
-  if (next.sticky) timers.delete(id)
-  else timers.set(id, setTimeout(() => dismiss(id), DURATION[next.tone]))
+  timers.set(id, setTimeout(() => dismiss(id), DURATION[next.tone]))
   return id
 }
 

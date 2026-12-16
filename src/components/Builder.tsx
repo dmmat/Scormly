@@ -10,6 +10,7 @@ import ProjectSettings from './editor/ProjectSettings'
 import Toaster from './editor/Toaster'
 import ShortcutsHelp from './editor/ShortcutsHelp'
 import ExportCheckDialog from './editor/ExportCheckDialog'
+import ExportProgressDialog from './editor/ExportProgressDialog'
 import HelpLayer from './help/HelpLayer'
 import ReviewPanel from './review/ReviewPanel'
 import { useExportStore } from '../export/runExport'
@@ -38,6 +39,7 @@ export default function Builder() {
   const setSettingsOpen = useCourseStore((s) => s.setSettingsOpen)
   const shortcutsOpen = useCourseStore((s) => s.shortcutsOpen)
   const exportPending = useExportStore((s) => s.pending !== null)
+  const exporting = useExportStore((s) => s.exporting)
   const { projectKey, demo } = useRoute()
   const { lang } = useLang()
   const { t } = useT('common')
@@ -140,6 +142,7 @@ export default function Builder() {
       {settingsOpen && <ProjectSettings onClose={() => setSettingsOpen(false)} />}
       {shortcutsOpen && <ShortcutsHelp />}
       {exportPending && <ExportCheckDialog />}
+      {exporting && <ExportProgressDialog />}
       <HelpLayer />
       <Toaster />
     </ThemeProvider>
