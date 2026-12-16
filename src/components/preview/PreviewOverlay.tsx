@@ -11,7 +11,7 @@ import { BLOCK_REGISTRY } from '../../blocks/registry'
 import { useBlockWrapper } from '../../blocks/useBlockWrapper'
 import { usePageWidthVar } from '../../hooks/usePageWidthVar'
 import { themeStyle } from '../../theme/customTheme'
-import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, isRequiredBlock, isScoredBlock, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
+import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, isRequiredBlock, isScoredBlock, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
 import { useReviewStore } from '../../store/reviewStore'
 import ReviewPanel from '../review/ReviewPanel'
 import { CommentIcon, useOpenComments } from '../review/reviewUi'
@@ -47,6 +47,7 @@ export default function PreviewOverlay() {
   const blockAnimation: BlockAnimation = reduceMotion ? 'none' : settings?.blockAnimation ?? 'fade'
   const transition = reduceMotion ? 'none' : settings?.lessonTransition ?? 'fade'
   const typography = settings?.typography ?? 'modern'
+  const lessonHeader = lessonHeaderStyle(settings)
   const introEnabled = !!course.intro?.enabled
 
   const startIndex = Math.max(
@@ -542,16 +543,25 @@ export default function PreviewOverlay() {
                 </IntroView>
               ) : lesson ? (
                 <>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-dark">
-                    {kicker}
-                  </p>
-                  <h1
-                    ref={headingRef}
-                    tabIndex={-1}
-                    className="mb-10 text-4xl font-bold tracking-tight text-gray-900 outline-none"
+                  <header
+                    // A page-wide background starts at the top of the page (over main's padding).
+                    className={`${lessonHeaderClass(settings)} mb-10 ${
+                      lessonHeader === 'band' || lessonHeader === 'tint' ? '-mt-8 sm:-mt-14' : ''
+                    }`}
                   >
-                    {lesson.title}
-                  </h1>
+                    {lessonNumberShown(settings) && (
+                      <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-dark">
+                        {kicker}
+                      </p>
+                    )}
+                    <h1
+                      ref={headingRef}
+                      tabIndex={-1}
+                      className="text-4xl font-bold tracking-tight text-gray-900 outline-none"
+                    >
+                      {lesson.title}
+                    </h1>
+                  </header>
                   {lesson.blocks.length === 0 ? (
                     <p className="text-gray-400">{t('empty')}</p>
                   ) : (

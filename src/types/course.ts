@@ -465,11 +465,27 @@ export interface MatchingPair {
   right: string
 }
 
-export interface BaseQuestion {
+/** Optional explanations shown once the learner has answered. */
+export interface AnswerFeedback {
+  /** Shown when the answer is right. */
+  feedbackCorrect?: string
+  /** Shown when the answer is wrong. */
+  feedbackIncorrect?: string
+  /** Shown either way, where the one above is missing (older courses). */
+  feedback?: string
+}
+
+/** The explanation for a right (`ok`) or wrong answer; '' when there is none. */
+export function answerFeedback(src: AnswerFeedback, ok: boolean, trim = true): string {
+  // Hand-edited JSON may hold anything here: only text counts (as in the player).
+  const own = ok ? src.feedbackCorrect : src.feedbackIncorrect
+  const text = typeof own === 'string' ? own : typeof src.feedback === 'string' ? src.feedback : ''
+  return trim ? text.trim() : text
+}
+
+export interface BaseQuestion extends AnswerFeedback {
   id: string
   prompt: string
-  /** Overall feedback for the question. */
-  feedback?: string
 }
 
 export interface SingleChoiceQuestion extends BaseQuestion {
@@ -587,7 +603,7 @@ export interface OrderingCategory {
   title: string
 }
 
-export interface OrderingData {
+export interface OrderingData extends AnswerFeedback {
   /** 'sequence': items are authored in the correct order and shown shuffled.
    *  'categories': the learner sorts each item into a category. */
   mode: 'sequence' | 'categories'
@@ -602,7 +618,7 @@ export interface OrderingData {
   requireCorrect?: boolean
 }
 
-export interface FillBlanksData {
+export interface FillBlanksData extends AnswerFeedback {
   /** Text with blanks in square brackets: "The capital is [Paris|paris]."
    *  Alternatives are separated by `|`; the first one is canonical. */
   text: string
@@ -925,6 +941,15 @@ export interface CourseSettings {
   lessonTransition?: LessonTransition
   /** Font pairing for the learner-facing course (default 'modern'). */
   typography?: Typography
+  /** Look of every lesson's header: its number line and title (default 'plain'). */
+  lessonHeader?: LessonHeaderStyle
+  /** Alignment of the lesson header's text (default 'left'). */
+  lessonHeaderAlign?: 'left' | 'center'
+  /** Show the number line ("Lesson 1 of 4") above the lesson title. Missing =
+   *  as `showProgress` (older courses hid both with it). */
+  lessonHeaderNumber?: boolean
+  /** Size of the lesson title (default 'normal'). */
+  lessonHeaderSize?: LessonHeaderSize
   /** Lesson numbers when the course has units (default 'unit'). */
   unitNumbering?: UnitNumbering
   /** The learner-facing word for a unit, e.g. "Module"; empty = "Unit" in
@@ -937,6 +962,35 @@ export type BlockAnimation = 'none' | 'fade' | 'slide' | 'zoom'
 export type LessonTransition = 'none' | 'fade' | 'slide'
 /** modern: system sans · editorial: serif headings · rounded: rounded sans. */
 export type Typography = 'modern' | 'editorial' | 'rounded'
+
+/** plain: text only · accent: a short accent bar under the title · side: an
+ *  accent bar beside the text · panel: accent-colored panel · band: accent background across the page · tint: a
+ *  light accent background across the page. */
+export type LessonHeaderStyle = 'plain' | 'accent' | 'side' | 'panel' | 'band' | 'tint'
+export const LESSON_HEADER_STYLES: LessonHeaderStyle[] = ['plain', 'accent', 'side', 'panel', 'band', 'tint']
+export type LessonHeaderSize = 'small' | 'normal' | 'large'
+/** The course's lesson header style; anything unknown is 'plain'. */
+export function lessonHeaderStyle(settings: Pick<CourseSettings, 'lessonHeader'> | undefined): LessonHeaderStyle {
+  const v = settings?.lessonHeader
+  return v && LESSON_HEADER_STYLES.includes(v) ? v : 'plain'
+}
+/** Whether lessons show the number line above their title. */
+export function lessonNumberShown(settings: CourseSettings | undefined): boolean {
+  const own = settings?.lessonHeaderNumber
+  return typeof own === 'boolean' ? own : settings?.showProgress !== false
+}
+/** Classes of the element around a lesson's number line and title
+ *  (blocks.css .sc-lhead-*; the player's lessonHeadClass() is the same). */
+export function lessonHeaderClass(settings: CourseSettings | undefined): string {
+  const size = settings?.lessonHeaderSize
+  return [
+    `sc-lhead sc-lhead-${lessonHeaderStyle(settings)}`,
+    settings?.lessonHeaderAlign === 'center' ? 'sc-lhead-center' : '',
+    size === 'small' ? 'sc-lhead-sm' : size === 'large' ? 'sc-lhead-lg' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+}
 
 /** Pixel widths of the content column (mirrored in the player's CSS). */
 export const CONTENT_WIDTH_PX: Record<ContentWidth, number> = {

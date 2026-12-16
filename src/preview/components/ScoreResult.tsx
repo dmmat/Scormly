@@ -34,6 +34,7 @@ export default function ScoreResult({
   canPass = false,
   canFail = false,
   gateNote,
+  feedback,
 }: {
   submitted: boolean
   score: number
@@ -49,6 +50,8 @@ export default function ScoreResult({
   /** Why the learner can't move on yet (a quiz that requires the right
    *  answers); inside the result so it is announced with it. */
   gateNote?: string
+  /** The author's explanation for this result (answerFeedback). */
+  feedback?: string
 }) {
   const { t } = useT('preview')
   const submitRef = useRef<HTMLButtonElement>(null)
@@ -101,6 +104,7 @@ export default function ScoreResult({
               <span aria-hidden>{passed ? '✓ ' : '✗ '}</span>
               {passed ? t('passed') : t('failed')}
             </p>
+            {feedback && <p className="mt-2 whitespace-pre-line text-sm text-gray-700">{feedback}</p>}
             {gateNote && <p className={`${gateClass} mt-3`}>{gateNote}</p>}
             {!solved && (
               <button

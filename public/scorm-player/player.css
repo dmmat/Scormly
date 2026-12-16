@@ -32,7 +32,10 @@ body {
 .lesson { max-width: calc(var(--content-w, 768px) + 3rem); margin: 0 auto; padding: 3.5rem 1.5rem 4rem; }
 .lesson-intro { padding-top: 2rem; }
 .lesson-kicker { margin: 0 0 0.5rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-dark); }
-.lesson h1.lesson-title { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.6rem); line-height: 1.12; letter-spacing: -0.025em; font-weight: 750; margin: 0 0 2.5rem; color: #0b0b12; }
+.lesson h1.lesson-title { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.6rem); line-height: 1.12; letter-spacing: -0.025em; font-weight: 750; margin: 0; color: #0b0b12; }
+.sc-lhead { margin-bottom: 2.5rem; }
+/* A header with a page-wide background starts at the top of the page. */
+.lesson > .sc-lhead:is(.sc-lhead-band, .sc-lhead-tint) { margin-top: -3.5rem; }
 .blocks > * + * { margin-top: 1.75rem; }
 h2 { font-size: 1.6rem; line-height: 1.2; }
 h3 { font-size: 1.25rem; line-height: 1.3; }
@@ -264,6 +267,7 @@ span.chat-msg-avatar { background: #d1d5db; }
 .quiz-feedback { margin-top: 0.75rem; font-size: 0.875rem; font-weight: 500; }
 .quiz-result { border: 1px solid #e5e7eb; border-radius: 0.5rem; background: #f9fafb; padding: 1.25rem; }
 .quiz-score { font-size: 1.125rem; font-weight: 600; }
+.quiz-explain { margin: 0.5rem 0 0; font-size: 0.875rem; color: #374151; white-space: pre-line; }
 
 /* Ordering (sequence / categories) */
 .ord-hint { color: #6b7280; font-size: 0.875rem; margin: 0 0 0.75rem; }
@@ -1845,6 +1849,36 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   .sc-scene-bubble { top: 2.6rem; right: 0.5rem; left: 0.5rem; width: auto; max-height: 36%; font-size: 0.9rem;
     border-radius: 1rem 1rem 1rem 1rem; }
 }
+
+/* ── Lesson header (course setting lessonHeader) ────────────────────────── */
+/* .sc-lhead wraps the lesson's number line and title (a textarea in the
+   editor). 'plain' adds nothing. */
+.sc-lhead-center, .sc-lhead-center > textarea { text-align: center; }
+.sc-lhead-center.sc-lhead-accent::after { margin-inline: auto; }
+.sc-lhead.sc-lhead-sm > :is(h1, textarea) { font-size: 1.75rem; line-height: 1.2; }
+.sc-lhead.sc-lhead-lg > :is(h1, textarea) { font-size: clamp(2.5rem, 1.8rem + 2.6vw, 3.5rem); line-height: 1.08; }
+.sc-lhead-accent::after {
+  content: ""; display: block; width: 3.5rem; height: 0.3rem; margin-top: 1.25rem;
+  border-radius: 999px; background: var(--brand);
+}
+/* A bar beside the text; above it when the text is centered. */
+.sc-lhead-side { padding: 0.25rem 0 0.25rem 1.5rem; border-left: 0.3rem solid var(--brand); }
+.sc-lhead-side.sc-lhead-center { padding: 1.5rem 0 0; border-left: 0; background: linear-gradient(var(--brand) 0 0) top / 3.5rem 0.3rem no-repeat; }
+.sc-lhead-panel {
+  padding: 2.25rem clamp(1.25rem, 5%, 2.75rem);
+  border-radius: calc(var(--radius-surface) * 1.5);
+  background: var(--brand);
+}
+/* Across the page, the text kept on the content column (as .blk-full). */
+:is(.sc-lhead-band, .sc-lhead-tint) {
+  width: var(--page-w, 100%);
+  margin-left: calc(50% - var(--page-w, 100%) / 2);
+  padding: 3rem max(1.5rem, calc((var(--page-w, 100%) - var(--col-w, 768px)) / 2));
+}
+.sc-lhead-band { background: var(--brand); }
+.sc-lhead-tint { background: color-mix(in srgb, var(--brand) 9%, #fff); }
+.sc-lhead:is(.sc-lhead-panel, .sc-lhead-band) > :is(p, h1, textarea) { color: #fff; }
+.sc-lhead:is(.sc-lhead-panel, .sc-lhead-band) > textarea::placeholder { color: rgb(255 255 255 / 0.6); }
 /* <<< shared block design */
 html[data-a11y-contrast] .sc-note { background: #fff; border: 2px solid #000; border-left-width: 6px; color: #000; }
 

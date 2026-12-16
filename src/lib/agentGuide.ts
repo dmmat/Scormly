@@ -118,16 +118,16 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     showAnswers?: boolean,  // reveal correct answers after submitting (default true)
     requireCorrect?: boolean,  // the learner can't move on (Next, page breaks, restricted Continue, the next lesson) until every answer is right (100%); retries are unlimited
     questions: (
-      | { id: string, type: 'single' | 'multiple', prompt: string, feedback?: string,
+      | { id: string, type: 'single' | 'multiple', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           options: { id: string, text: string, correct: boolean, feedback?: string }[] }
-      | { id: string, type: 'matching', prompt: string, feedback?: string,
+      | { id: string, type: 'matching', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           pairs: { id: string, left: string, right: string }[] }
-      | { id: string, type: 'sequence', prompt: string, feedback?: string,
+      | { id: string, type: 'sequence', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           items: { id: string, text: string }[] }  // listed in the correct order; shown shuffled
-      | { id: string, type: 'fillBlanks', prompt: string, feedback?: string,
+      | { id: string, type: 'fillBlanks', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           text: string, mode: 'type' | 'select', caseSensitive?: boolean }  // blanks as in the fillBlanks block
     )[]
-  }`,
+  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showAnswers); an older single \`feedback\` on a question shows either way`,
   },
   hotspot: {
     summary: 'Image with numbered clickable markers; each opens a card with a title and text (not scored).',
@@ -153,7 +153,8 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     categories: { id: string, title: string }[],  // used in 'categories' mode
     passingScore: number,  // 0–100; score = % of items placed correctly
     showAnswers?: boolean,  // reveal correct positions/categories after submitting (default true)
-    requireCorrect?: boolean  // as on the quiz: hold the learner until it scores 100%
+    requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
+    feedbackCorrect?: string, feedbackIncorrect?: string  // optional explanation shown with the result: everything right (100%) / anything wrong
   }`,
   },
   fillBlanks: {
@@ -164,7 +165,8 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     passingScore: number,  // 0–100; score = % of blanks answered correctly
     showAnswers?: boolean,  // default true
     requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
-    caseSensitive?: boolean  // default false
+    caseSensitive?: boolean,  // default false
+    feedbackCorrect?: string, feedbackIncorrect?: string  // optional explanation shown with the result: everything right (100%) / anything wrong
   }`,
   },
   imageText: {
@@ -336,6 +338,10 @@ Course
     contentLanguage?: string,      // BCP 47 language of the course content (e.g. 'en', 'uk', 'pt-BR'); sets lang for screen readers
     contentWidth?: 'narrow' | 'normal' | 'wide' | 'full',  // lesson column width (default 'wide')
     typography?: 'modern' | 'editorial' | 'rounded',       // font style (default 'modern'; editorial = serif headings)
+    lessonHeader?: 'plain' | 'accent' | 'side' | 'panel' | 'band' | 'tint', // look of every lesson's title (default 'plain'; accent = bar under it, side = accent bar beside it, panel = accent-colored panel, band / tint = accent / light background across the page)
+    lessonHeaderAlign?: 'left' | 'center',                 // lesson title alignment (default 'left')
+    lessonHeaderNumber?: boolean,                          // the "Lesson 1 of 4" line above the lesson title (default: as showProgress)
+    lessonHeaderSize?: 'small' | 'normal' | 'large',       // lesson title size (default 'normal')
     blockAnimation?: 'none' | 'fade' | 'slide' | 'zoom',   // block entrance as the learner scrolls (default 'fade')
     lessonTransition?: 'none' | 'fade' | 'slide',          // animation between lessons (default 'fade')
     unitNumbering?: 'unit' | 'dotted' | 'none',  // with units: "Unit 2 · Lesson 1" (default), "Lesson 2.1", or "Lesson 5" counted through the course

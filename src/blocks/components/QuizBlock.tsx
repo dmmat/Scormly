@@ -13,6 +13,7 @@ import { blankAnswers } from '../fillBlanks'
 import { TYPE_LABEL_KEYS, newItem, newOption, newPair } from '../quizQuestions'
 import AddQuestionMenu from './AddQuestionMenu'
 import ScoreSettings from './ScoreSettings'
+import AnswerFeedbackFields from './AnswerFeedback'
 
 const BLANK_MODES: FillBlanksQuestion['mode'][] = ['type', 'select']
 
@@ -41,11 +42,6 @@ export default function QuizBlock({
   function setPrompt(q: Question, prompt: string) {
     replaceQuestion(q.id, { ...q, prompt }, `quiz-prompt-${q.id}`)
   }
-
-  function setQuestionFeedback(q: Question, feedback: string) {
-    replaceQuestion(q.id, { ...q, feedback }, `quiz-qfb-${q.id}`)
-  }
-
 
   function removeQuestion(qId: string) {
     setQuestions(questions.filter((q) => q.id !== qId))
@@ -205,18 +201,10 @@ export default function QuizBlock({
             </div>
 
             {selected && (
-              <label className="block text-sm">
-                <span className="mb-1 block text-xs font-medium text-gray-500">
-                  {t('questionFeedback')}
-                </span>
-                <textarea
-                  value={q.feedback ?? ''}
-                  placeholder={t('questionFeedbackPlaceholder')}
-                  rows={2}
-                  onChange={(e) => setQuestionFeedback(q, e.target.value)}
-                  className="w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-gray-800 outline-none placeholder-gray-300 focus:border-brand"
-                />
-              </label>
+              <AnswerFeedbackFields
+                source={q}
+                onChange={(change, which) => replaceQuestion(q.id, { ...q, ...change }, `quiz-qfb-${which}-${q.id}`)}
+              />
             )}
           </div>
         ))}

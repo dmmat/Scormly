@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react'
 import type { PreviewProps } from '../types'
-import type { Question } from '../../types/course'
+import { answerFeedback, type Question } from '../../types/course'
 import { useT } from '../../i18n/I18nProvider'
 import { shuffledOrder } from '../../blocks/ordering'
 import ScoreResult, { useScoredDone } from './ScoreResult'
@@ -226,7 +226,7 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
               >
                 <span aria-hidden>{ok ? '✓ ' : '✗ '}</span>
                 {ok ? t('correct') : t('incorrect')}
-                {q.feedback ? `: ${q.feedback}` : ''}
+                {answerFeedback(q, ok) ? `: ${answerFeedback(q, ok)}` : ''}
               </p>
             )}
           </div>

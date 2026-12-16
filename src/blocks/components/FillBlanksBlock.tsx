@@ -6,6 +6,7 @@ import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
 import { parseBlanks } from '../fillBlanks'
 import ScoreSettings from './ScoreSettings'
+import AnswerFeedbackFields from './AnswerFeedback'
 
 const MODES: FillBlanksData['mode'][] = ['type', 'select']
 
@@ -93,6 +94,10 @@ export default function FillBlanksBlock({
           showAnswers={block.data.showAnswers ?? true}
           requireCorrect={!!block.data.requireCorrect}
           onChange={(change, key) => patch(change, key)}
+        />
+        <AnswerFeedbackFields
+          source={block.data}
+          onChange={(change, which) => patch(change, `fillblanks-fb-${which}-${block.id}`)}
         />
         {mode === 'type' && (
           <label className="flex items-start gap-2.5 text-sm">

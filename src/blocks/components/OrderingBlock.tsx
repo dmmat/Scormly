@@ -10,6 +10,7 @@ import { useCourseStore } from '../../store/courseStore'
 import { uid } from '../../lib/id'
 import { useT, translate } from '../../i18n/I18nProvider'
 import ScoreSettings from './ScoreSettings'
+import AnswerFeedbackFields from './AnswerFeedback'
 
 const MODES: OrderingData['mode'][] = ['sequence', 'categories']
 
@@ -238,6 +239,10 @@ export default function OrderingBlock({
           showAnswers={block.data.showAnswers ?? true}
           requireCorrect={!!block.data.requireCorrect}
           onChange={(change, key) => patch(change, key)}
+        />
+        <AnswerFeedbackFields
+          source={block.data}
+          onChange={(change, which) => patch(change, `ordering-fb-${which}-${block.id}`)}
         />
         </div>
       )}
