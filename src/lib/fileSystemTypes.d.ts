@@ -20,10 +20,17 @@ interface DirectoryPickerOptions {
   startIn?: string | FileSystemHandle
 }
 
+interface SaveFilePickerOptions {
+  id?: string
+  suggestedName?: string
+  types?: { description?: string; accept: Record<string, string[]> }[]
+}
+
 interface Window {
   showDirectoryPicker?(
     options?: DirectoryPickerOptions,
   ): Promise<FileSystemDirectoryHandle>
+  showSaveFilePicker?(options?: SaveFilePickerOptions): Promise<FileSystemFileHandle>
 }
 
 interface FileSystemDirectoryHandle {

@@ -79,6 +79,8 @@ Legend: `[ ]` planned · `[~]` in progress · `[x]` done
 Found by running real SCORM 1.2 / 2004 and cmi5 packages against a mock LMS / LRS.
 
 - [x] Export progress (by bytes) in a toast that stays until done; already compressed media is stored, not deflated again
+- [x] Export runs in a window that holds the editor until it is done
+- [x] Large packages (200 MB of media and up) are streamed to a file the author picks (`showSaveFilePicker`, Chrome / Edge; `lib/zipStream.ts`): steady progress, no whole-package copy in memory. Other browsers and small courses build the .zip in memory as before. No zip64: over 4 GB the export says so
 - [x] A tab left open across a deploy: export chunks load ahead when the editor is idle; a failed chunk download has its own message
 - [x] Player: a mid-lesson Continue keeps the answers and results of the blocks above it
 - [x] LMS mastery score as a percentage is rounded (0.55 → 55, not 55.00000000000001)

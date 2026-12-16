@@ -4,7 +4,8 @@ import { toast } from '../store/toastStore'
 import { translate } from '../i18n/I18nProvider'
 import { useCourseStore } from '../store/courseStore'
 import { checkCourse, hasBlockingIssues, type CourseIssue } from './courseCheck'
-import { onZipProgress, PlayerFilesError } from './packageCommon'
+import { ExportCancelledError, onZipProgress, PlayerFilesError } from './packageCommon'
+import { ZipTooLargeError } from '../lib/zipStream'
 import { AppChunkError, loadChunk, loadJSZip } from '../lib/zip'
 
 export type ExportTarget = 'scorm2004' | 'scorm12' | 'cmi5' | 'project'
@@ -62,10 +63,12 @@ export async function runExport(target: ExportTarget): Promise<void> {
     const filename = await RUN[target]()
     toast({ id: 'export', tone: 'success', message: translate('common', 'exportDone', { file: filename }) })
   } catch (err) {
+    if (err instanceof ExportCancelledError) return
     console.error('[export]', err)
     const key =
       err instanceof AppChunkError ? 'exportFailedApp'
       : err instanceof PlayerFilesError ? 'exportFailedPlayer'
+      : err instanceof ZipTooLargeError ? 'exportTooLarge'
       : 'exportFailed'
     toast({ id: 'export', tone: 'error', message: translate('common', key) })
   } finally {
