@@ -12,7 +12,7 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { PreviewProps } from '../types'
-import type { OrderingItem } from '../../types/course'
+import { answerFeedback, type OrderingItem } from '../../types/course'
 import { useT } from '../../i18n/I18nProvider'
 import { scoreCategories, scoreSequence, shuffledOrder } from '../../blocks/ordering'
 import ScoreResult, { useScoredDone } from './ScoreResult'
@@ -135,6 +135,7 @@ export default function OrderingPreview({ block }: PreviewProps<'ordering'>) {
         }}
         onRetry={retry}
         gateNote={gateNote}
+        feedback={answerFeedback(block.data, score >= 100)}
       />
     </div>
   )

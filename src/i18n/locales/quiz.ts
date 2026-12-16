@@ -25,7 +25,8 @@ const quiz: LocaleTable = {
     promptLabel: 'Question',
     promptPlaceholder: 'Question text…',
 
-    questionFeedback: 'Overall feedback',
+    feedbackCorrect: 'If the answer is correct',
+    feedbackIncorrect: 'If the answer is wrong',
     questionFeedbackPlaceholder: 'Explanation shown after answering (optional)',
 
     optionPlaceholder: 'Option text',
@@ -65,7 +66,8 @@ const quiz: LocaleTable = {
     promptLabel: 'Питання',
     promptPlaceholder: 'Текст питання…',
 
-    questionFeedback: 'Загальний фідбек',
+    feedbackCorrect: 'Якщо відповідь правильна',
+    feedbackIncorrect: 'Якщо відповідь неправильна',
     questionFeedbackPlaceholder: 'Пояснення після відповіді (необов’язково)',
 
     optionPlaceholder: 'Текст варіанта',
@@ -105,7 +107,8 @@ const quiz: LocaleTable = {
     promptLabel: 'Question',
     promptPlaceholder: 'Texte de la question…',
 
-    questionFeedback: 'Feedback général',
+    feedbackCorrect: 'Si la réponse est correcte',
+    feedbackIncorrect: 'Si la réponse est fausse',
     questionFeedbackPlaceholder: 'Explication affichée après la réponse (facultatif)',
 
     optionPlaceholder: 'Texte de l’option',
@@ -145,7 +148,8 @@ const quiz: LocaleTable = {
     promptLabel: 'Pregunta',
     promptPlaceholder: 'Texto de la pregunta…',
 
-    questionFeedback: 'Retroalimentación general',
+    feedbackCorrect: 'Si la respuesta es correcta',
+    feedbackIncorrect: 'Si la respuesta es incorrecta',
     questionFeedbackPlaceholder: 'Explicación que se muestra tras responder (opcional)',
 
     optionPlaceholder: 'Texto de la opción',
@@ -185,7 +189,8 @@ const quiz: LocaleTable = {
     promptLabel: 'Frage',
     promptPlaceholder: 'Fragetext…',
 
-    questionFeedback: 'Allgemeines Feedback',
+    feedbackCorrect: 'Wenn die Antwort richtig ist',
+    feedbackIncorrect: 'Wenn die Antwort falsch ist',
     questionFeedbackPlaceholder: 'Erklärung, die nach der Antwort angezeigt wird (optional)',
 
     optionPlaceholder: 'Text der Option',

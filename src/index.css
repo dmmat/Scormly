@@ -942,3 +942,13 @@ body {
 @media (hover: none) {
   .pv-comment-add { opacity: 1; }
 }
+
+/* Lesson header styles in the editor (blocks.css .sc-lhead-*): the title field
+   keeps its hover / focus surface readable on an accent background, and a
+   page-wide header keeps the header's own inset. Unlayered: beats utilities. */
+.sc-lhead:is(.sc-lhead-panel, .sc-lhead-band) > .lesson-title-input:is(:hover, :focus) {
+  background: rgb(255 255 255 / 0.14);
+}
+.canvas-lesson-head > :is(.sc-lhead-band, .sc-lhead-tint) {
+  padding-inline: calc(max(1.5rem, (var(--page-w, 100%) - var(--col-w, 768px)) / 2) + 1rem);
+}

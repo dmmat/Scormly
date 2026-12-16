@@ -14,7 +14,8 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { useCourseStore, selectActiveLesson, INTRO_ID } from '../../store/courseStore'
-import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH } from '../../types/course'
+import LessonHeaderStylePicker from '../editor/LessonHeaderStyle'
+import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, lessonHeaderClass, lessonNumberShown } from '../../types/course'
 import IntroEditor from '../editor/IntroEditor'
 import type { Block } from '../../types/course'
 
@@ -47,6 +48,8 @@ export default function Workspace() {
   const introActive = useCourseStore((s) => s.activeLessonId === INTRO_ID)
   const contentWidth = useCourseStore((s) => s.course.settings?.contentWidth ?? DEFAULT_CONTENT_WIDTH)
   const typography = useCourseStore((s) => s.course.settings?.typography ?? 'modern')
+  const numberShown = useCourseStore((s) => lessonNumberShown(s.course.settings))
+  const lessonHeader = useCourseStore((s) => lessonHeaderClass(s.course.settings))
   const pageWidthRef = usePageWidthVar()
   const mainRef = useRef<HTMLElement | null>(null)
   const setMain = useCallback(
@@ -84,10 +87,14 @@ export default function Workspace() {
           </IntroEditor>
         ) : activeLesson ? (
           <>
-            <header className="canvas-lesson-head mb-10 px-4" onClick={(e) => e.stopPropagation()}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-dark">
-                {kicker ?? `${t('lesson')} ${lessonIndex + 1}`}
-              </p>
+            <header className="canvas-lesson-head relative mb-10 px-4" onClick={(e) => e.stopPropagation()}>
+              <LessonHeaderStylePicker />
+              <div className={lessonHeader}>
+              {numberShown && (
+                <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-dark">
+                  {kicker ?? `${t('lesson')} ${lessonIndex + 1}`}
+                </p>
+              )}
               <AutoTextarea
                 value={activeLesson.title}
                 aria-label={t('lessonTitle')}
@@ -95,6 +102,7 @@ export default function Workspace() {
                 onChange={(e) => renameLesson(activeLesson.id, e.target.value.replace(/\n/g, ' '))}
                 className="lesson-title-input block -mx-2 w-[calc(100%+1rem)] rounded-lg bg-transparent px-2 py-1 text-4xl font-bold tracking-tight text-gray-900 outline-none transition hover:bg-white/60 focus:bg-white focus:ring-2 focus:ring-brand/30"
               />
+              </div>
             </header>
 
             <BlockList lessonId={activeLesson.id} blocks={activeLesson.blocks} emptyHint={t('emptyHint')} />

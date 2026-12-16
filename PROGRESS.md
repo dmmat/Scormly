@@ -69,6 +69,11 @@ Legend: `[ ]` planned · `[~]` in progress · `[x]` done
 - [x] `docs/adding-blocks.md`: how to add a new block type (4 steps)
 - [x] All docs and code comments in English; `CLAUDE.md` / `AGENTS.md` updated
 
+## Lesson title style and answer explanations (done, 2026-12-16)
+
+- [x] Lesson title style, one for the whole course, picked in the editor (“Title style” above a lesson's title): `settings.lessonHeader` (plain / accent / side / panel / band / tint), `lessonHeaderAlign`, `lessonHeaderSize`, `lessonHeaderNumber`; shared `.sc-lhead-*` CSS in the editor, preview and player
+- [x] Explanations for a correct and a wrong answer (`feedbackCorrect` / `feedbackIncorrect`) on every quiz question and on the ordering and fill-in-the-blanks blocks; an older single `feedback` still shows either way
+
 ## Units and lesson pages (done, 2026-11-17)
 
 Requested in GitHub issue #32.

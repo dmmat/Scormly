@@ -12,6 +12,32 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-16',
+    date: '2026-12-16',
+    items: {
+      en: [
+        'Lesson title style: the “Title style” button above a lesson’s title sets one look for every lesson in the course: plain, an accent bar under or beside it, a color panel, or a color or light band across the page. Choose the alignment and size, and whether the lesson number shows above the title.',
+        'Explanations for every question: each quiz question, Sort / order and Fill in the blanks can show one text when the answer is correct and another when it is wrong. Both are optional.',
+      ],
+      uk: [
+        'Стиль заголовка уроку: кнопка «Стиль заголовка» над назвою уроку задає один вигляд для всіх уроків курсу: звичайний, акцентна риска під назвою чи збоку, кольорова панель, кольорова або світла смуга на всю ширину сторінки. Можна вибрати вирівнювання й розмір і вирішити, чи показувати номер уроку над назвою.',
+        'Пояснення до кожного питання: кожне питання квізу, «Сортування» і «Заповніть пропуски» можуть показувати один текст, коли відповідь правильна, і інший, коли неправильна. Обидва необов’язкові.',
+      ],
+      fr: [
+        'Style du titre de la leçon : le bouton « Style du titre » au-dessus du titre d’une leçon définit une même apparence pour toutes les leçons du cours : simple, barre d’accent dessous ou sur le côté, panneau coloré, bandeau coloré ou clair sur toute la largeur de la page. Choisissez l’alignement et la taille, et si le numéro de la leçon s’affiche au-dessus du titre.',
+        'Des explications pour chaque question : chaque question de quiz, Classement / ordre et Texte à trous peuvent afficher un texte quand la réponse est correcte et un autre quand elle est fausse. Les deux sont facultatifs.',
+      ],
+      es: [
+        'Estilo del título de la lección: el botón «Estilo del título» sobre el título de una lección define un mismo aspecto para todas las lecciones del curso: sencillo, barra de acento debajo o al lado, panel de color, franja de color o clara a todo el ancho de la página. Elige la alineación y el tamaño, y si el número de la lección se muestra sobre el título.',
+        'Explicaciones para cada pregunta: cada pregunta del cuestionario, Ordenar / clasificar y Rellenar huecos pueden mostrar un texto cuando la respuesta es correcta y otro cuando es incorrecta. Ambos son opcionales.',
+      ],
+      de: [
+        'Stil des Lektionstitels: Die Schaltfläche „Titelstil“ über dem Titel einer Lektion legt ein Aussehen für alle Lektionen des Kurses fest: schlicht, Akzentbalken darunter oder daneben, Farbfläche, Farbband oder helles Band über die ganze Seitenbreite. Ausrichtung und Größe sind wählbar, ebenso, ob die Lektionsnummer über dem Titel steht.',
+        'Erklärungen für jede Frage: Jede Quizfrage, Sortieren / Ordnen und Lückentext können einen Text zeigen, wenn die Antwort richtig ist, und einen anderen, wenn sie falsch ist. Beide sind optional.',
+      ],
+    },
+  },
+  {
     id: '2026-12-04',
     date: '2026-12-04',
     items: {

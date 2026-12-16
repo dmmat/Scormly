@@ -674,6 +674,14 @@
     window.addEventListener('resize', pageWidth);
   }
 
+  // Same classes as lessonHeaderClass() in src/types/course.ts.
+  function lessonHeadClass() {
+    var cfg = settings();
+    return 'sc-lhead sc-lhead-' + cfg.lessonHeader
+      + (cfg.lessonHeaderAlign === 'center' ? ' sc-lhead-center' : '')
+      + (cfg.lessonHeaderSize === 'small' ? ' sc-lhead-sm' : cfg.lessonHeaderSize === 'large' ? ' sc-lhead-lg' : '');
+  }
+
   function introOn() { return !!(state.course.intro && state.course.intro.enabled); }
 
   function showIntro(moveFocus) {
@@ -1108,6 +1116,10 @@
       showProgress: s.showProgress !== false,
       finishMessage: typeof s.finishMessage === 'string' ? s.finishMessage.trim() : '',
       contentWidth: CONTENT_WIDTH[s.contentWidth] ? s.contentWidth : 'wide',
+      lessonHeader: ['accent', 'side', 'panel', 'band', 'tint'].indexOf(s.lessonHeader) !== -1 ? s.lessonHeader : 'plain',
+      lessonHeaderNumber: typeof s.lessonHeaderNumber === 'boolean' ? s.lessonHeaderNumber : s.showProgress !== false,
+      lessonHeaderAlign: s.lessonHeaderAlign === 'center' ? 'center' : 'left',
+      lessonHeaderSize: s.lessonHeaderSize === 'small' || s.lessonHeaderSize === 'large' ? s.lessonHeaderSize : 'normal',
       typography: s.typography === 'editorial' || s.typography === 'rounded' ? s.typography : 'modern',
       blockAnimation: s.blockAnimation === 'none' || s.blockAnimation === 'slide' || s.blockAnimation === 'zoom' ? s.blockAnimation : 'fade',
       lessonTransition: s.lessonTransition === 'none' || s.lessonTransition === 'slide' ? s.lessonTransition : 'fade',
@@ -1347,8 +1359,10 @@
     }
 
     var lessonEl = h('div', { class: 'lesson' + transitionClass(), lang: contentLang() }, [
-      settings().showProgress ? h('p', { class: 'lesson-kicker', text: lessonKicker(i) }) : null,
-      h('h1', { class: 'lesson-title', tabindex: '-1', text: lesson ? lesson.title : '' }),
+      h('header', { class: lessonHeadClass() }, [
+        settings().lessonHeaderNumber ? h('p', { class: 'lesson-kicker', text: lessonKicker(i) }) : null,
+        h('h1', { class: 'lesson-title', tabindex: '-1', text: lesson ? lesson.title : '' }),
+      ]),
       blocksEl,
       // A Continue button at the very end already leads on; the card would repeat it.
       gated || (lastShown && lastShown.type === 'continue' && !lastShown.data.nextCard)
@@ -3056,7 +3070,7 @@
         if (reveal) {
           card.appendChild(h('p', { class: 'quiz-feedback ' + (ok ? 'passed' : 'failed') }, [
             resultIcon(ok),
-            (ok ? t('correct') : t('incorrect')) + (q.feedback ? ': ' + q.feedback : ''),
+            (ok ? t('correct') : t('incorrect')) + (answerFeedback(q, ok) ? ': ' + answerFeedback(q, ok) : ''),
           ]));
         }
         wrap.appendChild(card);
@@ -3269,6 +3283,15 @@
     refreshGating();
   }
 
+  // The author's explanation for a right / wrong answer (a quiz question, an
+  // exercise block); an older single `feedback` covers both. Same rule as
+  // answerFeedback() in src/types/course.ts.
+  function answerFeedback(src, ok) {
+    var own = ok ? src.feedbackCorrect : src.feedbackIncorrect;
+    var text = typeof own === 'string' ? own : src.feedback;
+    return typeof text === 'string' ? text.trim() : '';
+  }
+
   // Submit button, or the score panel with "Try again" once submitted.
   // ✓ / ✗ glyph so correctness is never conveyed by color alone (the text
   // next to it carries the meaning for screen readers).
@@ -3313,6 +3336,7 @@
       h('p', { class: 'quiz-score', text: t('yourScore', { s: score }) }),
       h('p', { class: (passed ? 'passed' : 'failed'), style: 'font-weight:500;margin:4px 0 0',
         text: passed ? t('passed') : t('failed') }),
+      answerFeedback(b.data, score >= 100) ? h('p', { class: 'quiz-explain', text: answerFeedback(b.data, score >= 100) }) : null,
       gate,
       // All correct: nothing left to try again.
       score < 100 ? h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'), onclick: onRetry }) : null,
