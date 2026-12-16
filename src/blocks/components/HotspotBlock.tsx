@@ -128,7 +128,7 @@ export default function HotspotBlock({
         className={`relative select-none ${selected ? 'cursor-crosshair' : ''}`}
       >
         <img
-          src={displayUrl}
+          src={displayUrl || undefined}
           alt={alt}
           draggable={false}
           className="block w-full rounded-lg"

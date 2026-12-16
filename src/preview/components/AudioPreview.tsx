@@ -7,7 +7,7 @@ export default function AudioPreview({ block }: PreviewProps<'audio'>) {
   if (!block.data.src) return null
   return (
     <div>
-      <audio controls className="w-full" src={url} />
+      <audio controls className="w-full" src={url || undefined} />
       <Transcript text={block.data.transcript} />
     </div>
   )

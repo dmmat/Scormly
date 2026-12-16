@@ -45,14 +45,14 @@ export default function VideoPreview({ block }: PreviewProps<'video'>) {
           if (v.duration && v.currentTime / v.duration >= 0.95) watched()
         }}
         onEnded={watched}
-        src={url}
+        src={url || undefined}
         poster={poster || undefined}
         className="w-full rounded-lg"
       >
         {block.data.captions && captionsUrl && (
           <track
             kind="captions"
-            src={captionsUrl}
+            src={captionsUrl || undefined}
             srcLang={lang || undefined}
             label={t('captionsLabel')}
             default={captionsOn}

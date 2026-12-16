@@ -49,7 +49,7 @@ export default function HotspotPreview({ block }: PreviewProps<'hotspot'>) {
   return (
     <div onKeyDown={onKeyDown}>
       <div className="relative">
-        <img src={url} alt={alt} className="block w-full rounded-lg" />
+        <img src={url || undefined} alt={alt} className="block w-full rounded-lg" />
         {hotspots.map((h, i) => {
           const seen = visited.has(h.id)
           const active = h.id === openId
