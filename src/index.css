@@ -956,3 +956,10 @@ body {
 .canvas-lesson-head > :is(.sc-lhead-band, .sc-lhead-tint) {
   padding-inline: calc(max(1.5rem, (var(--page-w, 100%) - var(--col-w, 768px)) / 2) + 1rem);
 }
+
+/* The export dialog appears after a short wait (ExportProgressDialog). */
+@keyframes export-wait-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.export-wait { animation: export-wait-in 0.15s ease-out 0.35s both; }

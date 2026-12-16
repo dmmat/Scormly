@@ -502,5 +502,5 @@ export default function ScenarioBlock({
 
 function CharacterThumb({ src }: { src: string }) {
   const url = useAssetUrl(src)
-  return <img src={url} alt="" className="h-8 w-8 rounded object-cover" />
+  return <img src={url || undefined} alt="" className="h-8 w-8 rounded object-cover" />
 }

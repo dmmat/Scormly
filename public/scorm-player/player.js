@@ -979,7 +979,19 @@
   function revealAfter(b) {
     var blocks = state.course.lessons[state.lessonIndex].blocks;
     var top = window.pageYOffset;
+    // The blocks already on the page keep their elements: built again they
+    // would lose what the learner did in them (answers and their results, a
+    // playing video). Continue buttons are rebuilt: they show the new state.
+    var kept = {};
+    document.querySelectorAll('.blocks > .blk[data-block]').forEach(function (el) {
+      kept[el.getAttribute('data-block')] = el;
+    });
     render();
+    blocks.forEach(function (blk) {
+      if (blk.type === 'continue' || !kept[blk.id]) return;
+      var fresh = document.querySelector('.blocks > .blk[data-block="' + blk.id + '"]');
+      if (fresh) fresh.parentNode.replaceChild(kept[blk.id], fresh);
+    });
     window.scrollTo(0, top);
     var el = null;
     for (var k = blocks.indexOf(b) + 1; k < blocks.length && !el; k++) {
@@ -3043,7 +3055,7 @@
               }
             });
             card.appendChild(h('label', { class: 'quiz-opt' }, [input, h('span', { text: o.text }),
-              reveal && o.feedback && input.checked ? h('span', { class: 'empty', text: ': ' + o.feedback }) : null]));
+              reveal && typeof o.feedback === 'string' && o.feedback && input.checked ? h('span', { class: 'empty', text: ': ' + o.feedback }) : null]));
           });
         } else if (q.type === 'sequence') {
           if (!submitted) card.appendChild(h('p', { class: 'ord-hint', text: t('sequenceHint') }));

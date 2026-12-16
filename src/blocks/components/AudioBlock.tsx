@@ -49,7 +49,7 @@ export default function AudioBlock({
 
   return (
     <div className="rounded-lg bg-white">
-      <audio controls className="w-full" src={audioUrl} />
+      <audio controls className="w-full" src={audioUrl || undefined} />
 
       {selected && (
         <div className="mt-4 space-y-3 border-t border-gray-200 pt-4">

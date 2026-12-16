@@ -67,7 +67,7 @@ export default function VideoBlock({
         disablePictureInPicture
         onContextMenu={(e) => e.preventDefault()}
         poster={posterUrl || undefined}
-        src={videoUrl}
+        src={videoUrl || undefined}
         className="w-full rounded-lg"
       />
 

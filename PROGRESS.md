@@ -74,6 +74,22 @@ Legend: `[ ]` planned · `[~]` in progress · `[x]` done
 - [x] Lesson title style, one for the whole course, picked in the editor (“Title style” above a lesson's title): `settings.lessonHeader` (plain / accent / side / panel / band / tint), `lessonHeaderAlign`, `lessonHeaderSize`, `lessonHeaderNumber`; shared `.sc-lhead-*` CSS in the editor, preview and player
 - [x] Explanations for a correct and a wrong answer (`feedbackCorrect` / `feedbackIncorrect`) on every quiz question and on the ordering and fill-in-the-blanks blocks; an older single `feedback` still shows either way
 
+## Export QA follow-ups (2026-12-16)
+
+Found by running real SCORM 1.2 / 2004 and cmi5 packages against a mock LMS / LRS.
+
+- [x] Export progress (by bytes) in a toast that stays until done; already compressed media is stored, not deflated again
+- [x] Export runs in a window that holds the editor until it is done
+- [x] Large packages (200 MB of media and up) are streamed to a file the author picks (`showSaveFilePicker`, Chrome / Edge; `lib/zipStream.ts`): steady progress, no whole-package copy in memory. Other browsers and small courses build the .zip in memory as before. No zip64: over 4 GB the export says so
+- [x] A tab left open across a deploy: export chunks load ahead when the editor is idle; a failed chunk download has its own message
+- [x] Player: a mid-lesson Continue keeps the answers and results of the blocks above it
+- [x] LMS mastery score as a percentage is rounded (0.55 → 55, not 55.00000000000001)
+- [x] Preview: an option's `feedback` that is not text no longer breaks the page
+- [x] Tests for the lesson header settings and answer explanations (`tests/lessonHeaderFeedback.test.ts`)
+- [ ] SCORM: ids with spaces or colons (hand-edited project.json) give an invalid manifest (`xs:ID`) and rejected interaction ids; sanitize in `scormManifest.ts` / `scorm.js` or in `repairCourse`
+- [ ] cmi5: LaunchData arriving after the 8 s timeout: statements carry the AU's own session id, and passed / failed is judged without the LMS masteryScore; build statements in the queue worker (`xapi.js`)
+- [ ] SCORM 1.2: on very large courses (200+ lessons with restricted Continue) the compact suspend_data drops passed gates, so a resumed course can't complete (`player.js`, compact resume form)
+
 ## Units and lesson pages (done, 2026-11-17)
 
 Requested in GitHub issue #32.

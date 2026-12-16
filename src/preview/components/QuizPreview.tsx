@@ -151,7 +151,7 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
                         }}
                       />
                       <span className="text-gray-800">{o.text}</span>
-                      {reveal && o.feedback && selected && (
+                      {reveal && typeof o.feedback === 'string' && o.feedback && selected && (
                         <span className="text-xs text-gray-500">: {o.feedback}</span>
                       )}
                     </label>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Header from './layout/Header'
+import { warmExportChunks } from '../export/runExport'
 import Sidebar from './layout/Sidebar'
 import Workspace from './layout/Workspace'
 import WelcomeScreen from './welcome/WelcomeScreen'
@@ -9,6 +10,7 @@ import ProjectSettings from './editor/ProjectSettings'
 import Toaster from './editor/Toaster'
 import ShortcutsHelp from './editor/ShortcutsHelp'
 import ExportCheckDialog from './editor/ExportCheckDialog'
+import ExportProgressDialog from './editor/ExportProgressDialog'
 import HelpLayer from './help/HelpLayer'
 import ReviewPanel from './review/ReviewPanel'
 import { useExportStore } from '../export/runExport'
@@ -37,6 +39,7 @@ export default function Builder() {
   const setSettingsOpen = useCourseStore((s) => s.setSettingsOpen)
   const shortcutsOpen = useCourseStore((s) => s.shortcutsOpen)
   const exportPending = useExportStore((s) => s.pending !== null)
+  const exporting = useExportStore((s) => s.exporting)
   const { projectKey, demo } = useRoute()
   const { lang } = useLang()
   const { t } = useT('common')
@@ -51,6 +54,16 @@ export default function Builder() {
     if (demo && !useCourseStore.getState().directoryHandle) openSample()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo])
+  // Once the editor has settled, fetch what an export needs (see warmExportChunks).
+  useEffect(() => {
+    // Safari has no requestIdleCallback.
+    if (!('requestIdleCallback' in window)) {
+      const timer = setTimeout(warmExportChunks, 3000)
+      return () => clearTimeout(timer)
+    }
+    const id = requestIdleCallback(warmExportChunks, { timeout: 10000 })
+    return () => cancelIdleCallback(id)
+  }, [])
   // Try to restore the project named in the URL (after a page refresh / shared link).
   const [restoring, setRestoring] = useState(true)
 
@@ -129,6 +142,7 @@ export default function Builder() {
       {settingsOpen && <ProjectSettings onClose={() => setSettingsOpen(false)} />}
       {shortcutsOpen && <ShortcutsHelp />}
       {exportPending && <ExportCheckDialog />}
+      {exporting && <ExportProgressDialog />}
       <HelpLayer />
       <Toaster />
     </ThemeProvider>

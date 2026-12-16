@@ -286,7 +286,7 @@ function GeneralPanel() {
         {course.coverImage ? (
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <img
-              src={coverUrl}
+              src={coverUrl || undefined}
               alt=""
               className="aspect-video w-full rounded-xl border border-gray-200 bg-gray-50 object-cover shadow-sm sm:w-96"
             />

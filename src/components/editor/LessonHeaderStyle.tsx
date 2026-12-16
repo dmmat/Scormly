@@ -65,7 +65,9 @@ export default function LessonHeaderStylePicker() {
   }, [open])
 
   return (
-    <div ref={ref} className="absolute -top-6 right-4 z-20 sm:-top-8">
+    // Closed, it stays under the app header's menus (z-20); open, its list
+    // covers the block toolbars below.
+    <div ref={ref} className={`absolute -top-6 right-4 sm:-top-8 ${open ? 'z-30' : 'z-10'}`}>
       <button
         ref={buttonRef}
         type="button"
