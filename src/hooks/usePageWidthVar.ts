@@ -13,7 +13,12 @@ export function usePageWidthVar(): (el: HTMLElement | null) => void {
     // The element's own window: it may live in a device frame.
     const RO = el?.ownerDocument.defaultView?.ResizeObserver
     if (!el || !RO) return
-    const apply = () => el.style.setProperty('--page-w', `${el.clientWidth}px`)
+    // --page-w-raw: the same width, for content that redefines --page-w for
+    // itself (the preview's zoomed text sizes, index.css).
+    const apply = () => {
+      el.style.setProperty('--page-w', `${el.clientWidth}px`)
+      el.style.setProperty('--page-w-raw', `${el.clientWidth}px`)
+    }
     apply()
     observer.current = new RO(apply)
     observer.current.observe(el)
