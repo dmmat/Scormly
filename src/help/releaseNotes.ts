@@ -12,6 +12,37 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-17-spacing',
+    date: '2026-12-17',
+    items: {
+      en: [
+        'Spacing for the whole course: Project settings → Appearance → Spacing sets the standard block padding, the line spacing and the space between paragraphs, list items, or a heading and its subtitle, with a sample lesson that shows the result. Blocks whose padding you set yourself keep it.',
+        'Text spacing for one block: the block style menu of text blocks sets its own line and paragraph spacing, or the exact space between its parts in pixels.',
+        'The exported course now looks exactly like the editor and the preview: the same heading sizes, the same space between paragraphs of one text block (the export used to add a gap), between list items and around lists on a background, the same flashcard grid and fill-in-the-blanks lines. A Widget’s page now lines up with the other blocks and keeps the same gap to them.',
+      ],
+      uk: [
+        'Відступи для всього курсу: Налаштування проєкту → Вигляд → Відступи й інтервали задають стандартні відступи блоків, інтервал між рядками та простір між абзацами, пунктами списку або заголовком і підзаголовком, а зразок уроку одразу показує результат. Блоки, яким ви задали відступи самі, їх зберігають.',
+        'Інтервали тексту для окремого блоку: у меню стилю текстових блоків можна задати власні інтервали між рядками й абзацами або точний відступ між частинами блоку в пікселях.',
+        'Експортований курс тепер виглядає так само, як редактор і перегляд: однакові розміри заголовків, однаковий простір між абзацами одного текстового блоку (експорт додавав проміжок), між пунктами списку й навколо списків на фоні, однакова сітка флеш-карток і рядки «Заповніть пропуски». Сторінка у віджеті тепер вирівняна з іншими блоками й має такий самий відступ до них.',
+      ],
+      fr: [
+        'Espacements pour tout le cours : Paramètres du projet → Apparence → Espacements définit la marge standard des blocs, l’interligne et l’espace entre paragraphes, éléments de liste ou un titre et son sous-titre, avec une leçon d’exemple qui montre le résultat. Les blocs dont vous avez réglé la marge la gardent.',
+        'Espacement du texte d’un bloc : le menu de style des blocs de texte règle leur propre interligne et espace entre paragraphes, ou l’espace exact entre leurs parties en pixels.',
+        'Le cours exporté ressemble désormais exactement à l’éditeur et à l’aperçu : mêmes tailles de titres, même espace entre les paragraphes d’un bloc de texte (l’export ajoutait un écart), entre les éléments de liste et autour des listes sur un fond, même grille de cartes mémoire et mêmes lignes de texte à trous. La page d’un widget s’aligne désormais sur les autres blocs, avec le même écart.',
+      ],
+      es: [
+        'Espaciado para todo el curso: Configuración del proyecto → Apariencia → Espaciado define el margen estándar de los bloques, el interlineado y el espacio entre párrafos, elementos de lista o un título y su subtítulo, con una lección de ejemplo que muestra el resultado. Los bloques cuyo margen ajustaste tú lo conservan.',
+        'Espaciado del texto de un bloque: el menú de estilo de los bloques de texto ajusta su propio interlineado y espacio entre párrafos, o el espacio exacto entre sus partes en píxeles.',
+        'El curso exportado ahora se ve igual que el editor y la vista previa: los mismos tamaños de títulos, el mismo espacio entre los párrafos de un bloque de texto (la exportación añadía un hueco), entre los elementos de lista y alrededor de las listas sobre un fondo, la misma cuadrícula de tarjetas y las mismas líneas de rellenar huecos. La página de un widget ahora se alinea con los demás bloques y guarda el mismo espacio.',
+      ],
+      de: [
+        'Abstände für den ganzen Kurs: Projekteinstellungen → Darstellung → Abstände legt den Standard-Innenabstand der Blöcke, den Zeilenabstand und den Abstand zwischen Absätzen, Listenpunkten oder einer Überschrift und ihrem Untertitel fest, mit einer Beispiellektion, die das Ergebnis zeigt. Blöcke, deren Innenabstand du selbst gesetzt hast, behalten ihn.',
+        'Textabstände für einen Block: Das Stilmenü von Textblöcken setzt eigene Zeilen- und Absatzabstände oder den genauen Abstand zwischen ihren Teilen in Pixeln.',
+        'Der exportierte Kurs sieht jetzt genau wie Editor und Vorschau aus: gleiche Überschriftengrößen, gleicher Abstand zwischen den Absätzen eines Textblocks (der Export fügte eine Lücke ein), zwischen Listenpunkten und um Listen auf einem Hintergrund, gleiches Karteikartenraster und gleiche Zeilen im Lückentext. Die Seite eines Widgets steht jetzt bündig mit den anderen Blöcken, im gleichen Abstand.',
+      ],
+    },
+  },
+  {
     id: '2026-12-17',
     date: '2026-12-17',
     items: {

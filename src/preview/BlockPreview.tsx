@@ -55,12 +55,8 @@ export default function BlockPreview({
     case 'heading': {
       const { level, text, align = 'left', eyebrow, subtitle } = block.data
       const Tag = `h${level}` as const
-      const cls =
-        level === 1
-          ? 'text-3xl font-bold'
-          : level === 2
-            ? 'text-2xl font-bold'
-            : 'text-xl font-semibold'
+      // Sizes: blocks.css .sc-h1..3 (the editor and the player use them too).
+      const cls = `sc-h${level}`
       if (eyebrow || subtitle) {
         return (
           <div className={`sc-head sc-head-open sc-head-${align}`} style={{ textAlign: align }}>
@@ -87,9 +83,7 @@ export default function BlockPreview({
       const { ordered, items } = block.data
       const List = ordered ? 'ol' : 'ul'
       return (
-        <List
-          className={`space-y-1 pl-6 text-gray-800 ${ordered ? 'list-decimal' : 'list-disc'}`}
-        >
+        <List className="sc-list text-gray-800">
           {items.map((item, i) => (
             <li key={i}>{item}</li>
           ))}

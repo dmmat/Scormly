@@ -27,7 +27,7 @@ export default function FlashcardsPreview({ block }: PreviewProps<'flashcards'>)
   }
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="sc-flashcards">
       <div aria-live="polite" aria-atomic="true" className="sr-only">
         {announcement}
       </div>
@@ -52,7 +52,7 @@ export default function FlashcardsPreview({ block }: PreviewProps<'flashcards'>)
             >
               <div
                 aria-hidden={isFlipped}
-                className="interactive-surface absolute inset-0 flex items-center justify-center bg-brand p-5 text-center font-medium text-white"
+                className="interactive-surface absolute inset-0 flex items-center justify-center bg-brand p-5 text-center font-semibold text-white"
                 style={{ backfaceVisibility: 'hidden' }}
               >
                 {card.front}

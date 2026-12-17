@@ -69,6 +69,21 @@ Legend: `[ ]` planned · `[~]` in progress · `[x]` done
 - [x] `docs/adding-blocks.md`: how to add a new block type (4 steps)
 - [x] All docs and code comments in English; `CLAUDE.md` / `AGENTS.md` updated
 
+## Spacing: course standard and per-block text spacing (done, 2026-12-17)
+
+Requested in GitHub issue #51 (the gap between a heading and its subtitle could not be changed).
+Instead of a line-height button for selected text (inline styles in the HTML, every block different),
+spacing is part of the course design, with an override per block:
+
+- [x] Project settings → Appearance → Spacing (`SpacingSettings.tsx`): `settings.blockSpacing` (the standard block padding: what a block's `spacing: 'normal'` or none means; blocks set to compact / spacious / custom keep theirs; the block menu calls `normal` "Standard"), `lineSpacing` and `paragraphSpacing` (tight / normal / relaxed), as drawn cards beside a sample lesson in the course's typography
+- [x] Block style menu of text blocks (`TEXT_SPACING_BLOCKS`): the block's own `lineSpacing`, `paragraphSpacing` (or `custom` + `paragraphGap`, 0–64 px); picking the course's value or "Use the course's spacing" drops the override
+- [x] CSS: `--sc-lh` scales body-text line heights, `--sc-ps` the gaps between parts (heading eyebrow / subtitle, rich-text paragraphs, list items, note label, column title, process text), `--sc-gap` replaces them; classes `.sc-lh-*` / `.sc-ps-*` on the content root (course) and the block wrapper (`blockWrapperProps`, the player's `wrapBlock` / `applyLayout`). Readable spacing (Aa) still wins
+- [x] Fix: paragraphs in rich text had no gap in the editor / preview but the browser's 1em in the player; now one rule everywhere (1em × paragraph spacing, no outer margins). The list block uses one `.sc-list` in all three (gap and line height used to differ)
+- [x] Demo course QA, preview against the exported player block by block (heights and gaps): every text and media block now matches to the pixel. Fixed on the way: heading block sizes were Tailwind in the editor / preview and player.css in the player (24 vs 25.6px), now `.sc-h1..3` in blocks.css; a list on a background got the browser's `ul` margins in the player; flashcards had three grids (now `.sc-flashcards`, 14rem cards filling the row); fill-in-the-blanks lines are 2.4 high in the preview too, and in a quiz question the player no longer adds 1rem under them
+- [x] Widget (html) blocks: the kit pads the page's body by 8px, which inset the page from the column and made its gap to the next block 36px. A frame with the kit now reaches out by 8px (`.sc-html-kit`; not in an edge-to-edge band), and the kit drops the bottom margin of the last element of the page and of its surfaces (the starter card had 32px under the answer, 20px above the question)
+- [ ] Still different inside interactive blocks (preview vs player): submit buttons (14 vs 15px, padding), ordering arrows and rows, matching rows, tab labels' weight, chat reply buttons, the Continue button (a few px each)
+- [x] AGENTS.md, release notes, tests (`tests/textSpacing.test.ts`)
+
 ## Lesson title style and answer explanations (done, 2026-12-16)
 
 - [x] Lesson title style, one for the whole course, picked in the editor (“Title style” above a lesson's title): `settings.lessonHeader` (plain / accent / side / panel / band / tint), `lessonHeaderAlign`, `lessonHeaderSize`, `lessonHeaderNumber`; shared `.sc-lhead-*` CSS in the editor, preview and player

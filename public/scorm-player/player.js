@@ -668,6 +668,9 @@
     root.style.setProperty('--content-w', CONTENT_WIDTH[cfg.contentWidth] + 'px');
     root.style.setProperty('--col-w', CONTENT_WIDTH[cfg.contentWidth] + 'px');
     root.classList.add('typo-' + cfg.typography);
+    // Text spacing for the whole course (courseTextSpacingClass in styleClasses.ts).
+    if (cfg.lineSpacing !== 'normal') root.classList.add('sc-lh-' + cfg.lineSpacing);
+    if (cfg.paragraphSpacing !== 'normal') root.classList.add('sc-ps-' + cfg.paragraphSpacing);
     // Full-bleed images/cover pages span the viewport (minus the scrollbar).
     function pageWidth() { root.style.setProperty('--page-w', root.clientWidth + 'px'); }
     pageWidth();
@@ -1133,6 +1136,9 @@
       lessonHeaderAlign: s.lessonHeaderAlign === 'center' ? 'center' : 'left',
       lessonHeaderSize: s.lessonHeaderSize === 'small' || s.lessonHeaderSize === 'large' ? s.lessonHeaderSize : 'normal',
       typography: s.typography === 'editorial' || s.typography === 'rounded' ? s.typography : 'modern',
+      blockSpacing: s.blockSpacing === 'compact' || s.blockSpacing === 'spacious' ? s.blockSpacing : 'normal',
+      lineSpacing: TEXT_SPACINGS[s.lineSpacing] ? s.lineSpacing : 'normal',
+      paragraphSpacing: TEXT_SPACINGS[s.paragraphSpacing] ? s.paragraphSpacing : 'normal',
       blockAnimation: s.blockAnimation === 'none' || s.blockAnimation === 'slide' || s.blockAnimation === 'zoom' ? s.blockAnimation : 'fade',
       lessonTransition: s.lessonTransition === 'none' || s.lessonTransition === 'slide' ? s.lessonTransition : 'fade',
     };
@@ -1551,12 +1557,21 @@
   var DARK_BG = { accent: 1, gradient: 1, dark: 1, image: 1 };
   var PADDINGS = { compact: 1, normal: 1, spacious: 1, custom: 1 };
   var PAD_MAX = 160;
+  var TEXT_SPACINGS = { tight: 1, normal: 1, relaxed: 1 };
+  var GAP_MAX = 64;
 
   // Custom padding in px: whole, 0..PAD_MAX, anything else 0 (as padPx in
   // the builder's styleClasses.ts).
   function padPx(v) {
     var n = typeof v === 'number' && isFinite(v) ? Math.round(v) : 0;
     return Math.min(PAD_MAX, Math.max(0, n));
+  }
+
+  // Custom paragraph spacing in px: whole, 0..GAP_MAX, anything else 0 (as
+  // gapPx in styleClasses.ts).
+  function gapPx(v) {
+    var n = typeof v === 'number' && isFinite(v) ? Math.round(v) : 0;
+    return Math.min(GAP_MAX, Math.max(0, n));
   }
 
   function blockAnimation() {
@@ -1575,9 +1590,13 @@
   function wrapBlock(b, el, anim) {
     var s = b.settings || {};
     var bg = BACKGROUNDS[s.background] ? s.background : null;
-    var pad = PADDINGS[s.spacing] ? s.spacing : 'normal';
+    // A block's 'normal' is the course's standard padding (blockSpacingOf in styleClasses.ts).
+    var pad = PADDINGS[s.spacing] && s.spacing !== 'normal' ? s.spacing : settings().blockSpacing;
     var cls = 'blk blk-pad-' + pad;
     if (s.width === 'narrow' || s.width === 'wide' || s.width === 'full') cls += ' blk-' + s.width;
+    // The block's own text spacing (blockWrapperProps in styleClasses.ts).
+    if (TEXT_SPACINGS[s.lineSpacing]) cls += ' sc-lh-' + s.lineSpacing;
+    if (TEXT_SPACINGS[s.paragraphSpacing]) cls += ' sc-ps-' + s.paragraphSpacing;
     if (bg) cls += ' blk-has-bg' + (DARK_BG[bg] ? ' blk-on-dark' : '');
     if (anim !== 'none' && !state.revealed[b.id]) cls += ' anim-' + anim;
     var w = h('div', { class: cls, 'data-bg': bg, 'data-block': b.id }, el);
@@ -1585,6 +1604,7 @@
       w.style.setProperty('--blk-pt', padPx(s.paddingTop) + 'px');
       w.style.setProperty('--blk-pb', padPx(s.paddingBottom) + 'px');
     }
+    if (s.paragraphSpacing === 'custom') w.style.setProperty('--sc-gap', gapPx(s.paragraphGap) + 'px');
     // Photo panel: the image under a dimming gradient (same as the builder).
     if (bg === 'image' && s.backgroundImage) {
       w.style.backgroundImage = 'linear-gradient(rgb(10 12 20 / 0.55), rgb(10 12 20 / 0.62)), url("' +
@@ -1724,7 +1744,7 @@
   function renderBlock(b) {
     switch (b.type) {
       case 'heading': {
-        var el = h('h' + b.data.level, { text: b.data.text });
+        var el = h('h' + b.data.level, { class: 'sc-h' + b.data.level, text: b.data.text });
         var halign = { center: 1, right: 1 }[b.data.align] ? b.data.align : 'left';
         if (b.data.eyebrow || b.data.subtitle) {
           el = h('div', { class: 'sc-head sc-head-open sc-head-' + halign }, [
@@ -1741,7 +1761,7 @@
         return h('div', { class: 'rich-text sc-para-' + pv, html: b.data.html });
       }
       case 'list': {
-        var list = h(b.data.ordered ? 'ol' : 'ul', { class: 'list' });
+        var list = h(b.data.ordered ? 'ol' : 'ul', { class: 'list sc-list' });
         (b.data.items || []).forEach(function (it) { list.appendChild(h('li', { text: it })); });
         return list;
       }
@@ -1848,12 +1868,12 @@
     var file = d.source === 'file';
     if (file ? !d.src : !String(d.code || '').trim()) return null;
     var fixed = d.height > 0 ? Math.min(d.height, 4000) : 0;
+    var styled = d.styles !== false;
     var fr = h('iframe', {
-      class: 'sc-html-frame', title: (d.title || '').trim() || t('embedTitle'),
+      class: styled ? 'sc-html-frame sc-html-kit' : 'sc-html-frame', title: (d.title || '').trim() || t('embedTitle'),
       allow: 'fullscreen; clipboard-write; autoplay',
       style: 'height:' + (fixed || 300) + 'px', 'data-fit': fixed ? null : '1',
     });
-    var styled = d.styles !== false;
     // Course styles: code gets the kit in its srcdoc; an uploaded page gets it
     // once loaded, and stays hidden until then so it doesn't flash unstyled.
     if (file) {
@@ -2656,7 +2676,7 @@
   }
 
   function renderFlashcards(b) {
-    var grid = h('div', { class: 'flashcards' });
+    var grid = h('div', { class: 'flashcards sc-flashcards' });
     (b.data.cards || []).forEach(function (card) {
       // Only the visible face is exposed to assistive tech; flipping
       // announces the newly shown side.

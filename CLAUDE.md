@@ -130,7 +130,11 @@ editor selects it with `activeLessonId === INTRO_ID`). Its `blocks` (content
 types only, `INTRO_BLOCK_TYPES`) render under the title; block actions reach
 them with `lessonId === INTRO_ID` (`blocksOf()` in the store). `Block.settings` carries
 the block format: `background` (theme-derived panel colors), `spacing` and
-`width` (`'full'` = edge-to-edge band).
+`width` (`'full'` = edge-to-edge band). A block's `spacing: 'normal'` (or none)
+is the course's standard `settings.blockSpacing`. Text spacing: the course's
+`settings.lineSpacing` / `paragraphSpacing`, a text block's own
+`lineSpacing` / `paragraphSpacing` (`custom` + `paragraphGap`), drawn by the
+`--sc-lh` / `--sc-ps` / `--sc-gap` rules in `blocks.css`.
 
 ## Learner rendering in three places
 

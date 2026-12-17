@@ -27,6 +27,9 @@
   h1, h2, h3, h4 { margin: 0 0 0.5em; font-family: var(--sc-heading-font); line-height: 1.25; color: var(--sc-heading); }
   h1 { font-size: 1.875rem; } h2 { font-size: 1.5rem; } h3 { font-size: 1.25rem; } h4 { font-size: 1.05rem; }
   p { margin: 0 0 0.75em; }
+  /* The last thing on the page or in a surface ends at its padding, as in the course's blocks. */
+  body > :nth-last-child(1 of :not(script, style, template)),
+  :is(.sc-card, .sc-panel, .sc-note, .sc-correct, .sc-wrong) > :last-child { margin-bottom: 0; }
   a { color: var(--sc-accent-dark); }
   img, svg, video, canvas { max-width: 100%; }
   img, video { height: auto; }
