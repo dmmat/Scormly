@@ -105,3 +105,14 @@ describe('Scormly kit', () => {
     for (const v of HTML_BLOCK_GUIDE.match(/--sc-[a-z-]+/g)!) expect(kit, v).toContain(`${v}:`)
   })
 })
+
+describe('Widget frame and the kit', () => {
+  const kit = readFileSync(new URL('../public/scorm-player/kit.css', import.meta.url), 'utf8')
+  const blocks = readFileSync(new URL('../src/styles/blocks.css', import.meta.url), 'utf8')
+  test('the frame reaches out by exactly the padding the kit gives the body', () => {
+    expect(kit).toMatch(/body \{[^}]*padding: 8px;/)
+    expect(blocks).toContain('.sc-html-frame.sc-html-kit { width: calc(100% + 16px); max-width: none; margin: -8px; }')
+    const player = readFileSync(new URL('../public/scorm-player/player.js', import.meta.url), 'utf8')
+    expect(player).toContain("class: styled ? 'sc-html-frame sc-html-kit' : 'sc-html-frame'")
+  })
+})

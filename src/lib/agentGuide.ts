@@ -243,8 +243,10 @@ e-learning course (SCORM / cmi5 in an LMS), possibly offline.
   the page (unless the block sets \`styles: false\`), so the page matches the
   course theme and fonts with no CSS of its own. It already styles \`body\`
   (8 px padding, transparent background, course font, 16 px text),
-  headings, links and focus rings. Use its classes rather than
-  hand-made colors:
+  headings, links and focus rings. Keep that padding: the course sets the
+  frame 8 px out, so the page's content lines up with the other blocks
+  while shadows and focus rings still have room. Use its classes rather
+  than hand-made colors:
   - buttons: \`sc-btn\` (accent), \`sc-btn-secondary\` (outlined;
     \`aria-pressed="true"\` shows it selected);
   - surfaces: \`sc-card\` (white card), \`sc-panel\` (accent-tinted box),
@@ -338,6 +340,9 @@ Course
     contentLanguage?: string,      // BCP 47 language of the course content (e.g. 'en', 'uk', 'pt-BR'); sets lang for screen readers
     contentWidth?: 'narrow' | 'normal' | 'wide' | 'full',  // lesson column width (default 'wide')
     typography?: 'modern' | 'editorial' | 'rounded',       // font style (default 'modern'; editorial = serif headings)
+    blockSpacing?: 'compact' | 'normal' | 'spacious',      // standard block padding: what a block's spacing 'normal' (or none) means (default 'normal')
+    lineSpacing?: 'tight' | 'normal' | 'relaxed',          // line height of body text in every block (default 'normal')
+    paragraphSpacing?: 'tight' | 'normal' | 'relaxed',     // space between paragraphs, list items, a heading and its eyebrow / subtitle, a note's title and text (default 'normal')
     lessonHeader?: 'plain' | 'accent' | 'side' | 'panel' | 'band' | 'tint', // look of every lesson's title (default 'plain'; accent = bar under it, side = accent bar beside it, panel = accent-colored panel, band / tint = accent / light background across the page)
     lessonHeaderAlign?: 'left' | 'center',                 // lesson title alignment (default 'left')
     lessonHeaderNumber?: boolean,                          // the "Lesson 1 of 4" line above the lesson title (default: as showProgress)
@@ -376,15 +381,16 @@ them on load otherwise).
 
 ### Block
 
-Every block is \`{ id: string, type: BlockType, settings: { spacing?: 'compact' | 'normal' | 'spacious' | 'custom', paddingTop?: number, paddingBottom?: number, background?: 'none' | 'muted' | 'soft' | 'accent' | 'gradient' | 'dark' | 'image', backgroundImage?: string, width?: 'narrow' | 'normal' | 'wide' | 'full' }, data: <type-specific> }\`.
+Every block is \`{ id: string, type: BlockType, settings: { spacing?: 'compact' | 'normal' | 'spacious' | 'custom', paddingTop?: number, paddingBottom?: number, lineSpacing?: 'tight' | 'normal' | 'relaxed', paragraphSpacing?: 'tight' | 'normal' | 'relaxed' | 'custom', paragraphGap?: number, background?: 'none' | 'muted' | 'soft' | 'accent' | 'gradient' | 'dark' | 'image', backgroundImage?: string, width?: 'narrow' | 'normal' | 'wide' | 'full' }, data: <type-specific> }\`.
 The \`type\` field selects the shape of \`data\` (a discriminated union).
 
 \`settings.background\` paints the block as a panel in a color derived from the
 theme (muted = light gray, soft = accent tint, accent / gradient = accent color
 with white text, dark = near-black with white text, image = \`backgroundImage\`
 (assets/images/ path) dimmed under white text); consecutive blocks with
-the same background join into one panel. \`settings.spacing\` is its inner padding; on a block without a background, \`compact\` moves it closer to the blocks around it (use it to keep related blocks together) and \`spacious\` adds air.
+the same background join into one panel. \`settings.spacing\` is its inner padding; on a block without a background, \`compact\` moves it closer to the blocks around it (use it to keep related blocks together) and \`spacious\` adds air. \`normal\` (or no value) is the course's standard, \`course.settings.blockSpacing\`: change that to make every such block more compact or spacious at once, never by setting \`spacing\` on every block.
 \`spacing: 'custom'\` sets the padding above and below the content exactly: \`paddingTop\` / \`paddingBottom\` in whole px, 0 to 160 (a missing value is 0; the presets ignore them). On a block without a background 0 is as close as \`compact\`, 16 matches \`normal\` and 44 \`spacious\` (at the default text size: custom stays in px when a learner enlarges the text, the presets grow with it). It also applies where joined panels meet, so prefer the presets unless a block needs a precise gap.
+Text spacing follows \`course.settings.lineSpacing\` / \`paragraphSpacing\`; a block's own \`lineSpacing\` / \`paragraphSpacing\` replace them for that block ('normal' too). \`paragraphSpacing: 'custom'\` sets the space between its parts exactly: \`paragraphGap\` in whole px, 0 to 64 (a heading's eyebrow / subtitle, paragraphs, list items, a note's title). Set them on a block only where it should read differently from the rest; the learner's readable-spacing option still wins.
 \`settings.width\`: 'narrow' (~60% of the column, centered), 'normal' (default),
 'wide' (breaks out past the column), 'full' stretches the block edge to edge of the page: with a
 background it becomes a full-width band (content stays in the column); without

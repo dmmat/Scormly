@@ -8,12 +8,6 @@ import RichTextEditor from '../../components/editor/RichTextEditor'
 
 const LEVELS: HeadingLevel[] = [1, 2, 3]
 
-const LEVEL_CLASS: Record<HeadingLevel, string> = {
-  1: 'text-3xl font-bold',
-  2: 'text-2xl font-bold',
-  3: 'text-xl font-semibold',
-}
-
 const ALIGNS: { value: TextAlign; icon: string; key: string }[] = [
   { value: 'left', icon: '⇤', key: 'alignLeft' },
   { value: 'center', icon: '↔', key: 'alignCenter' },
@@ -119,7 +113,7 @@ export default function HeadingBlock({
           </span>
         </div>
       )}
-      <Tag className={LEVEL_CLASS[level]} style={{ textAlign: align }}>
+      <Tag className={`sc-h${level}`} style={{ textAlign: align }}>
         <AutoTextarea
           value={text}
           placeholder={t('headingPlaceholder')}

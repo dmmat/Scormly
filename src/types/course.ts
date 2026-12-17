@@ -53,17 +53,37 @@ export type BlockBackground =
 
 export type BlockWidth = 'narrow' | 'normal' | 'wide' | 'full'
 
-/** Block padding preset, or 'custom' (BlockSettings.paddingTop / paddingBottom). */
+/** Block padding preset, or 'custom' (BlockSettings.paddingTop / paddingBottom).
+ *  'normal' is the course's standard padding (CourseSettings.blockSpacing). */
 export type BlockSpacing = 'compact' | 'normal' | 'spacious' | 'custom'
+/** The course's standard block padding. */
+export type BlockSpacingPreset = 'compact' | 'normal' | 'spacious'
+
+/** Text spacing preset, for line spacing (the height of a line of body text)
+ *  and paragraph spacing (the space between the parts of a text: paragraphs,
+ *  list items, a heading and its subtitle, a note's label and its text). */
+export type TextSpacing = 'tight' | 'normal' | 'relaxed'
+export const TEXT_SPACINGS: readonly TextSpacing[] = ['tight', 'normal', 'relaxed']
+/** A block's paragraph spacing: a preset, or 'custom' (BlockSettings.paragraphGap). */
+export type ParagraphSpacing = TextSpacing | 'custom'
 
 // Shared visual settings for a block (spacing, background, etc.).
 export interface BlockSettings {
-  /** Inner padding of the block (most visible with a background). */
+  /** Inner padding of the block (most visible with a background). Missing or
+   *  'normal' = the course's standard (CourseSettings.blockSpacing). */
   spacing?: BlockSpacing
   /** With spacing 'custom': the padding above / below the content, in whole
    *  px from 0 to PAD_MAX (a missing value is 0). Ignored by the presets. */
   paddingTop?: number
   paddingBottom?: number
+  /** The block's own line spacing; missing = the course's (CourseSettings.lineSpacing). */
+  lineSpacing?: TextSpacing
+  /** The block's own paragraph spacing; missing = the course's
+   *  (CourseSettings.paragraphSpacing). */
+  paragraphSpacing?: ParagraphSpacing
+  /** With paragraphSpacing 'custom': the space between the parts, in whole px
+   *  from 0 to GAP_MAX (a missing value is 0). */
+  paragraphGap?: number
   /** Background color of the block; 'none' (default) = transparent. */
   background?: BlockBackground
   /** Photo for background 'image' (assets/ path); dimmed so text stays readable. */
@@ -941,6 +961,15 @@ export interface CourseSettings {
   lessonTransition?: LessonTransition
   /** Font pairing for the learner-facing course (default 'modern'). */
   typography?: Typography
+  /** Standard padding of blocks (default 'normal'): what a block's 'normal'
+   *  spacing means. Blocks set to compact, spacious or custom keep theirs. */
+  blockSpacing?: BlockSpacingPreset
+  /** Line spacing of body text in every block (default 'normal'); a block
+   *  can set its own. */
+  lineSpacing?: TextSpacing
+  /** Space between paragraphs, list items, a heading and its subtitle… in
+   *  every block (default 'normal'); a block can set its own. */
+  paragraphSpacing?: TextSpacing
   /** Look of every lesson's header: its number line and title (default 'plain'). */
   lessonHeader?: LessonHeaderStyle
   /** Alignment of the lesson header's text (default 'left'). */

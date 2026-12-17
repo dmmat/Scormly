@@ -11,6 +11,7 @@ import { useDialog } from '../../hooks/useDialog'
 import { useCourseStore } from '../../store/courseStore'
 import { useLang, useT } from '../../i18n/I18nProvider'
 import ThemeChooser from './ThemeChooser'
+import SpacingSettings from './SpacingSettings'
 import { readUserInstructions, writeUserInstructions } from '../../lib/userInstructions'
 import { saveAsset, toastUploadError } from '../../lib/assets'
 import { useAssetUrl } from '../../hooks/useAssetUrl'
@@ -392,6 +393,10 @@ function AppearancePanel() {
             )
           })}
         </div>
+      </Group>
+
+      <Group label={td('spacingTitle')} help={td('spacingHelp')}>
+        <SpacingSettings />
       </Group>
 
       <Field label={td('blockAnimation')} htmlFor="settings-block-animation" help={td('blockAnimationHelp')}>

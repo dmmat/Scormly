@@ -17,6 +17,7 @@ import { useCourseStore, selectActiveLesson, INTRO_ID } from '../../store/course
 import LessonHeaderStylePicker from '../editor/LessonHeaderStyle'
 import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, lessonHeaderClass, lessonNumberShown } from '../../types/course'
 import IntroEditor from '../editor/IntroEditor'
+import { courseTextSpacingClass } from '../../blocks/styleClasses'
 import type { Block } from '../../types/course'
 
 // Blocks with the same background (and width) join into one panel, like in
@@ -48,6 +49,7 @@ export default function Workspace() {
   const introActive = useCourseStore((s) => s.activeLessonId === INTRO_ID)
   const contentWidth = useCourseStore((s) => s.course.settings?.contentWidth ?? DEFAULT_CONTENT_WIDTH)
   const typography = useCourseStore((s) => s.course.settings?.typography ?? 'modern')
+  const textSpacing = useCourseStore((s) => courseTextSpacingClass(s.course.settings))
   const numberShown = useCourseStore((s) => lessonNumberShown(s.course.settings))
   const lessonHeader = useCourseStore((s) => lessonHeaderClass(s.course.settings))
   const pageWidthRef = usePageWidthVar()
@@ -71,7 +73,7 @@ export default function Workspace() {
     <main
       ref={setMain}
       data-tour="canvas"
-      className={`canvas typo-${typography} flex-1 overflow-y-auto overflow-x-hidden`}
+      className={`canvas typo-${typography} ${textSpacing} flex-1 overflow-y-auto overflow-x-hidden`}
       style={{ '--col-w': `${CONTENT_WIDTH_PX[contentWidth]}px` } as React.CSSProperties}
       onClick={() => selectBlock(null)}
     >

@@ -90,7 +90,7 @@ export function HtmlFrame({ data, inert, onMissing }: { data: HtmlData; inert?: 
       {doc !== null && (
         <iframe
           ref={ref}
-          className="sc-html-frame"
+          className={styled ? 'sc-html-frame sc-html-kit' : 'sc-html-frame'}
           srcDoc={doc}
           title={data.title?.trim() || t('embedTitle')}
           sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"

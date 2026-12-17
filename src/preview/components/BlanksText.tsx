@@ -34,7 +34,7 @@ export default function BlanksText({
   )
 
   return (
-    <p className="leading-loose whitespace-pre-wrap text-gray-800">
+    <p className="whitespace-pre-wrap leading-[2.4] text-gray-800">
       {segments.map((s, i) => {
         if (s.kind === 'text') return <span key={i}>{s.text}</span>
         const ok = isBlankCorrect(s.answers, responses[s.index], strict)
