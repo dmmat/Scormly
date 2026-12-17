@@ -259,6 +259,9 @@ class Repairer {
       return b
     }
     const data: Obj = { ...b.data }
+    // An older quiz has no showFeedback: its feedback was part of showAnswers,
+    // so it must not pick up the factory default (true) below.
+    const quizFeedbackUnset = type === 'quiz' && data.showFeedback === undefined
     for (const [key, def] of Object.entries(defaults)) {
       if (def === undefined) continue
       if (data[key] === undefined) {
@@ -277,6 +280,7 @@ class Repairer {
         this.fix('repairDataType', { ...vars, key })
       }
     }
+    if (quizFeedbackUnset) data.showFeedback = data.showAnswers !== false
 
     for (const [key, template] of Object.entries(ITEMS[type] ?? {})) {
       data[key] = this.items(data[key] as unknown[], template, true, { ...vars, key })

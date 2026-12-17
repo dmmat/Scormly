@@ -1,11 +1,12 @@
 import type { BlockComponentProps } from '../types'
-import type {
-  BlockOfType,
-  ChoiceOption,
-  FillBlanksQuestion,
-  MatchingPair,
-  Question,
-  SequenceItem,
+import {
+  feedbackShown,
+  type BlockOfType,
+  type ChoiceOption,
+  type FillBlanksQuestion,
+  type MatchingPair,
+  type Question,
+  type SequenceItem,
 } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
@@ -147,6 +148,7 @@ export default function QuizBlock({
         blockId={block.id}
         passingScore={passingScore}
         showAnswers={showAnswers}
+        showFeedback={feedbackShown('quiz', block.data)}
         requireCorrect={requireCorrect}
         onChange={(change, key) => update(lessonId, block.id, change, key)}
       />

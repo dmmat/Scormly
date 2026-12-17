@@ -3014,6 +3014,7 @@
     var openedAt = Date.now(); // for latency on each interaction
     // Reveal correctness after submitting unless the quiz hides answers.
     var showAnswers = data.showAnswers !== false;
+    var showFeedback = feedbackShown(b);
     var wrap = h('div', {});
 
     // For each matching question, scramble the right-column choices once so
@@ -3052,10 +3053,15 @@
     function strictOf(q) { return q.mode !== 'select' && !!q.caseSensitive; }
 
     function build(focusKey) {
+      // Two independent switches: `reveal` marks what was right, `explain`
+      // shows the author's feedback (also while the answers stay hidden).
       var reveal = submitted && showAnswers;
+      var explain = submitted && showFeedback;
       wrap.innerHTML = '';
       (data.questions || []).forEach(function (q, qi) {
-        var ok = reveal && isCorrect(q);
+        var right = (reveal || explain) && isCorrect(q);
+        var ok = reveal && right;
+        var note = explain ? answerFeedback(q, right) : '';
         var card = h('div', { class: 'quiz-q' + (reveal ? (ok ? ' correct' : ' incorrect') : '') });
         card.appendChild(h('p', { class: 'quiz-prompt', text: (qi + 1) + '. ' + q.prompt }));
 
@@ -3075,7 +3081,7 @@
               }
             });
             card.appendChild(h('label', { class: 'quiz-opt' }, [input, h('span', { text: o.text }),
-              reveal && typeof o.feedback === 'string' && o.feedback && input.checked ? h('span', { class: 'empty', text: ': ' + o.feedback }) : null]));
+              explain && typeof o.feedback === 'string' && o.feedback && input.checked ? h('span', { class: 'empty', text: ': ' + o.feedback }) : null]));
           });
         } else if (q.type === 'sequence') {
           if (!submitted) card.appendChild(h('p', { class: 'ord-hint', text: t('sequenceHint') }));
@@ -3099,10 +3105,12 @@
           });
         }
 
-        if (reveal) {
-          card.appendChild(h('p', { class: 'quiz-feedback ' + (ok ? 'passed' : 'failed') }, [
-            resultIcon(ok),
-            (ok ? t('correct') : t('incorrect')) + (answerFeedback(q, ok) ? ': ' + answerFeedback(q, ok) : ''),
+        // Feedback for a right / wrong answer says which it was, so it
+        // carries the verdict even when the answers are hidden.
+        if (reveal || note) {
+          card.appendChild(h('p', { class: 'quiz-feedback ' + (right ? 'passed' : 'failed') }, [
+            resultIcon(right),
+            (right ? t('correct') : t('incorrect')) + (note ? ': ' + note : ''),
           ]));
         }
         wrap.appendChild(card);
@@ -3324,6 +3332,14 @@
     return typeof text === 'string' ? text.trim() : '';
   }
 
+  // Whether a scored block shows explanations after submitting. A quiz
+  // without the field follows showAnswers (its feedback used to be part of
+  // that switch). Same rule as feedbackShown() in src/types/course.ts.
+  function feedbackShown(b) {
+    if (typeof b.data.showFeedback === 'boolean') return b.data.showFeedback;
+    return b.type === 'quiz' ? b.data.showAnswers !== false : true;
+  }
+
   // Submit button, or the score panel with "Try again" once submitted.
   // ✓ / ✗ glyph so correctness is never conveyed by color alone (the text
   // next to it carries the meaning for screen readers).
@@ -3368,7 +3384,7 @@
       h('p', { class: 'quiz-score', text: t('yourScore', { s: score }) }),
       h('p', { class: (passed ? 'passed' : 'failed'), style: 'font-weight:500;margin:4px 0 0',
         text: passed ? t('passed') : t('failed') }),
-      answerFeedback(b.data, score >= 100) ? h('p', { class: 'quiz-explain', text: answerFeedback(b.data, score >= 100) }) : null,
+      feedbackShown(b) && answerFeedback(b.data, score >= 100) ? h('p', { class: 'quiz-explain', text: answerFeedback(b.data, score >= 100) }) : null,
       gate,
       // All correct: nothing left to try again.
       score < 100 ? h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'), onclick: onRetry }) : null,

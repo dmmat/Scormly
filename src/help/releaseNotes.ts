@@ -12,7 +12,7 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
-    id: '2026-12-17',
+    id: '2026-12-17-spacing',
     date: '2026-12-17',
     items: {
       en: [
@@ -39,6 +39,27 @@ export const RELEASES: Release[] = [
         'Abstände für den ganzen Kurs: Projekteinstellungen → Darstellung → Abstände legt den Standard-Innenabstand der Blöcke, den Zeilenabstand und den Abstand zwischen Absätzen, Listenpunkten oder einer Überschrift und ihrem Untertitel fest, mit einer Beispiellektion, die das Ergebnis zeigt. Blöcke, deren Innenabstand du selbst gesetzt hast, behalten ihn.',
         'Textabstände für einen Block: Das Stilmenü von Textblöcken setzt eigene Zeilen- und Absatzabstände oder den genauen Abstand zwischen ihren Teilen in Pixeln.',
         'Der exportierte Kurs sieht jetzt genau wie Editor und Vorschau aus: gleiche Überschriftengrößen, gleicher Abstand zwischen den Absätzen eines Textblocks (der Export fügte eine Lücke ein), zwischen Listenpunkten und um Listen auf einem Hintergrund, gleiches Karteikartenraster und gleiche Zeilen im Lückentext. Die Seite eines Widgets steht jetzt bündig mit den anderen Blöcken, im gleichen Abstand.',
+      ],
+    },
+  },
+  {
+    id: '2026-12-17',
+    date: '2026-12-17',
+    items: {
+      en: [
+        '“Show feedback” is now its own switch on the quiz, Sort / order and Fill in the blanks, next to “Show correct answers”. Turn the answers off and keep the feedback on to give learners your explanation without the answer, so trying again still makes sense.',
+      ],
+      uk: [
+        '«Показувати фідбек» тепер окремий перемикач у квізі, «Сортуванні» та «Заповніть пропуски», поруч із «Показувати правильні відповіді». Вимкніть відповіді й залиште фідбек, щоб учень отримав ваше пояснення без готової відповіді і повторна спроба мала сенс.',
+      ],
+      fr: [
+        '« Afficher le feedback » est désormais un réglage à part dans le quiz, Classement / ordre et Texte à trous, à côté de « Afficher les bonnes réponses ». Désactivez les réponses et gardez le feedback pour donner votre explication sans la réponse : réessayer garde tout son sens.',
+      ],
+      es: [
+        '«Mostrar la retroalimentación» es ahora una opción aparte en el cuestionario, Ordenar / clasificar y Rellenar huecos, junto a «Mostrar las respuestas correctas». Desactiva las respuestas y deja la retroalimentación para dar tu explicación sin la respuesta, y que volver a intentarlo tenga sentido.',
+      ],
+      de: [
+        '„Feedback anzeigen“ ist jetzt eine eigene Option im Quiz, bei Sortieren / Ordnen und im Lückentext, neben „Richtige Antworten anzeigen“. Schalten Sie die Antworten aus und lassen Sie das Feedback an: Lernende erhalten Ihre Erklärung ohne die Lösung, und ein neuer Versuch bleibt sinnvoll.',
       ],
     },
   },
