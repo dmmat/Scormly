@@ -77,13 +77,25 @@ describe('junk values from a hand-edited project.json', () => {
       expect(feedbackShown(type, { showAnswers: false, showFeedback: true })).toBe(true)
       expect(feedbackShown(type, { showAnswers: true, showFeedback: false })).toBe(false)
       expect(feedbackShown(type, {})).toBe(true)
-      for (const v of junk) expect(typeof feedbackShown(type, { showFeedback: v } as never)).toBe('boolean')
+      for (const v of junk) expect(feedbackShown(type, { showFeedback: v } as never)).toBe(v === true ? true : feedbackShown(type, {}))
     }
     // Without the field: an older quiz hid its feedback with the answers,
     // the exercise blocks always showed theirs.
     expect(feedbackShown('quiz', { showAnswers: false })).toBe(false)
     expect(feedbackShown('ordering', { showAnswers: false })).toBe(true)
     expect(feedbackShown('fillBlanks', { showAnswers: false })).toBe(true)
+  })
+  test('repairCourse keeps an older quiz following showAnswers', () => {
+    const load = (type: string, data: object) =>
+      repairCourse({ id: 'c', title: 't', lessons: [{ id: 'l', title: 'L', status: 'draft', blocks: [{ id: 'b', type, settings: {}, data }] }] })
+        .course.lessons[0].blocks[0].data as { showFeedback?: boolean }
+    const q = { passingScore: 80, questions: [] }
+    expect(load('quiz', { ...q, showAnswers: false }).showFeedback).toBe(false)
+    expect(load('quiz', { ...q, showAnswers: true }).showFeedback).toBe(true)
+    expect(load('quiz', q).showFeedback).toBe(true)
+    expect(load('quiz', { ...q, showAnswers: false, showFeedback: true }).showFeedback).toBe(true)
+    expect(load('quiz', { ...q, showAnswers: true, showFeedback: false }).showFeedback).toBe(false)
+    expect(load('fillBlanks', { text: '[a]', mode: 'type', passingScore: 80, showAnswers: false }).showFeedback).toBe(true)
   })
   test('the player uses the same showFeedback rule and AGENTS.md documents it', () => {
     const player = readFileSync('public/scorm-player/player.js', 'utf8')

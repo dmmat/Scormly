@@ -115,7 +115,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     summary: 'Graded test: one Submit for all its questions (single / multiple choice, matching, put in order, fill in the blanks).',
     data: `{
     passingScore: number,  // 0–100
-    showAnswers?: boolean,  // after submitting, mark which answers were right (default true)
+    showAnswers?: boolean,  // after submitting, mark which answers were right and reveal the correct ones (order, blanks) (default true)
     showFeedback?: boolean,  // after submitting, show the feedback texts; independent of showAnswers, so false + true gives explanations without the answers (when omitted it follows showAnswers)
     requireCorrect?: boolean,  // the learner can't move on (Next, page breaks, restricted Continue, the next lesson) until every answer is right (100%); retries are unlimited
     questions: (
@@ -128,7 +128,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
       | { id: string, type: 'fillBlanks', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           text: string, mode: 'type' | 'select', caseSensitive?: boolean }  // blanks as in the fillBlanks block
     )[]
-  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showFeedback); an older single \`feedback\` on a question shows either way`,
+  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showFeedback; it keeps its ✓ / ✗ verdict when showAnswers is false), as is an option's \`feedback\` once that option is selected; an older single \`feedback\` on a question shows either way`,
   },
   hotspot: {
     summary: 'Image with numbered clickable markers; each opens a card with a title and text (not scored).',

@@ -50,7 +50,7 @@ exported as a **SCORM 1.2 / 2004** or **cmi5 (xAPI)** package for any LMS.
     other lessons.
   - *Interactive:* tabs, accordions, flashcards, a branching **dialogue
     scenario**, and **quizzes** (single / multiple / matching with per-answer
-    feedback, a passing score, and a "show correct answers" toggle).
+    feedback, a passing score, and "show correct answers" / "show feedback" toggles).
 - **Video controls**: download is disabled by default, and any video can
   **require watching** (~95%) before the learner may continue.
 - **Course settings**: completion rule (view all lessons vs. answer all

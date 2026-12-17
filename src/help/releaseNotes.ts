@@ -16,7 +16,7 @@ export const RELEASES: Release[] = [
     date: '2026-12-17',
     items: {
       en: [
-        'Show feedback is now its own switch on the quiz, Sort / order and Fill in the blanks, next to Show correct answers. Turn the answers off and keep the feedback on to give learners your explanation without the answer, so trying again still makes sense.',
+        '“Show feedback” is now its own switch on the quiz, Sort / order and Fill in the blanks, next to “Show correct answers”. Turn the answers off and keep the feedback on to give learners your explanation without the answer, so trying again still makes sense.',
       ],
       uk: [
         '«Показувати фідбек» тепер окремий перемикач у квізі, «Сортуванні» та «Заповніть пропуски», поруч із «Показувати правильні відповіді». Вимкніть відповіді й залиште фідбек, щоб учень отримав ваше пояснення без готової відповіді і повторна спроба мала сенс.',

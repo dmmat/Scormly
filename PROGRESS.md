@@ -753,5 +753,5 @@ captions and larger text, in the builder preview and in the exported player alik
   answers" no longer also controls the explanations. `showAnswers` marks what was right;
   `showFeedback` shows the per-option / per-question / block explanations, so answers can stay
   hidden while the feedback is shown (retries keep their point). `feedbackShown()` (types + player)
-  holds the default for older data: a quiz without the field follows `showAnswers`, the exercise
-  blocks show feedback. With answers hidden, a question's feedback still carries its ✓ / ✗ verdict.
+  holds the default for older data: a quiz without the field follows `showAnswers` (`repairCourse`
+  writes that in on load instead of the factory default), the exercise blocks show feedback. With answers hidden, a question's feedback still carries its ✓ / ✗ verdict.
