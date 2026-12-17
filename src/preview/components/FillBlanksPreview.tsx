@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { PreviewProps } from '../types'
-import { answerFeedback } from '../../types/course'
+import { answerFeedback, feedbackShown } from '../../types/course'
 import { blankAnswers, scoreBlanks } from '../../blocks/fillBlanks'
 import ScoreResult, { useScoredDone } from './ScoreResult'
 import BlanksText from './BlanksText'
@@ -53,7 +53,7 @@ export default function FillBlanksPreview({ block }: PreviewProps<'fillBlanks'>)
         }}
         onRetry={retry}
         gateNote={gateNote}
-        feedback={answerFeedback(block.data, score >= 100)}
+        feedback={feedbackShown('fillBlanks', block.data) ? answerFeedback(block.data, score >= 100) : undefined}
       />
     </div>
   )

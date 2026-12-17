@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { buildAgentGuide } from '../src/lib/agentGuide'
 import { repairCourse } from '../src/lib/repairCourse'
 import {
-  LESSON_HEADER_STYLES, answerFeedback, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, type Course,
+  LESSON_HEADER_STYLES, answerFeedback, feedbackShown, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, type Course,
 } from '../src/types/course'
 
 const course = { id: 'c', title: 't', description: '', theme: 'rose', settings: { completion: 'view', scored: false, passingScore: 80, navigation: 'free' }, lessons: [] } as unknown as Course
@@ -71,5 +71,24 @@ describe('junk values from a hand-edited project.json', () => {
     expect(answerFeedback({ feedback: 'old', feedbackCorrect: 'new' }, false)).toBe('old')
     // an empty own text hides the older one (the editor writes '' when a field is cleared)
     expect(answerFeedback({ feedback: 'old', feedbackCorrect: '' }, true)).toBe('')
+  })
+  test('showFeedback is independent of showAnswers', () => {
+    for (const type of ['quiz', 'ordering', 'fillBlanks'] as const) {
+      expect(feedbackShown(type, { showAnswers: false, showFeedback: true })).toBe(true)
+      expect(feedbackShown(type, { showAnswers: true, showFeedback: false })).toBe(false)
+      expect(feedbackShown(type, {})).toBe(true)
+      for (const v of junk) expect(typeof feedbackShown(type, { showFeedback: v } as never)).toBe('boolean')
+    }
+    // Without the field: an older quiz hid its feedback with the answers,
+    // the exercise blocks always showed theirs.
+    expect(feedbackShown('quiz', { showAnswers: false })).toBe(false)
+    expect(feedbackShown('ordering', { showAnswers: false })).toBe(true)
+    expect(feedbackShown('fillBlanks', { showAnswers: false })).toBe(true)
+  })
+  test('the player uses the same showFeedback rule and AGENTS.md documents it', () => {
+    const player = readFileSync('public/scorm-player/player.js', 'utf8')
+    expect(player).toContain("if (typeof b.data.showFeedback === 'boolean') return b.data.showFeedback;")
+    expect(player).toContain("return b.type === 'quiz' ? b.data.showAnswers !== false : true;")
+    expect(md.match(/showFeedback\?: boolean/g)?.length).toBe(3)
   })
 })

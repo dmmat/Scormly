@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react'
 import type { PreviewProps } from '../types'
-import { answerFeedback, type Question } from '../../types/course'
+import { answerFeedback, feedbackShown, type Question } from '../../types/course'
 import { useT } from '../../i18n/I18nProvider'
 import { shuffledOrder } from '../../blocks/ordering'
 import ScoreResult, { useScoredDone } from './ScoreResult'
@@ -90,14 +90,18 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
     setAttempt((n) => n + 1)
   }
 
-  // Reveal correctness only when the quiz is configured to show answers.
+  // Two independent switches: `reveal` marks what was right, `explain` shows
+  // the author's feedback (which can be on while the answers stay hidden).
   const reveal = submitted && showAnswers
+  const explain = submitted && feedbackShown('quiz', block.data)
 
   return (
     <div className="space-y-4">
       {questions.map((q, qi) => {
         const ok = reveal && isCorrect(q)
         const bad = reveal && !isCorrect(q)
+        const right = isCorrect(q)
+        const note = explain ? answerFeedback(q, right) : ''
         return (
           <div
             key={q.id}
@@ -151,7 +155,7 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
                         }}
                       />
                       <span className="text-gray-800">{o.text}</span>
-                      {reveal && typeof o.feedback === 'string' && o.feedback && selected && (
+                      {explain && typeof o.feedback === 'string' && o.feedback && selected && (
                         <span className="text-xs text-gray-500">: {o.feedback}</span>
                       )}
                     </label>
@@ -220,13 +224,15 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
               />
             )}
 
-            {reveal && (
+            {/* Feedback for a right / wrong answer says which it was, so it
+                carries the verdict even when the answers are hidden. */}
+            {(reveal || note) && (
               <p
-                className={`mt-3 text-sm font-medium ${ok ? 'text-green-700' : 'text-red-700'}`}
+                className={`mt-3 text-sm font-medium ${right ? 'text-green-700' : 'text-red-700'}`}
               >
-                <span aria-hidden>{ok ? '✓ ' : '✗ '}</span>
-                {ok ? t('correct') : t('incorrect')}
-                {answerFeedback(q, ok) ? `: ${answerFeedback(q, ok)}` : ''}
+                <span aria-hidden>{right ? '✓ ' : '✗ '}</span>
+                {right ? t('correct') : t('incorrect')}
+                {note ? `: ${note}` : ''}
               </p>
             )}
           </div>

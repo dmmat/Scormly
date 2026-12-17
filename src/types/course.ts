@@ -483,6 +483,20 @@ export function answerFeedback(src: AnswerFeedback, ok: boolean, trim = true): s
   return trim ? text.trim() : text
 }
 
+/**
+ * Whether a scored block shows the author's explanations after submitting
+ * (`showFeedback`). When the field is missing: a quiz follows `showAnswers`
+ * (its feedback used to be part of that switch), the exercise blocks show it.
+ * Same rule as feedbackShown() in the player.
+ */
+export function feedbackShown(
+  type: 'quiz' | 'ordering' | 'fillBlanks',
+  data: { showFeedback?: boolean; showAnswers?: boolean },
+): boolean {
+  if (typeof data.showFeedback === 'boolean') return data.showFeedback
+  return type === 'quiz' ? data.showAnswers !== false : true
+}
+
 export interface BaseQuestion extends AnswerFeedback {
   id: string
   prompt: string
@@ -535,11 +549,17 @@ export interface QuizData {
   /** Passing score as a percentage (0–100). */
   passingScore: number
   /**
-   * Reveal which answers are correct after submitting (highlighting + per-option
-   * and per-question feedback). When false, only the score is shown. Defaults to
-   * true when omitted (legacy quizzes).
+   * Reveal which answers are correct after submitting (highlighting, the
+   * verdict on each question, correct positions / blanks). Defaults to true
+   * when omitted (legacy quizzes).
    */
   showAnswers?: boolean
+  /**
+   * Show the explanations after submitting (per-option and per-question
+   * feedback), independent of showAnswers. See feedbackShown() for the
+   * default. Same on the ordering and fill-in-the-blanks blocks.
+   */
+  showFeedback?: boolean
   /**
    * The learner can't move on (Next, page breaks, restricted Continue, the
    * next lesson) until every answer is right (100%); they retry until then.
@@ -614,6 +634,8 @@ export interface OrderingData extends AnswerFeedback {
   passingScore: number
   /** Reveal correct positions/categories after submitting (default true). */
   showAnswers?: boolean
+  /** Show the explanation with the result (default true). */
+  showFeedback?: boolean
   /** Hold the learner until it is solved, as QuizData.requireCorrect. */
   requireCorrect?: boolean
 }
@@ -628,6 +650,8 @@ export interface FillBlanksData extends AnswerFeedback {
   passingScore: number
   /** Reveal correct answers after submitting (default true). */
   showAnswers?: boolean
+  /** Show the explanation with the result (default true). */
+  showFeedback?: boolean
   /** Hold the learner until it is solved, as QuizData.requireCorrect. */
   requireCorrect?: boolean
   /** Compare typed answers case-sensitively (default false). */

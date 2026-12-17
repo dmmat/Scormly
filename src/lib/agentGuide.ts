@@ -115,7 +115,8 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     summary: 'Graded test: one Submit for all its questions (single / multiple choice, matching, put in order, fill in the blanks).',
     data: `{
     passingScore: number,  // 0–100
-    showAnswers?: boolean,  // reveal correct answers after submitting (default true)
+    showAnswers?: boolean,  // after submitting, mark which answers were right (default true)
+    showFeedback?: boolean,  // after submitting, show the feedback texts; independent of showAnswers, so false + true gives explanations without the answers (when omitted it follows showAnswers)
     requireCorrect?: boolean,  // the learner can't move on (Next, page breaks, restricted Continue, the next lesson) until every answer is right (100%); retries are unlimited
     questions: (
       | { id: string, type: 'single' | 'multiple', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
@@ -127,7 +128,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
       | { id: string, type: 'fillBlanks', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           text: string, mode: 'type' | 'select', caseSensitive?: boolean }  // blanks as in the fillBlanks block
     )[]
-  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showAnswers); an older single \`feedback\` on a question shows either way`,
+  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showFeedback); an older single \`feedback\` on a question shows either way`,
   },
   hotspot: {
     summary: 'Image with numbered clickable markers; each opens a card with a title and text (not scored).',
@@ -153,6 +154,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     categories: { id: string, title: string }[],  // used in 'categories' mode
     passingScore: number,  // 0–100; score = % of items placed correctly
     showAnswers?: boolean,  // reveal correct positions/categories after submitting (default true)
+    showFeedback?: boolean,  // show feedbackCorrect / feedbackIncorrect with the result (default true); independent of showAnswers
     requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
     feedbackCorrect?: string, feedbackIncorrect?: string  // optional explanation shown with the result: everything right (100%) / anything wrong
   }`,
@@ -164,6 +166,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     mode: 'type' | 'select',  // type = text inputs; select = dropdowns listing every blank's canonical answer
     passingScore: number,  // 0–100; score = % of blanks answered correctly
     showAnswers?: boolean,  // default true
+    showFeedback?: boolean,  // show feedbackCorrect / feedbackIncorrect with the result (default true); independent of showAnswers
     requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
     caseSensitive?: boolean,  // default false
     feedbackCorrect?: string, feedbackIncorrect?: string  // optional explanation shown with the result: everything right (100%) / anything wrong
