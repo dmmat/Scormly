@@ -8,7 +8,7 @@ import { buildAgentGuide } from '../src/lib/agentGuide'
 import { repairCourse } from '../src/lib/repairCourse'
 import { noteTitleClass } from '../src/preview/components/NoteView'
 import {
-  LESSON_HEADER_STYLES, answerFeedback, feedbackShown, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, type Course,
+  LESSON_HEADER_STYLES, NOTE_TITLE_STYLES, answerFeedback, feedbackShown, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, type Course,
 } from '../src/types/course'
 
 const course = { id: 'c', title: 't', description: '', theme: 'rose', settings: { completion: 'view', scored: false, passingScore: 80, navigation: 'free' }, lessons: [] } as unknown as Course
@@ -32,13 +32,20 @@ describe('AGENTS.md and the player agree with the types', () => {
     }
     expect(md.match(/feedbackCorrect\?: string, feedbackIncorrect\?: string {2}\/\/ optional explanation shown with the result/g)?.length).toBe(2)
   })
-  test('note titleStyle: one class name in the preview, the player, the CSS and the guide', () => {
-    expect(noteTitleClass('heading')).toBe('sc-note-title sc-note-title-heading')
+  test('note titleStyle: the preview, the player, the CSS and the guide name the same styles', () => {
     expect(noteTitleClass('junk')).toBe('sc-note-title')
+    expect(noteTitleClass('toString')).toBe('sc-note-title')
     expect(noteTitleClass()).toBe('sc-note-title')
-    expect(readFileSync('public/scorm-player/player.js', 'utf8')).toContain("titleStyle === 'heading' ? ' sc-note-title-heading'")
-    expect(readFileSync('src/styles/blocks.css', 'utf8')).toContain('.sc-note-title.sc-note-title-heading')
-    expect(md).toContain("titleStyle?: 'label' | 'heading'")
+    expect(noteTitleClass('label')).toBe('sc-note-title')
+    const player = readFileSync('public/scorm-player/player.js', 'utf8')
+    const inPlayer = player.match(/\[('[a-z]+'(?:, '[a-z]+')*)\]\.indexOf\(b\.data\.titleStyle\)/)![1]
+    expect(['label', ...[...inPlayer.matchAll(/'([a-z]+)'/g)].map((m) => m[1])]).toEqual([...NOTE_TITLE_STYLES])
+    const css = readFileSync('src/styles/blocks.css', 'utf8')
+    for (const st of NOTE_TITLE_STYLES.slice(1)) {
+      expect(noteTitleClass(st)).toBe(`sc-note-title sc-note-title-${st}`)
+      expect(css).toContain(`.sc-note-title.sc-note-title-${st}`)
+    }
+    expect(md).toContain(`titleStyle?: ${NOTE_TITLE_STYLES.map((st) => `'${st}'`).join(' | ')}`)
   })
   test('player mirrors the TS lesson header rules', () => {
     const player = readFileSync('public/scorm-player/player.js', 'utf8')

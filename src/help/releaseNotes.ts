@@ -16,19 +16,19 @@ export const RELEASES: Release[] = [
     date: '2026-12-18',
     items: {
       en: [
-        'Callout: the label above the text can now be a bold title. Select the callout and choose “Bold title” under “Label style”.',
+        'Callout: the label above the text can now be bold. Select the callout and choose “Semi-bold” or “Bold” (both stay in capitals), or “Title”, under “Label style”.',
       ],
       uk: [
-        'Акцент: напис над текстом тепер може бути жирним заголовком. Виберіть блок і в полі «Стиль напису» оберіть «Жирний заголовок».',
+        'Акцент: напис над текстом тепер може бути жирним. Виберіть блок і в полі «Стиль напису» оберіть «Напівжирний» чи «Жирний» (обидва лишаються великими літерами) або «Заголовок».',
       ],
       fr: [
-        'Encadré : le libellé au-dessus du texte peut désormais être un titre en gras. Sélectionnez l’encadré et choisissez « Titre en gras » dans « Style du libellé ».',
+        'Encadré : le libellé au-dessus du texte peut désormais être en gras. Sélectionnez l’encadré et choisissez « Demi-gras » ou « Gras » (tous deux restent en capitales), ou « Titre », dans « Style du libellé ».',
       ],
       es: [
-        'Nota destacada: la etiqueta sobre el texto ahora puede ser un título en negrita. Selecciona el bloque y elige «Título en negrita» en «Estilo de la etiqueta».',
+        'Nota destacada: la etiqueta sobre el texto ahora puede ir en negrita. Selecciona el bloque y elige «Seminegrita» o «Negrita» (ambas siguen en mayúsculas), o «Título», en «Estilo de la etiqueta».',
       ],
       de: [
-        'Hinweisbox: Das Label über dem Text kann jetzt ein fetter Titel sein. Wählen Sie die Hinweisbox aus und wählen Sie unter „Label-Stil“ die Option „Fetter Titel“.',
+        'Hinweisbox: Das Label über dem Text kann jetzt fett sein. Wählen Sie die Hinweisbox aus und wählen Sie unter „Label-Stil“ die Option „Halbfett“ oder „Fett“ (beide bleiben in Großbuchstaben) oder „Titel“.',
       ],
     },
   },

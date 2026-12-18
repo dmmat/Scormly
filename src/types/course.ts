@@ -134,6 +134,9 @@ export interface ListData {
 
 export type NoteVariant = 'note' | 'tip' | 'success' | 'warning'
 
+export const NOTE_TITLE_STYLES = ['label', 'semibold', 'strong', 'heading'] as const
+export type NoteTitleStyle = (typeof NOTE_TITLE_STYLES)[number]
+
 export interface NoteData {
   variant: NoteVariant
   /** Plain text (kept in sync as the plain version of html). */
@@ -143,8 +146,10 @@ export interface NoteData {
   /** Small label above the text ("Key terms", "Out of scope"); empty = none.
    *  Plain text: markup in it is shown as typed. */
   title?: string
-  /** 'label' (default): small uppercase label; 'heading': a bold title. */
-  titleStyle?: 'label' | 'heading'
+  /** 'label' (default): small uppercase label; 'semibold' / 'strong': the same
+   *  uppercase label, heavier and in the text color; 'heading': a bold title
+   *  in normal case. */
+  titleStyle?: NoteTitleStyle
   /** false hides the icon. */
   icon?: boolean
   /** The note's own color (#rrggbb) instead of its variant's. */

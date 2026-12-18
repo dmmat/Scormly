@@ -773,3 +773,5 @@ captions and larger text, in the builder preview and in the exported player alik
 - 2026-12-18: Note block `titleStyle: 'label' | 'heading'`: the label above the text can be a bold
   title (`sc-note-title-heading`; editor, preview, player). The title stays plain text; AGENTS.md
   now says markup in it is shown as typed.
+  Also `'semibold'` / `'strong'`: the same uppercase label, heavier and in the text color
+  (`NOTE_TITLE_STYLES` in types; the player lists the same values).

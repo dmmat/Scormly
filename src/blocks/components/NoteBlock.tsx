@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { BlockComponentProps } from '../types'
-import type { BlockOfType, NoteData, NoteVariant } from '../../types/course'
+import { NOTE_TITLE_STYLES, type BlockOfType, type NoteTitleStyle, type NoteVariant } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
-import NoteView, { noteTitleClass } from '../../preview/components/NoteView'
+import NoteView, { noteTitleClass, noteTitleStyle } from '../../preview/components/NoteView'
 import RichTextEditor from '../../components/editor/RichTextEditor'
 import { AddFieldButton, Segmented, SettingsBar, SwatchPicker, useStaysWhileSelected } from '../../components/editor/controls'
 import { normalizeHex } from '../../theme/customTheme'
@@ -70,14 +70,11 @@ export default function NoteBlock({
             {t('noteIcon')}
           </label>
           {showTitle && (
-            <Segmented<NonNullable<NoteData['titleStyle']>>
+            <Segmented<NoteTitleStyle>
               label={t('noteTitleStyle')}
-              value={titleStyle === 'heading' ? 'heading' : 'label'}
+              value={noteTitleStyle(titleStyle)}
               onChange={(v) => update(lessonId, block.id, { titleStyle: v })}
-              options={[
-                ['label', t('noteTitle_label')],
-                ['heading', t('noteTitle_heading')],
-              ]}
+              options={NOTE_TITLE_STYLES.map((s) => [s, t(`noteTitle_${s}`)] as const)}
             />
           )}
           {!showTitle && <AddFieldButton label={t('addNoteTitle')} onClick={() => setAddTitle(true)} />}
