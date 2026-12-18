@@ -770,8 +770,7 @@ captions and larger text, in the builder preview and in the exported player alik
   hidden while the feedback is shown (retries keep their point). `feedbackShown()` (types + player)
   holds the default for older data: a quiz without the field follows `showAnswers` (`repairCourse`
   writes that in on load instead of the factory default), the exercise blocks show feedback. With answers hidden, a question's feedback still carries its ✓ / ✗ verdict.
-- 2026-12-18: Note block `titleStyle: 'label' | 'heading'`: the label above the text can be a bold
-  title (`sc-note-title-heading`; editor, preview, player). The title stays plain text; AGENTS.md
-  now says markup in it is shown as typed.
-  Also `'semibold'` / `'strong'`: the same uppercase label, heavier and in the text color
-  (`NOTE_TITLE_STYLES` in types; the player lists the same values).
+- 2026-12-18: Note block `titleStyle: 'label' | 'semibold' | 'strong' | 'heading'` (`NOTE_TITLE_STYLES`
+  in types; the player lists the same values): the label above the text can stay uppercase but
+  heavier and in the text color (`semibold`, `strong`), or be a bold title in normal case
+  (`heading`). The title stays plain text; AGENTS.md now says markup in it is shown as typed.
