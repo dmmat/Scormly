@@ -6,6 +6,7 @@ import { describe, test, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { buildAgentGuide } from '../src/lib/agentGuide'
 import { repairCourse } from '../src/lib/repairCourse'
+import { noteTitleClass } from '../src/preview/components/NoteView'
 import {
   LESSON_HEADER_STYLES, answerFeedback, feedbackShown, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, type Course,
 } from '../src/types/course'
@@ -30,6 +31,14 @@ describe('AGENTS.md and the player agree with the types', () => {
       expect(line, t).toContain('feedbackCorrect?: string, feedbackIncorrect?: string')
     }
     expect(md.match(/feedbackCorrect\?: string, feedbackIncorrect\?: string {2}\/\/ optional explanation shown with the result/g)?.length).toBe(2)
+  })
+  test('note titleStyle: one class name in the preview, the player, the CSS and the guide', () => {
+    expect(noteTitleClass('heading')).toBe('sc-note-title sc-note-title-heading')
+    expect(noteTitleClass('junk')).toBe('sc-note-title')
+    expect(noteTitleClass()).toBe('sc-note-title')
+    expect(readFileSync('public/scorm-player/player.js', 'utf8')).toContain("titleStyle === 'heading' ? ' sc-note-title-heading'")
+    expect(readFileSync('src/styles/blocks.css', 'utf8')).toContain('.sc-note-title.sc-note-title-heading')
+    expect(md).toContain("titleStyle?: 'label' | 'heading'")
   })
   test('player mirrors the TS lesson header rules', () => {
     const player = readFileSync('public/scorm-player/player.js', 'utf8')

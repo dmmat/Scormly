@@ -16,19 +16,19 @@ export const RELEASES: Release[] = [
     date: '2026-12-18',
     items: {
       en: [
-        'Note: the label above the text can now be a bold title. Select the note and choose “Bold title” under “Label style”.',
+        'Callout: the label above the text can now be a bold title. Select the callout and choose “Bold title” under “Label style”.',
       ],
       uk: [
-        'Примітка: напис над текстом тепер може бути жирним заголовком. Виберіть примітку й у «Стилі напису» оберіть «Жирний заголовок».',
+        'Акцент: напис над текстом тепер може бути жирним заголовком. Виберіть блок і в полі «Стиль напису» оберіть «Жирний заголовок».',
       ],
       fr: [
-        'Note : le libellé au-dessus du texte peut désormais être un titre en gras. Sélectionnez la note et choisissez « Titre en gras » dans « Style du libellé ».',
+        'Encadré : le libellé au-dessus du texte peut désormais être un titre en gras. Sélectionnez l’encadré et choisissez « Titre en gras » dans « Style du libellé ».',
       ],
       es: [
-        'Nota: la etiqueta sobre el texto ahora puede ser un título en negrita. Selecciona la nota y elige «Título en negrita» en «Estilo de la etiqueta».',
+        'Nota destacada: la etiqueta sobre el texto ahora puede ser un título en negrita. Selecciona el bloque y elige «Título en negrita» en «Estilo de la etiqueta».',
       ],
       de: [
-        'Hinweis: Das Label über dem Text kann jetzt ein fetter Titel sein. Wählen Sie den Hinweis aus und wählen Sie unter „Label-Stil“ die Option „Fetter Titel“.',
+        'Hinweisbox: Das Label über dem Text kann jetzt ein fetter Titel sein. Wählen Sie die Hinweisbox aus und wählen Sie unter „Label-Stil“ die Option „Fetter Titel“.',
       ],
     },
   },
