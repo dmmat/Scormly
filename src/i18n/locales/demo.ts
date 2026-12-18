@@ -16,6 +16,9 @@ const demo: LocaleTable = {
   es: {
     chatReplay: 'Repetir',
   },
+  ar: {
+    chatReplay: 'إعادة العرض',
+  },
   de: {
     chatReplay: 'Wiederholen',
   },

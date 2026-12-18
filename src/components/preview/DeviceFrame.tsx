@@ -203,6 +203,7 @@ export function DeviceStage({ device, title, children }: { device: FramedDevice;
     if (!doc?.body) return
     stop.current?.()
     doc.documentElement.lang = document.documentElement.lang
+    doc.documentElement.dir = document.documentElement.dir
     const styles = mirrorStyles(doc)
     const keys = forwardKeys(doc)
     let live = true

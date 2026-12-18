@@ -47,6 +47,7 @@ export default function Workspace() {
   // "Unit 2 · Lesson 1" when the course has units, as the learner sees it.
   const kicker = useCourseStore((s) => lessonKicker(s.course, lessonIndex, td))
   const introActive = useCourseStore((s) => s.activeLessonId === INTRO_ID)
+  const contentLanguage = useCourseStore((s) => s.course.settings?.contentLanguage?.trim() || undefined)
   const contentWidth = useCourseStore((s) => s.course.settings?.contentWidth ?? DEFAULT_CONTENT_WIDTH)
   const typography = useCourseStore((s) => s.course.settings?.typography ?? 'modern')
   const textSpacing = useCourseStore((s) => courseTextSpacingClass(s.course.settings))
@@ -72,6 +73,8 @@ export default function Workspace() {
   return (
     <main
       ref={setMain}
+      lang={contentLanguage}
+      dir={contentLanguage ? (/^(ar|he|fa|ur)(-|$)/i.test(contentLanguage) ? 'rtl' : 'ltr') : undefined}
       data-tour="canvas"
       className={`canvas typo-${typography} ${textSpacing} flex-1 overflow-y-auto overflow-x-hidden`}
       style={{ '--col-w': `${CONTENT_WIDTH_PX[contentWidth]}px` } as React.CSSProperties}

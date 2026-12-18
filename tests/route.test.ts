@@ -13,6 +13,7 @@ describe('landing language URLs', () => {
 
   it('reads the language from the path', () => {
     expect(at('/')).toMatchObject({ view: 'landing', lang: null })
+    expect(at('/ar')).toMatchObject({ view: 'landing', lang: 'ar' })
     expect(at('/uk')).toMatchObject({ view: 'landing', lang: 'uk' })
     expect(at('/fr/')).toMatchObject({ view: 'landing', lang: 'fr' })
     expect(at('/xx')).toMatchObject({ view: 'landing', lang: null })

@@ -72,6 +72,42 @@
       answerPlaceholder: 'Type your answer…', submitAnswer: 'Submit', answerSaved: 'Your answer is saved.',
       editAnswer: 'Edit answer', sampleAnswer: 'Sample answer', continueLocked: 'Complete the block above to continue.',
       pageOf: 'Page {n} of {total}', unitWord: 'Unit', unitHeading: '{unit} {u}', unitLesson: '{unit} {u} · Lesson {n}', dottedLesson: 'Lesson {u}.{n}', lessonOnly: 'Lesson {n}' },
+    ar: { prev: 'السابق', next: 'التالي', progress: 'الدرس {n} من {total}',
+      empty: 'لا يوجد محتوى لهذا الدرس بعد.', submit: 'إرسال الإجابة', submitAll: 'إرسال الإجابات', retry: 'حاول مجددًا',
+      correct: 'صحيح', incorrect: 'خطأ', yourScore: 'درجتك {s}٪',
+      passed: 'ناجح', failed: 'لم تنجح', restart: 'إعادة البدء', end: 'النهاية',
+      finish: 'إنهاء', exitCourse: 'خروج من الدورة', courseComplete: 'اكتملت الدورة',
+      courseCompleteText: 'وصلت إلى نهاية الدورة. يمكنك إغلاق النافذة.',
+      courseIncomplete: 'لم تكتمل الدورة بعد',
+      courseIncompleteText: 'أجب عن الأنشطة المتبقية لإكمال الدورة. حُفظ تقدمك.',
+      unfinishedLessons: 'دروس غير مكتملة',
+      courseFailed: 'لم تجتز الدورة بعد',
+      courseFailedText: 'تحتاج إلى {p}٪ للنجاح. أعد اختبارات هذه الدروس. حُفظ تقدمك.',
+      retakeLessons: 'دروس تحتاج إلى إعادة الاختبار',
+      review: 'مراجعة الدورة', watchToContinue: 'شاهد الفيديو للمتابعة.',
+      answerToContinue: 'أجب بشكل صحيح للمتابعة.',
+      close: 'إغلاق', hotspotMarker: 'العلامة {n}، {title}', hotspotProgress: 'استكشفت {n} من {total}',
+      stepOf: 'الخطوة {n} من {total}', goToStep: 'انتقل للخطوة {n}',
+      sequenceHint: 'اسحب العناصر أو استخدم الأسهم لترتيبها.',
+      categoriesHint: 'اسحب كل عنصر لفئته أو اختر الفئة من قائمته.',
+      unsorted: 'لم يُصنّف بعد', chooseCategory: 'اختر فئة', dragItem: 'اسحب للترتيب',
+      moveUp: 'نقل لأعلى', moveDown: 'نقل لأسفل', correctPosition: 'الموقع الصحيح {n}',
+      correctCategory: 'الصواب {c}', correctAnswer: 'الإجابة {a}', blankN: 'الفراغ {n}',
+      skipToContent: 'تخطَّ إلى المحتوى', lessonNav: 'التنقّل بين الدروس', a11ySettings: 'إعدادات إمكانية الوصول',
+      textSize: 'حجم النص', textNormal: 'عادي', textLarge: 'كبير', textXLarge: 'كبير جدًا',
+      highContrast: 'تباين عالٍ', readableSpacing: 'تباعد مريح للقراءة', reduceMotion: 'تقليل الحركة',
+      captionsDefault: 'تشغيل الترجمة افتراضيًا', captions: 'الترجمة', transcript: 'التفريغ النصي',
+      embedTitle: 'محتوى مضمّن', lessonAnnounce: 'الدرس {n} من {total}، {title}',
+      cardFront: 'الوجه', cardBack: 'الظهر', flipHint: 'اضغط Enter أو مفتاح المسافة لقلب البطاقة.',
+      startCourse: 'بدء الدورة', continueCourse: 'متابعة الدورة', lessonsCount: 'عدد الدروس {n}',
+      nextLesson: 'الدرس التالي', lessonsMenu: 'الدروس', courseHome: 'رئيسية الدورة', closeMenu: 'إغلاق',
+      progressPct: 'اكتمل {n}٪', download: 'تنزيل', carousel: 'عرض صور دوّار',
+      slideOf: 'الصورة {n} من {total}', prevSlide: 'الصورة السابقة', nextSlide: 'الصورة التالية', goToSlide: 'عرض الصورة {n}',
+      openStep: 'الخطوة {n}، {title}', exploredOf: 'استكشفت {n} من {total}', back: 'رجوع', startOver: 'البدء مجددًا',
+      baSlider: 'اسحب لإظهار المزيد من «{before}» أو «{after}»',
+      answerPlaceholder: 'اكتب إجابتك…', submitAnswer: 'إرسال', answerSaved: 'حُفظت إجابتك.',
+      editAnswer: 'تعديل الإجابة', sampleAnswer: 'إجابة نموذجية', continueLocked: 'أكمل الكتلة السابقة للمتابعة.',
+      pageOf: 'الصفحة {n} من {total}', unitWord: 'الوحدة', unitHeading: '{unit} {u}', unitLesson: '{unit} {u} · الدرس {n}', dottedLesson: 'الدرس {u}.{n}', lessonOnly: 'الدرس {n}' },
     uk: { prev: 'Назад', next: 'Далі', progress: 'Урок {n} з {total}',
       empty: 'У цьому уроці ще немає контенту.', submit: 'Відповісти', submitAll: 'Надіслати відповіді', retry: 'Спробувати ще раз',
       correct: 'Правильно', incorrect: 'Неправильно', yourScore: 'Ваш результат: {s}%',
@@ -632,6 +668,7 @@
     else if (Object.prototype.hasOwnProperty.call(T, courseLang)) lang = courseLang;
     else if (Object.prototype.hasOwnProperty.call(T, twoLetter)) lang = twoLetter;
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 
     // LMS learner preference "captions on" (SCORM audio_captioning / 1.2
     // student_preference.text). A local override in the a11y menu still wins.
@@ -1376,7 +1413,7 @@
       blocksEl.appendChild(h('p', { class: 'empty', text: t('empty') }));
     }
 
-    var lessonEl = h('div', { class: 'lesson' + transitionClass(), lang: contentLang() }, [
+    var lessonEl = h('div', { class: 'lesson' + transitionClass(), lang: contentLang(), dir: contentLang() ? (/^(ar|he|fa|ur)(-|$)/i.test(contentLang()) ? 'rtl' : 'ltr') : null }, [
       h('header', { class: lessonHeadClass() }, [
         settings().lessonHeaderNumber ? h('p', { class: 'lesson-kicker', text: lessonKicker(i) }) : null,
         h('h1', { class: 'lesson-title', tabindex: '-1', text: lesson ? lesson.title : '' }),
@@ -1543,7 +1580,7 @@
       });
     }
     var body = h('main', { class: 'player-body', id: 'main-content' },
-      h('div', { class: 'lesson lesson-intro' + transitionClass(), lang: contentLang() }, [section, blocks, outline]));
+      h('div', { class: 'lesson lesson-intro' + transitionClass(), lang: contentLang(), dir: contentLang() ? (/^(ar|he|fa|ur)(-|$)/i.test(contentLang()) ? 'rtl' : 'ltr') : null }, [section, blocks, outline]));
     app.appendChild(skipLink());
     app.appendChild(header);
     app.appendChild(body);
