@@ -1753,7 +1753,7 @@
         return h('div', { class: 'sc-note sc-note-' + nv + (noteOwn ? ' sc-note-own' : ''), style: noteOwn }, [
           b.data.icon === false ? null : icon,
           h('div', { class: 'sc-note-body' }, [
-            b.data.title ? h('p', { class: 'sc-note-title', text: b.data.title }) : null,
+            b.data.title ? h('p', { class: 'sc-note-title' + (b.data.titleStyle === 'heading' ? ' sc-note-title-heading' : ''), text: b.data.title }) : null,
             h('div', { class: 'sc-note-text', html: stepHtml(b.data) }),
           ]),
         ]);

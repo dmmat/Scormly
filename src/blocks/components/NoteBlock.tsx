@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { BlockComponentProps } from '../types'
-import type { BlockOfType, NoteVariant } from '../../types/course'
+import type { BlockOfType, NoteData, NoteVariant } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
-import NoteView from '../../preview/components/NoteView'
+import NoteView, { noteTitleClass } from '../../preview/components/NoteView'
 import RichTextEditor from '../../components/editor/RichTextEditor'
 import { AddFieldButton, Segmented, SettingsBar, SwatchPicker, useStaysWhileSelected } from '../../components/editor/controls'
 import { normalizeHex } from '../../theme/customTheme'
@@ -26,7 +26,7 @@ export default function NoteBlock({
 }: BlockComponentProps<BlockOfType<'note'>>) {
   const update = useCourseStore((s) => s.updateBlockData)
   const { t } = useT('text')
-  const { variant, title = '', icon, color } = block.data
+  const { variant, title = '', titleStyle, icon, color } = block.data
   // The label is optional: its field shows once it has text, or after
   // "+ Label" (not just because the block is selected: the text would move).
   const [addTitle, setAddTitle] = useState(false)
@@ -69,6 +69,17 @@ export default function NoteBlock({
             />
             {t('noteIcon')}
           </label>
+          {showTitle && (
+            <Segmented<NonNullable<NoteData['titleStyle']>>
+              label={t('noteTitleStyle')}
+              value={titleStyle === 'heading' ? 'heading' : 'label'}
+              onChange={(v) => update(lessonId, block.id, { titleStyle: v })}
+              options={[
+                ['label', t('noteTitle_label')],
+                ['heading', t('noteTitle_heading')],
+              ]}
+            />
+          )}
           {!showTitle && <AddFieldButton label={t('addNoteTitle')} onClick={() => setAddTitle(true)} />}
         </SettingsBar>
       )}
@@ -81,7 +92,7 @@ export default function NoteBlock({
             aria-label={t('noteTitlePlaceholder')}
             autoFocus={addTitle && !title}
             onChange={(e) => update(lessonId, block.id, { title: e.target.value }, `note-title-${block.id}`)}
-            className="sc-note-title block w-full bg-transparent outline-none placeholder:text-current placeholder:opacity-40"
+            className={`${noteTitleClass(titleStyle)} block w-full bg-transparent outline-none placeholder:text-current placeholder:opacity-40`}
           />
         )}
         <RichTextEditor

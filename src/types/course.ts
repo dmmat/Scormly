@@ -120,8 +120,11 @@ export interface NoteData {
   text: string
   /** The text as inline rich text (bold, italic, underline, links); wins over text. */
   html?: string
-  /** Small label above the text ("Key terms", "Out of scope"); empty = none. */
+  /** Small label above the text ("Key terms", "Out of scope"); empty = none.
+   *  Plain text: markup in it is shown as typed. */
   title?: string
+  /** 'label' (default): small uppercase label; 'heading': a bold title. */
+  titleStyle?: 'label' | 'heading'
   /** false hides the icon. */
   icon?: boolean
   /** The note's own color (#rrggbb) instead of its variant's. */

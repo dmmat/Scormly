@@ -12,6 +12,27 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-18',
+    date: '2026-12-18',
+    items: {
+      en: [
+        'Note: the label above the text can now be a bold title. Select the note and choose “Bold title” under “Label style”.',
+      ],
+      uk: [
+        'Примітка: напис над текстом тепер може бути жирним заголовком. Виберіть примітку й у «Стилі напису» оберіть «Жирний заголовок».',
+      ],
+      fr: [
+        'Note : le libellé au-dessus du texte peut désormais être un titre en gras. Sélectionnez la note et choisissez « Titre en gras » dans « Style du libellé ».',
+      ],
+      es: [
+        'Nota: la etiqueta sobre el texto ahora puede ser un título en negrita. Selecciona la nota y elige «Título en negrita» en «Estilo de la etiqueta».',
+      ],
+      de: [
+        'Hinweis: Das Label über dem Text kann jetzt ein fetter Titel sein. Wählen Sie den Hinweis aus und wählen Sie unter „Label-Stil“ die Option „Fetter Titel“.',
+      ],
+    },
+  },
+  {
     id: '2026-12-17',
     date: '2026-12-17',
     items: {

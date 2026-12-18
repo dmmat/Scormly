@@ -12,6 +12,11 @@ export const NOTE_ICONS: Record<NoteVariant, string> = {
   warning: 'M12 9v4m0 4h.01M10.3 3.9 2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
 }
 
+/** Class of the note's title: a small label, or a bold heading. Same in the player. */
+export function noteTitleClass(titleStyle?: string): string {
+  return `sc-note-title${titleStyle === 'heading' ? ' sc-note-title-heading' : ''}`
+}
+
 /** Callout box (learner view; the editor passes its fields as children).
  *  Same markup as the player's note. */
 export default function NoteView({
@@ -19,6 +24,7 @@ export default function NoteView({
   text = '',
   html,
   title,
+  titleStyle,
   icon,
   color,
   children,
@@ -27,6 +33,7 @@ export default function NoteView({
   text?: string
   html?: string
   title?: string
+  titleStyle?: string
   icon?: boolean
   color?: string
   children?: ReactNode
@@ -45,7 +52,7 @@ export default function NoteView({
       <div className="sc-note-body">
         {children ?? (
           <>
-            {title && <p className="sc-note-title">{title}</p>}
+            {title && <p className={noteTitleClass(titleStyle)}>{title}</p>}
             <RichHtml html={stepHtml({ text, html })} className="sc-note-text" />
           </>
         )}
