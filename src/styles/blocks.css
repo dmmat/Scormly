@@ -517,6 +517,10 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   margin: 0 0 var(--sc-gap, calc(0.3rem * var(--sc-ps, 1))); color: color-mix(in srgb, var(--note) 75%, #000);
   font-size: 0.68rem; line-height: 1.3; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
 }
+.sc-note .sc-note-title.sc-note-title-heading {
+  color: var(--note-text);
+  font-size: 1.05rem; line-height: 1.4; font-weight: 700; letter-spacing: 0; text-transform: none;
+}
 .sc-note-text { margin: 0; line-height: calc(1.6 * var(--sc-lh, 1)); color: inherit; white-space: pre-line; }
 .sc-note-text :is(p, div) { margin: 0; }
 /* Under a label the note reads as a small reference box. */
@@ -524,6 +528,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .sc-note-text[contenteditable], .sc-note-text [contenteditable] { color: inherit; font-size: inherit; line-height: inherit; }
 .sc-note-text a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .blk-on-dark .sc-note .sc-note-title { color: color-mix(in srgb, var(--note) 75%, #000); }
+.blk-on-dark .sc-note .sc-note-title-heading { color: var(--note-text); }
 
 /* ── Paragraph styles ───────────────────────────────────────────────────── */
 .sc-para-lead { font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.4rem); line-height: calc(1.55 * var(--sc-lh, 1)); letter-spacing: -0.005em; }
