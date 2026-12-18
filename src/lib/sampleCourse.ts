@@ -447,6 +447,8 @@ function linkDetectiveHtml(tr: (t: Text) => string, lang: Language): string {
 
 export function makeSampleCourse(lang: Language): Course {
   seq = 0
+  // Keep the sample content and its language tag in sync.
+  if (lang === 'ar') lang = 'en'
   const tr = (t: Text) => t[lang]
   const p = (t: Text) => `<p>${tr(t)}</p>`
 

@@ -500,6 +500,7 @@ export default function PreviewOverlay() {
           id="scormly-preview-content"
           tabIndex={-1}
           lang={contentLanguage}
+          dir={contentLanguage ? (/^(ar|he|fa|ur)(-|$)/i.test(contentLanguage) ? 'rtl' : 'ltr') : undefined}
           className={`a11y-content typo-${typography} ${courseTextSpacingClass(settings)} mx-auto px-4 py-8 outline-none sm:px-6 sm:py-14`}
           style={{ maxWidth: contentWidth + 48 }}
         >

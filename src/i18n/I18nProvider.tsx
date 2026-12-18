@@ -95,6 +95,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     currentLanguage = lang
     document.documentElement.lang = lang
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
   }, [lang])
 
   // Moving to a landing URL that names a language ('/uk': a link, Back /

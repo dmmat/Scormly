@@ -10,7 +10,7 @@
 // entry below; keep `pick` valid (index into `opts`) and bot replies short
 // enough to fit one phone-screen bubble.
 
-export type LocalizedString = { en: string; uk: string; fr: string; es: string; de: string }
+export type LocalizedString = { en: string; uk: string; fr: string; es: string; de: string; ar: string }
 
 export type ChatStep =
   | { kind: 'bot'; text: LocalizedString }
@@ -26,7 +26,7 @@ export interface ChatScenario {
 }
 
 // Tiny helper so the long literal below stays readable.
-const L = (en: string, uk: string, fr: string, es: string, de: string): LocalizedString => ({ en, uk, fr, es, de })
+const L = (en: string, uk: string, fr: string, es: string, de: string): LocalizedString => ({ en, uk, fr, es, de, ar: en })
 
 export const chatScenarios: ChatScenario[] = [
   // ─── Onboarding ────────────────────────────────────────────────────────────

@@ -147,17 +147,17 @@ ol.sc-list { list-style: decimal; }
 }
 /* Image & text: the picture runs to the page edge, the text sits beside it. */
 @media (min-width: 640px) {
-  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-left, .sc-imgtext-right):has(> .sc-imgtext-media) { gap: 0; align-items: stretch; }
-  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-left, .sc-imgtext-right) > .sc-imgtext-media img {
+  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-start, .sc-imgtext-right):has(> .sc-imgtext-media) { gap: 0; align-items: stretch; }
+  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-start, .sc-imgtext-right) > .sc-imgtext-media img {
     height: 100%; min-height: 24rem; aspect-ratio: auto; border-radius: 0;
   }
-  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-left, .sc-imgtext-right):has(> .sc-imgtext-media) > .sc-imgtext-body {
+  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-start, .sc-imgtext-right):has(> .sc-imgtext-media) > .sc-imgtext-body {
     align-self: center; max-width: 36rem; padding: 2.5rem clamp(1.5rem, 5vw, 4.5rem);
   }
 }
 @media (max-width: 639px) {
-  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-left, .sc-imgtext-right) > .sc-imgtext-media img { border-radius: 0; }
-  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-left, .sc-imgtext-right) > .sc-imgtext-body { padding-inline: 1.5rem; }
+  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-start, .sc-imgtext-right) > .sc-imgtext-media img { border-radius: 0; }
+  .blk-full:not(.blk-has-bg) :is(.sc-imgtext-start, .sc-imgtext-right) > .sc-imgtext-body { padding-inline: 1.5rem; }
 }
 .blk-full:not(.blk-has-bg) :is(.sc-quote-classic, .sc-quote-statement) { max-width: var(--col-w, 768px); margin-inline: auto; }
 /* Any other block (text, callouts, quizzes…) keeps its content in the column. */
@@ -308,7 +308,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 /* ── Quotes ─────────────────────────────────────────────────────────────── */
 .sc-quote { position: relative; margin: 0; }
 .sc-quote-text { margin: 0; }
-.sc-quote-cite { display: flex; align-items: center; gap: 0.875rem; margin-top: 1rem; font-style: normal; text-align: left; }
+.sc-quote-cite { display: flex; align-items: center; gap: 0.875rem; margin-top: 1rem; font-style: normal; text-align: start; }
 .sc-quote-who { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .sc-quote-author { font-weight: 650; font-size: 0.95rem; color: #111827; }
 .sc-quote-role { font-size: 0.85rem; color: #6b7280; }
@@ -385,7 +385,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 /* ── Image & text ───────────────────────────────────────────────────────── */
 .sc-imgtext { display: grid; gap: clamp(1.25rem, 5%, 2.75rem); align-items: center; }
 @media (min-width: 640px) {
-  .sc-imgtext-left:has(> .sc-imgtext-media),
+  .sc-imgtext-start:has(> .sc-imgtext-media),
   .sc-imgtext-right:has(> .sc-imgtext-media) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .sc-imgtext-right > .sc-imgtext-media { order: 2; }
 }
@@ -678,7 +678,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   /* Room on the right for the arrow's hover nudge inside the highlight. */
   display: flex; align-items: center; gap: 1.25rem; width: 100%; padding: 1.1rem 1rem 1.1rem 0.25rem;
   border: 0; border-bottom: 1px solid #e5e7eb; background: transparent; cursor: pointer;
-  font: inherit; text-align: left; color: #111827;
+  font: inherit; text-align: start; color: #111827;
   transition: padding 0.25s ease, background-color 0.25s ease;
 }
 .sc-intro-outline button:hover:not(:disabled) { padding-left: 0.875rem; background: color-mix(in srgb, var(--color-brand) 5%, transparent); }
@@ -794,7 +794,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .sc-process-pyramid .sc-process-text { margin: 0 0 0.75rem; text-align: center; }
 @container (min-width: 34rem) {
   .sc-process-pyramid .sc-process-step { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 1.5rem; }
-  .sc-process-pyramid .sc-process-text { margin: 0; text-align: left; }
+  .sc-process-pyramid .sc-process-text { margin: 0; text-align: start; }
 }
 
 /* Cycle: steps on a ring (--x/--y from script); the center shows the open one. */
@@ -1258,7 +1258,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 .rich-text :is(th, td) {
   /* Hyphenate (by the content language) rather than cut words mid-letter in
      narrow columns; only a word that can't fit at all is broken. */
-  padding: 0.55rem 0.8rem; text-align: left; vertical-align: top; overflow-wrap: break-word; hyphens: auto;
+  padding: 0.55rem 0.8rem; text-align: start; vertical-align: top; overflow-wrap: break-word; hyphens: auto;
   border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
 }
 .rich-text th { font-weight: 650; background: color-mix(in srgb, var(--color-brand) 10%, transparent); }
@@ -1363,7 +1363,7 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   background: rgba(255, 255, 255, 0.96); counter-reset: sc-opt; }
 .sc-scene .sc-scene-options > button { display: flex; align-items: flex-start; gap: 0.65rem; width: 100%; margin: 0; padding: 0.7rem 1rem;
   border: 0; border-radius: 0; background: transparent; box-shadow: none; color: #1f2937; font: inherit; font-size: 0.93rem;
-  font-weight: 500; line-height: 1.4; text-align: left; cursor: pointer; counter-increment: sc-opt; transition: background-color 0.12s; }
+  font-weight: 500; line-height: 1.4; text-align: start; cursor: pointer; counter-increment: sc-opt; transition: background-color 0.12s; }
 .sc-scene .sc-scene-options > button::before { content: counter(sc-opt); flex: none; width: 1.4rem; height: 1.4rem; margin-top: 0.05rem;
   border-radius: 9999px; background: var(--color-brand); color: #fff; font-size: 0.75rem; font-weight: 700; line-height: 1.4rem; text-align: center; }
 .sc-scene .sc-scene-options > button.sc-scene-restart::before { display: none; }

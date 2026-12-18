@@ -10,7 +10,7 @@ export interface Release {
   items: Record<Language, string[]>
 }
 
-export const RELEASES: Release[] = [
+const history = [
   {
     id: '2026-12-18',
     date: '2026-12-18',
@@ -616,5 +616,11 @@ export const RELEASES: Release[] = [
     },
   },
 ]
+
+// Historical announcements predate the Arabic interface.
+export const RELEASES: Release[] = history.map((release) => ({
+  ...release,
+  items: { ar: release.items.en, ...release.items },
+}))
 
 export const LATEST_RELEASE = RELEASES[0].id

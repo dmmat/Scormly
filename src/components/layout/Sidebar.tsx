@@ -274,7 +274,7 @@ function SortableLesson({
           e.preventDefault()
           setMenu({ x: e.clientX, y: e.clientY })
         }}
-        className={`flex w-full outline-none focus-visible:ring-2 focus-visible:ring-brand items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors ${
+        className={`flex w-full outline-none focus-visible:ring-2 focus-visible:ring-brand items-center gap-2 rounded-lg px-2 py-2 text-start text-sm transition-colors ${
           isActive
             ? 'bg-white font-medium text-brand-dark shadow-sm ring-1 ring-gray-200/80'
             : 'text-gray-700 hover:bg-gray-100/80'
@@ -521,7 +521,7 @@ function IntroRow() {
         setActiveLesson(INTRO_ID)
         setSidebarOpen(false)
       }}
-      className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
+      className={`flex w-full items-center gap-2 rounded-lg px-2 py-2 text-start text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${
         active ? 'bg-white font-medium text-brand-dark shadow-sm ring-1 ring-gray-200/80' : 'text-gray-700 hover:bg-gray-100/80'
       }`}
     >

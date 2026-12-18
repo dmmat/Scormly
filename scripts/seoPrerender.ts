@@ -23,7 +23,7 @@ import pkg from '../package.json' with { type: 'json' }
 const GITHUB = 'https://github.com/dmmat/Scormly'
 const SITE = 'https://scormly.app/'
 const RELEASE_DATE = RELEASES.find((r) => r.date)?.date ?? ''
-const OG_LOCALE: Record<Language, string> = { en: 'en_US', uk: 'uk_UA', fr: 'fr_FR', es: 'es_ES', de: 'de_DE' }
+const OG_LOCALE: Record<Language, string> = { en: 'en_US', uk: 'uk_UA', fr: 'fr_FR', es: 'es_ES', de: 'de_DE', ar: 'ar_SA' }
 
 const langPath = (lang: Language) => (lang === DEFAULT_LANGUAGE ? '' : lang)
 const pageUrl = (lang: Language) => SITE + langPath(lang)
@@ -142,7 +142,7 @@ export function localizePage(html: string, lang: Language): string {
   const locales = [lang, ...LANGUAGES.map((l) => l.id).filter((id) => id !== lang)]
     .map((id, i) => `<meta property="og:locale${i ? ':alternate' : ''}" content="${OG_LOCALE[id]}" />`)
     .join('\n    ')
-  let out = swap(html, '<html lang="en">', `<html lang="${lang}">`)
+  let out = swap(html, '<html lang="en">', `<html lang="${lang}"${lang === 'ar' ? ' dir="rtl"' : ''}>`)
   // The title and description repeat in the Open Graph and Twitter tags.
   out = swap(out, esc(en.metaTitle), esc(t.metaTitle))
   out = swap(out, esc(en.metaDescription), esc(t.metaDescription))

@@ -8,6 +8,7 @@ const LOADING: Record<Language, string> = {
   uk: 'Завантажуємо редактор…',
   fr: 'Chargement de l’éditeur…',
   es: 'Cargando el editor…',
+  ar: 'جارٍ تحميل المحرّر…',
   de: 'Der Editor wird geladen …',
 }
 
