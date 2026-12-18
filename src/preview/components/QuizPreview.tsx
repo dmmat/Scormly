@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react'
 import type { PreviewProps } from '../types'
-import { answerFeedback, feedbackShown, type Question } from '../../types/course'
+import { answerFeedback, feedbackShown, type ChoiceOption, type Question } from '../../types/course'
 import { useT } from '../../i18n/I18nProvider'
 import { shuffledOrder } from '../../blocks/ordering'
 import ScoreResult, { useScoredDone } from './ScoreResult'
@@ -22,26 +22,29 @@ function shuffle<T>(arr: T[]): T[] {
 export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
   const { t } = useT('preview')
   const { t: ta } = useT('assessment')
-  const { questions, passingScore, showAnswers = true, requireCorrect = false } = block.data
+  const { questions, passingScore, showAnswers = true, requireCorrect = false, shuffleOptions = true } = block.data
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const [submitted, setSubmitted] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const authorTools = useContext(PreviewAuthorTools)
   const { gateNote, finish } = useScoredDone(block.id, requireCorrect)
 
-  // Per attempt: scramble each matching question's right-column choices (one
+  // Per attempt: the order of a choice question's options (shuffleOptions),
+  // each matching question's right-column choices (one
   // per distinct answer, so several items can share a category) and each
   // sequence question's starting order. Stable across re-renders.
-  const { matchingChoices, startOrders } = useMemo(() => {
+  const { matchingChoices, startOrders, optionOrders } = useMemo(() => {
     const matchingChoices: Record<string, string[]> = {}
     const startOrders: Record<string, string[]> = {}
+    const optionOrders: Record<string, ChoiceOption[]> = {}
     for (const q of questions) {
+      if ((q.type === 'single' || q.type === 'multiple') && shuffleOptions) optionOrders[q.id] = shuffle(q.options)
       if (q.type === 'matching') matchingChoices[q.id] = shuffle([...new Set(q.pairs.map((p) => p.right))])
       if (q.type === 'sequence') startOrders[q.id] = shuffledOrder(q.items.map((it) => it.id))
     }
-    return { matchingChoices, startOrders }
+    return { matchingChoices, startOrders, optionOrders }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [questions, attempt])
+  }, [questions, attempt, shuffleOptions])
 
   function setAnswer(qId: string, value: Answer) {
     setAnswers((prev) => ({ ...prev, [qId]: value }))
@@ -123,7 +126,7 @@ export default function QuizPreview({ block }: PreviewProps<'quiz'>) {
                 aria-labelledby={`${block.id}-${q.id}-prompt`}
                 className="space-y-2"
               >
-                {q.options.map((o) => {
+                {(optionOrders[q.id] ?? q.options).map((o) => {
                   const selected =
                     q.type === 'single'
                       ? answers[q.id] === o.id

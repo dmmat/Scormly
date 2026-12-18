@@ -774,3 +774,6 @@ captions and larger text, in the builder preview and in the exported player alik
   in types; the player lists the same values): the label above the text can stay uppercase but
   heavier and in the text color (`semibold`, `strong`), or be a bold title in normal case
   (`heading`). The title stays plain text; AGENTS.md now says markup in it is shown as typed.
+- 2026-12-18: Quiz `shuffleOptions` (default true, also for existing quizzes): single / multiple
+  choice questions show their options in a random order, re-rolled on every attempt (preview and
+  player; the editor keeps the authored order). Answers and LMS reporting go by option id.

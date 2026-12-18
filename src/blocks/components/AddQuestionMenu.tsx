@@ -66,7 +66,7 @@ export default function AddQuestionMenu({ onAdd }: { onAdd: (q: Question) => voi
         id: 'question-preview',
         type: 'quiz',
         settings: {},
-        data: { passingScore: 80, showAnswers: true, showFeedback: true, questions: [newQuestion(type)] },
+        data: { passingScore: 80, showAnswers: true, showFeedback: true, shuffleOptions: true, questions: [newQuestion(type)] },
       }
       setHover({ type, block, left, top })
     }, 300)

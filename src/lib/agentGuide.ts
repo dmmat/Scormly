@@ -117,6 +117,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     passingScore: number,  // 0–100
     showAnswers?: boolean,  // after submitting, mark which answers were right and reveal the correct ones (order, blanks) (default true)
     showFeedback?: boolean,  // after submitting, show the feedback texts; independent of showAnswers, so false + true gives explanations without the answers (when omitted it follows showAnswers)
+    shuffleOptions?: boolean,  // show the options of single / multiple questions in a random order on every attempt (default true); set false when an option depends on its place ("All of the above", "Both A and B")
     requireCorrect?: boolean,  // the learner can't move on (Next, page breaks, restricted Continue, the next lesson) until every answer is right (100%); retries are unlimited
     questions: (
       | { id: string, type: 'single' | 'multiple', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,

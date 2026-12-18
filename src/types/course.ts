@@ -589,6 +589,12 @@ export interface QuizData {
    */
   showFeedback?: boolean
   /**
+   * Show the options of single / multiple choice questions in a random order,
+   * new on every attempt (default true). The other question types always
+   * shuffle what the learner picks from.
+   */
+  shuffleOptions?: boolean
+  /**
    * The learner can't move on (Next, page breaks, restricted Continue, the
    * next lesson) until every answer is right (100%); they retry until then.
    * Once solved it stays solved, even if a later retry scores less. Same on

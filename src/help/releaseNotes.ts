@@ -16,18 +16,23 @@ export const RELEASES: Release[] = [
     date: '2026-12-18',
     items: {
       en: [
+        'Quiz: single and multiple choice questions now show their options in a random order, new on every attempt. Turn off “Shuffle answer options” on the quiz if an option depends on its place, like “All of the above”.',
         'Callout: the label above the text can now be bold. Select the callout and choose “Semi-bold” or “Bold” (both stay in capitals), or “Title”, under “Label style”.',
       ],
       uk: [
+        'Квіз: питання з одним і кількома варіантами тепер показують варіанти у випадковому порядку, новому за кожної спроби. Вимкніть «Перемішувати варіанти відповідей» у квізі, якщо варіант залежить від свого місця, як-от «Усе перелічене вище».',
         'Акцент: напис над текстом тепер може бути жирним. Виберіть блок і в полі «Стиль напису» оберіть «Напівжирний» чи «Жирний» (обидва лишаються великими літерами) або «Заголовок».',
       ],
       fr: [
+        'Quiz : les questions à choix unique ou multiple affichent désormais leurs options dans un ordre aléatoire, nouveau à chaque tentative. Désactivez « Mélanger les options de réponse » dans le quiz si une option dépend de sa place, comme « Toutes les réponses ci-dessus ».',
         'Encadré : le libellé au-dessus du texte peut désormais être en gras. Sélectionnez l’encadré et choisissez « Demi-gras » ou « Gras » (tous deux restent en capitales), ou « Titre », dans « Style du libellé ».',
       ],
       es: [
+        'Cuestionario: las preguntas de respuesta única o múltiple ahora muestran sus opciones en orden aleatorio, nuevo en cada intento. Desactiva «Mezclar las opciones de respuesta» en el cuestionario si una opción depende de su posición, como «Todas las anteriores».',
         'Nota destacada: la etiqueta sobre el texto ahora puede ir en negrita. Selecciona el bloque y elige «Seminegrita» o «Negrita» (ambas siguen en mayúsculas), o «Título», en «Estilo de la etiqueta».',
       ],
       de: [
+        'Quiz: Fragen mit einer oder mehreren Antworten zeigen ihre Optionen jetzt in zufälliger Reihenfolge, bei jedem Versuch neu. Schalten Sie im Quiz „Antwortoptionen mischen“ aus, wenn eine Option von ihrer Position abhängt, etwa „Alle oben genannten“.',
         'Hinweisbox: Das Label über dem Text kann jetzt fett sein. Wählen Sie die Hinweisbox aus und wählen Sie unter „Label-Stil“ die Option „Halbfett“ oder „Fett“ (beide bleiben in Großbuchstaben) oder „Titel“.',
       ],
     },

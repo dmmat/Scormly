@@ -509,6 +509,7 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockMeta<T> } = {
         passingScore: 80,
         showAnswers: true,
         showFeedback: true,
+        shuffleOptions: true,
         questions: [
           {
             id: uid('q'),

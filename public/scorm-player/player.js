@@ -3028,14 +3028,18 @@
       }
       return a;
     }
-    // Per attempt (call after clearing `answers`): matching choices, one per
+    // Per attempt (call after clearing `answers`): the order of a choice
+    // question's options (shuffleOptions); matching choices, one per
     // distinct answer so several items can share a category; sequence starting
     // orders; fill-in dropdown lists.
-    var matchChoices = {}, blankSegs = {}, blankOpts = {};
+    var matchChoices = {}, blankSegs = {}, blankOpts = {}, optOrder = {};
     function rollChoices() {
       matchChoices = {};
       (data.questions || []).forEach(function (q) {
-        if (q.type === 'matching') {
+        if (q.type === 'single' || q.type === 'multiple') {
+          // Display order only: answers and LMS reporting go by option id.
+          optOrder[q.id] = data.shuffleOptions !== false ? shuffleArray(q.options || []) : (q.options || []);
+        } else if (q.type === 'matching') {
           var rights = [];
           (q.pairs || []).forEach(function (p) { if (rights.indexOf(p.right) < 0) rights.push(p.right); });
           matchChoices[q.id] = shuffleArray(rights);
@@ -3066,7 +3070,7 @@
         card.appendChild(h('p', { class: 'quiz-prompt', text: (qi + 1) + '. ' + q.prompt }));
 
         if (q.type === 'single' || q.type === 'multiple') {
-          (q.options || []).forEach(function (o) {
+          optOrder[q.id].forEach(function (o) {
             var input = h('input', { type: q.type === 'single' ? 'radio' : 'checkbox', name: q.id });
             input.disabled = submitted;
             input.checked = q.type === 'single' ? answers[q.id] === o.id

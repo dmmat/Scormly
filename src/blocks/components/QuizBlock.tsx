@@ -152,6 +152,20 @@ export default function QuizBlock({
         requireCorrect={requireCorrect}
         onChange={(change, key) => update(lessonId, block.id, change, key)}
       />
+      {questions.some((q) => q.type === 'single' || q.type === 'multiple') && (
+        <label className="flex items-start gap-2.5 text-sm">
+          <input
+            type="checkbox"
+            checked={block.data.shuffleOptions !== false}
+            onChange={(e) => update(lessonId, block.id, { shuffleOptions: e.target.checked })}
+            className="mt-0.5 h-4 w-4 accent-brand"
+          />
+          <span>
+            <span className="block font-medium text-gray-700">{t('shuffleOptions')}</span>
+            <span className="mt-0.5 block text-xs text-gray-500">{t('shuffleOptionsHelp')}</span>
+          </span>
+        </label>
+      )}
 
       <div className="space-y-4">
         {questions.map((q, index) => (

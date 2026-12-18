@@ -47,6 +47,16 @@ describe('AGENTS.md and the player agree with the types', () => {
     }
     expect(md).toContain(`titleStyle?: ${NOTE_TITLE_STYLES.map((st) => `'${st}'`).join(' | ')}`)
   })
+  test('shuffleOptions: on unless false, in the player, the guide and a repaired older quiz', () => {
+    const player = readFileSync('public/scorm-player/player.js', 'utf8')
+    expect(player).toContain("data.shuffleOptions !== false ? shuffleArray(q.options || []) : (q.options || [])")
+    expect(md).toContain('shuffleOptions?: boolean')
+    const quiz = (data: object) =>
+      repairCourse({ id: 'c', title: 't', lessons: [{ id: 'l', title: 'L', status: 'draft', blocks: [{ id: 'b', type: 'quiz', settings: {}, data: { passingScore: 80, questions: [], ...data } }] }] })
+        .course.lessons[0].blocks[0].data as { shuffleOptions?: boolean }
+    expect(quiz({}).shuffleOptions).toBe(true)
+    expect(quiz({ shuffleOptions: false }).shuffleOptions).toBe(false)
+  })
   test('player mirrors the TS lesson header rules', () => {
     const player = readFileSync('public/scorm-player/player.js', 'utf8')
     const arr = player.match(/lessonHeader: \[([^\]]+)\]\.indexOf/)![1]
