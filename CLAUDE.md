@@ -113,6 +113,17 @@ grouped (no unit first, then by unit order) by `normalizeUnits` in
 title. `settings.unitNumbering` / `unitLabel` set the line above a lesson's
 title ("Unit 2 · Lesson 1", "Lesson 2.1").
 
+`settings.courseLabel` renames the package in the learner's buttons and
+messages ("Start lesson" for a course that is one lesson of a bigger course in
+the LMS). The phrases live in one table, `lib/courseWording.ts` (per player
+language, the word used only where one typed form fits): the preview reads it
+(`useCourseWording`) and an export embeds the finished phrases as
+`courseWording` in `course-data.js`, which the player's `t()` prefers.
+
+A SCORM package launches `index_lms.html` (`SCORM_LAUNCH_FILE`), a copy of
+`index.html`: servers that redirect `.../index.html` to its folder (Frappe /
+ERPNext nginx) break the player's relative files. cmi5 launches `index.html`.
+
 The `html` (Widget) block shows a page in a frame: written code, or an upload
 unpacked to `assets/html/<folder>/` (`lib/htmlBundle.ts`). Only the entry page
 is in the JSON, so exports ship the whole folder (`collectBundleDirs`); the

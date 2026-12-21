@@ -749,3 +749,13 @@ captions and larger text, in the builder preview and in the exported player alik
   leaves it round to the dialog's first stop; Shift+Tab wraps to the screen's last control; the
   Aa menu also closes on a click outside the frame. The divider `label` variant reads its text
   lazily (current language); add-menu style previews are built only while the menu is open.
+- 2026-12-21: **Frappe LMS (ERPNext): blank page on launch** (#54). Frappe's production nginx
+  redirects `.../index.html` to its folder without a trailing slash, so the player's relative files
+  resolved one folder too high (403, blocked). SCORM packages now launch `index_lms.html`
+  (`SCORM_LAUNCH_FILE`, a copy of `index.html`, which stays for opening a package by hand). Checked
+  on a local Frappe LMS (develop) behind the same rewrites, 1.2 and 2004.
+- 2026-12-21: **Name for the course** (Project settings → Learner, `settings.courseLabel`): a course
+  built as one lesson or module of a bigger course in the LMS reads "Start lesson", "Lesson
+  complete". Suggestions and a live example in the player's language; phrases per player language in
+  `lib/courseWording.ts` (the word only where one typed form fits), embedded into exports as
+  `courseWording`.

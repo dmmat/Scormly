@@ -345,7 +345,8 @@ Course
     blockAnimation?: 'none' | 'fade' | 'slide' | 'zoom',   // block entrance as the learner scrolls (default 'fade')
     lessonTransition?: 'none' | 'fade' | 'slide',          // animation between lessons (default 'fade')
     unitNumbering?: 'unit' | 'dotted' | 'none',  // with units: "Unit 2 · Lesson 1" (default), "Lesson 2.1", or "Lesson 5" counted through the course
-    unitLabel?: string             // learner-facing word for a unit, e.g. "Module"; empty = "Unit" in the player language
+    unitLabel?: string,            // learner-facing word for a unit, e.g. "Module"; empty = "Unit" in the player language
+    courseLabel?: string           // what the player's buttons and messages call the package instead of a course, e.g. "lesson" ("Start lesson", "Lesson complete") for a course that is one lesson of a bigger one in the LMS; empty = course. Written in the player's language, in the form that follows "Start …" (with its article in French, Spanish, Italian, Portuguese: "la leçon")
   },
   intro?: {                        // optional cover page before the first lesson (not a lesson)
     enabled: boolean,

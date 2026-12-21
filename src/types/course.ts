@@ -955,6 +955,10 @@ export interface CourseSettings {
   /** The learner-facing word for a unit, e.g. "Module"; empty = "Unit" in
    *  the player's language. */
   unitLabel?: string
+  /** What the learner's buttons and messages call the package instead of a
+   *  course, e.g. "lesson" ("Start lesson"); empty = a course. Typed in the
+   *  form that follows "Start …" (lib/courseWording.ts). */
+  courseLabel?: string
 }
 
 export type ContentWidth = 'narrow' | 'normal' | 'wide' | 'full'

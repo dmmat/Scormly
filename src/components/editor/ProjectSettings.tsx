@@ -29,6 +29,7 @@ import {
   type UnitNumbering,
 } from '../../types/course'
 import { hasUnits, unitNumbering } from '../../lib/units'
+import { COURSE_WORDING, wordingFor, wordingLanguage } from '../../lib/courseWording'
 
 const IMAGE_ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,image/svg+xml'
 
@@ -463,6 +464,8 @@ function LearnerPanel() {
         </select>
       </Field>
 
+      <CourseLabelField />
+
       <Toggle
         checked={settings.showProgress !== false}
         onChange={(showProgress) => updateSettings({ showProgress })}
@@ -510,6 +513,82 @@ function LearnerPanel() {
       </Field>
     </Panel>
   )
+}
+
+// What the player calls the package ("Start lesson" for a course that is one
+// lesson of a bigger one in the LMS), with the phrases the learner will read.
+function CourseLabelField() {
+  const settings = useCourseStore((s) => s.course.settings) ?? DEFAULT_COURSE_SETTINGS
+  const updateSettings = useCourseStore((s) => s.updateSettings)
+  const { t } = useT('settings')
+  const { lang } = useLang()
+  const language = wordingLanguage(settings.playerLanguage, lang)
+  const { course: defaultWord, suggestions } = COURSE_WORDING[language]
+  const word = settings.courseLabel?.trim() ?? ''
+  const shown = word || suggestions[0]
+  const phrases = wordingFor(language, shown)
+  const pick = (courseLabel: string) => updateSettings({ courseLabel })
+
+  return (
+    <div>
+      <label htmlFor="settings-course-label" className="mb-2 block text-sm font-medium text-gray-900">
+        {t('courseLabel')}
+      </label>
+      <div className="flex flex-wrap items-center gap-2">
+        <input
+          id="settings-course-label"
+          type="text"
+          lang={language}
+          maxLength={40}
+          value={settings.courseLabel ?? ''}
+          placeholder={defaultWord}
+          aria-describedby="settings-course-label-help"
+          onChange={(e) => updateSettings({ courseLabel: e.target.value }, 'course-label')}
+          className={`${inputClass} sm:w-56`}
+        />
+        <div role="group" aria-label={t('courseLabelSuggest')} lang={language} className="flex flex-wrap gap-1.5">
+          {['', ...suggestions].map((option) => {
+            const active = option === word
+            return (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={active}
+                onClick={() => pick(option)}
+                className={`rounded-full border px-3 py-1.5 text-sm transition ${
+                  active
+                    ? 'border-brand bg-brand-light font-medium text-brand-dark'
+                    : 'border-gray-300 bg-white text-gray-700 hover:border-gray-400 hover:bg-gray-50'
+                }`}
+              >
+                {option || defaultWord}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <span id="settings-course-label-help" className="mt-1.5 block text-sm text-gray-500">
+        {t('courseLabelHelp', { start: fillStart(COURSE_WORDING[language].phrases.startCourse ?? '') })}
+      </span>
+      <div className="mt-3 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5">
+        <p className="text-xs font-medium text-gray-500">
+          {word ? t('courseLabelPreview') : t('courseLabelExample', { word: shown })}
+        </p>
+        <div lang={language} className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-2.5">
+          <span className="btn-primary pointer-events-none text-sm">
+            {phrases.startCourse} <span aria-hidden>→</span>
+          </span>
+          <span className="text-[15px] font-semibold text-gray-900">{phrases.courseComplete}</span>
+          <span className="btn-secondary pointer-events-none text-sm">{phrases.review}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// "Start …" / "… starten": the start phrase with a gap where the word goes.
+function fillStart(template: string): string {
+  return template.replace(/\{c\}/i, '…')
 }
 
 function CompletionPanel() {

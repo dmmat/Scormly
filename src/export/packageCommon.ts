@@ -3,6 +3,8 @@ import { isScoredBlock, type Course } from '../types/course'
 import { customThemeTokens, DEFAULT_CUSTOM_THEME } from '../theme/customTheme'
 import { getMemoryAsset, memoryAssetPaths } from '../lib/assets'
 import { htmlBundleDir } from '../lib/htmlBundle'
+import { playerWording } from '../lib/courseWording'
+import { SCORM_LAUNCH_FILE } from './scormManifest'
 import { writeZip, ZipTooLargeError, ZIP_MAX_BYTES, type ZipEntry } from '../lib/zipStream'
 
 // Shared helpers for building the export .zip (SCORM and cmi5). Both targets
@@ -185,6 +187,12 @@ export async function addPlayer(
     }
     zip.file(name, content)
     files.push(name)
+    // SCORM launches a copy under another name (see SCORM_LAUNCH_FILE);
+    // index.html stays for opening the unpacked package by hand.
+    if (name === 'index.html' && scormVersion) {
+      zip.file(SCORM_LAUNCH_FILE, content)
+      files.push(SCORM_LAUNCH_FILE)
+    }
   }
 
   zip.file(tracking, await fetchPlayerFile(base, tracking))
@@ -194,7 +202,7 @@ export async function addPlayer(
   // LMS sandbox the SCO or serve it from a CDN that rejects runtime fetch()/XHR
   // for sibling files, whereas a <script src> always loads. Escape '<' so block
   // HTML can't break out of the <script> tag.
-  const dataJs = `window.__SCORMLY_COURSE__ = ${JSON.stringify(withThemeTokens(course)).replace(/</g, '\\u003c')};`
+  const dataJs = `window.__SCORMLY_COURSE__ = ${JSON.stringify(playerCourse(course)).replace(/</g, '\\u003c')};`
     + (scormVersion ? `\nwindow.__SCORMLY_SCORM__ = '${scormVersion}';` : '')
   zip.file('course-data.js', dataJs)
   files.push('course-data.js')
@@ -207,6 +215,13 @@ export async function addPlayer(
 export function withThemeTokens(course: Course): Course & { themeTokens?: ReturnType<typeof customThemeTokens> } {
   if (course.theme !== 'custom') return course
   return { ...course, themeTokens: customThemeTokens(course.customTheme ?? DEFAULT_CUSTOM_THEME) }
+}
+
+// What the player reads: the course plus what the editor resolves for it (the
+// custom palette, the phrases of a renamed course).
+export function playerCourse(course: Course): Course {
+  const courseWording = playerWording(course)
+  return { ...withThemeTokens(course), ...(courseWording && { courseWording }) }
 }
 
 // ADL/IMS control documents (XSD/DTD) referenced by imsmanifest.xml's
