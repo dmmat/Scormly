@@ -62,6 +62,7 @@
       textSize: 'Text size', textNormal: 'Normal', textLarge: 'Large', textXLarge: 'Extra large',
       highContrast: 'High contrast', readableSpacing: 'Readable spacing', reduceMotion: 'Reduce motion',
       captionsDefault: 'Captions on by default', captions: 'Captions', transcript: 'Transcript',
+      watchOnYouTube: 'Watch on YouTube', videoNewTab: 'This video can’t play inside this page. It opens in a new tab.',
       embedTitle: 'Embedded content', lessonAnnounce: 'Lesson {n} of {total}: {title}',
       cardFront: 'Front', cardBack: 'Back', flipHint: 'Press Enter or Space to flip the card.',
       startCourse: 'Start course', continueCourse: 'Continue course', lessonsCount: '{n} lessons',
@@ -99,6 +100,7 @@
       textSize: 'Розмір тексту', textNormal: 'Звичайний', textLarge: 'Великий', textXLarge: 'Дуже великий',
       highContrast: 'Висока контрастність', readableSpacing: 'Зручні інтервали', reduceMotion: 'Зменшити анімацію',
       captionsDefault: 'Субтитри увімкнено за замовчуванням', captions: 'Субтитри', transcript: 'Транскрипт',
+      watchOnYouTube: 'Дивитися на YouTube', videoNewTab: 'Це відео не може відтворитися на цій сторінці. Воно відкриється в новій вкладці.',
       embedTitle: 'Вбудований вміст', lessonAnnounce: 'Урок {n} з {total}: {title}',
       cardFront: 'Лицьовий бік', cardBack: 'Зворотний бік', flipHint: 'Натисніть Enter або пробіл, щоб перевернути картку.',
       startCourse: 'Почати курс', continueCourse: 'Продовжити курс', lessonsCount: 'Уроків: {n}',
@@ -136,6 +138,7 @@
       textSize: 'Tamaño del texto', textNormal: 'Normal', textLarge: 'Grande', textXLarge: 'Muy grande',
       highContrast: 'Alto contraste', readableSpacing: 'Espaciado cómodo', reduceMotion: 'Reducir el movimiento',
       captionsDefault: 'Subtítulos activados por defecto', captions: 'Subtítulos', transcript: 'Transcripción',
+      watchOnYouTube: 'Ver en YouTube', videoNewTab: 'Este video no se puede reproducir en esta página. Se abre en una pestaña nueva.',
       embedTitle: 'Contenido insertado', lessonAnnounce: 'Lección {n} de {total}: {title}',
       cardFront: 'Anverso', cardBack: 'Reverso', flipHint: 'Pulsa Enter o la barra espaciadora para dar la vuelta a la tarjeta.',
       startCourse: 'Empezar el curso', continueCourse: 'Continuar el curso', lessonsCount: 'Lecciones: {n}',
@@ -173,6 +176,7 @@
       textSize: 'Taille du texte', textNormal: 'Normale', textLarge: 'Grande', textXLarge: 'Très grande',
       highContrast: 'Contraste élevé', readableSpacing: 'Espacement confortable', reduceMotion: 'Réduire les animations',
       captionsDefault: 'Sous-titres activés par défaut', captions: 'Sous-titres', transcript: 'Transcription',
+      watchOnYouTube: 'Regarder sur YouTube', videoNewTab: 'Cette vidéo ne peut pas être lue dans cette page. Elle s’ouvre dans un nouvel onglet.',
       embedTitle: 'Contenu intégré', lessonAnnounce: 'Leçon {n} sur {total} : {title}',
       cardFront: 'Recto', cardBack: 'Verso', flipHint: 'Appuyez sur Entrée ou Espace pour retourner la carte.',
       startCourse: 'Commencer le cours', continueCourse: 'Reprendre le cours', lessonsCount: 'Leçons : {n}',
@@ -210,6 +214,7 @@
       textSize: 'Textgröße', textNormal: 'Normal', textLarge: 'Groß', textXLarge: 'Sehr groß',
       highContrast: 'Hoher Kontrast', readableSpacing: 'Lesefreundliche Abstände', reduceMotion: 'Bewegung reduzieren',
       captionsDefault: 'Untertitel standardmäßig an', captions: 'Untertitel', transcript: 'Transkript',
+      watchOnYouTube: 'Auf YouTube ansehen', videoNewTab: 'Dieses Video kann auf dieser Seite nicht abgespielt werden. Es wird in einem neuen Tab geöffnet.',
       embedTitle: 'Eingebetteter Inhalt', lessonAnnounce: 'Lektion {n} von {total}: {title}',
       cardFront: 'Vorderseite', cardBack: 'Rückseite', flipHint: 'Drücken Sie die Eingabe- oder Leertaste, um die Karte umzudrehen.',
       startCourse: 'Kurs starten', continueCourse: 'Kurs fortsetzen', lessonsCount: 'Lektionen: {n}',
@@ -247,6 +252,7 @@
       textSize: 'Dimensione del testo', textNormal: 'Normale', textLarge: 'Grande', textXLarge: 'Molto grande',
       highContrast: 'Contrasto elevato', readableSpacing: 'Spaziatura leggibile', reduceMotion: 'Riduci le animazioni',
       captionsDefault: 'Sottotitoli attivi per impostazione predefinita', captions: 'Sottotitoli', transcript: 'Trascrizione',
+      watchOnYouTube: 'Guarda su YouTube', videoNewTab: 'Questo video non può essere riprodotto in questa pagina. Si apre in una nuova scheda.',
       embedTitle: 'Contenuto incorporato', lessonAnnounce: 'Lezione {n} di {total}: {title}',
       cardFront: 'Fronte', cardBack: 'Retro', flipHint: 'Premi Invio o la barra spaziatrice per girare la scheda.',
       startCourse: 'Inizia il corso', continueCourse: 'Continua il corso', lessonsCount: 'Lezioni: {n}',
@@ -284,6 +290,7 @@
       textSize: 'Tekstgrootte', textNormal: 'Normaal', textLarge: 'Groot', textXLarge: 'Extra groot',
       highContrast: 'Hoog contrast', readableSpacing: 'Ruimere tekstafstand', reduceMotion: 'Minder beweging',
       captionsDefault: 'Ondertiteling standaard aan', captions: 'Ondertiteling', transcript: 'Transcript',
+      watchOnYouTube: 'Bekijken op YouTube', videoNewTab: 'Deze video kan niet op deze pagina worden afgespeeld. De video opent in een nieuw tabblad.',
       embedTitle: 'Ingesloten inhoud', lessonAnnounce: 'Les {n} van {total}: {title}',
       cardFront: 'Voorkant', cardBack: 'Achterkant', flipHint: 'Druk op Enter of de spatiebalk om de kaart om te draaien.',
       startCourse: 'Cursus starten', continueCourse: 'Cursus hervatten', lessonsCount: 'Lessen: {n}',
@@ -321,6 +328,7 @@
       textSize: 'Tamanho do texto', textNormal: 'Normal', textLarge: 'Grande', textXLarge: 'Muito grande',
       highContrast: 'Alto contraste', readableSpacing: 'Espaçamento confortável', reduceMotion: 'Reduzir animações',
       captionsDefault: 'Legendas ativadas por padrão', captions: 'Legendas', transcript: 'Transcrição',
+      watchOnYouTube: 'Assistir no YouTube', videoNewTab: 'Este vídeo não pode ser reproduzido nesta página. Ele abre em uma nova guia.',
       embedTitle: 'Conteúdo incorporado', lessonAnnounce: 'Lição {n} de {total}: {title}',
       cardFront: 'Frente', cardBack: 'Verso', flipHint: 'Pressione Enter ou Espaço para virar o cartão.',
       startCourse: 'Iniciar o curso', continueCourse: 'Continuar o curso', lessonsCount: 'Lições: {n}',
@@ -1837,8 +1845,12 @@
       case 'embed': {
         var em = toEmbedUrl(b.data.url || '');
         if (!em) return null;
+        var watchUrl = opaqueOrigin() ? youTubeWatchUrl(em) : '';
+        if (watchUrl) return renderVideoLink(b, watchUrl);
         return h('div', { class: 'embed' }, h('iframe', {
-          src: em, title: (b.data.title || '').trim() || t('embedTitle'), allowfullscreen: 'true',
+          // YouTube refuses to play without a referrer; the attribute outranks
+          // a no-referrer policy of the LMS page.
+          src: em, referrerpolicy: 'strict-origin-when-cross-origin', title: (b.data.title || '').trim() || t('embedTitle'), allowfullscreen: 'true',
           allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture',
         }));
       }
@@ -2525,6 +2537,33 @@
       }
       return u.protocol === 'https:' ? url : '';
     } catch (e) { return ''; }
+  }
+
+  // Some LMSs (Frappe LMS) run the package in a sandbox without an origin of its
+  // own; so does a package opened from disk. Frames inside get no referrer,
+  // whatever their referrerpolicy, and YouTube then shows an error, not the video.
+  function opaqueOrigin() { return window.origin === 'null'; }
+
+  // The YouTube page of an embed URL (keeps a start time), '' for other sites.
+  function youTubeWatchUrl(embedUrl) {
+    try {
+      var u = new URL(embedUrl);
+      if (!/^(www\.)?youtube(-nocookie)?\.com$/.test(u.hostname)) return '';
+      var m = /^\/embed\/([\w-]+)/.exec(u.pathname);
+      if (!m) return u.href;
+      if (m[1] === 'videoseries') return 'https://www.youtube.com/playlist?list=' + encodeURIComponent(u.searchParams.get('list') || '');
+      var start = parseInt(u.searchParams.get('start'), 10);
+      return 'https://www.youtube.com/watch?v=' + m[1] + (start > 0 ? '&t=' + start + 's' : '');
+    } catch (e) { return ''; }
+  }
+
+  function renderVideoLink(b, url) {
+    var title = (b.data.title || '').trim();
+    return h('div', { class: 'embed-link' }, [
+      title ? h('p', { class: 'embed-link-title', text: title }) : null,
+      h('p', { id: 'elink-' + b.id, text: t('videoNewTab') }),
+      h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'aria-describedby': 'elink-' + b.id, text: t('watchOnYouTube') }),
+    ]);
   }
 
   // Course outline: links to every lesson; a click navigates the learner there.

@@ -797,3 +797,7 @@ captions and larger text, in the builder preview and in the exported player alik
   later, the end screen's Exit / Review buttons give way to a notice ("Your progress is saved. You
   can now return to your learning platform.", `exitedText`, all player languages). Checked in
   Frappe LMS 16.8.0, a top-level page and a script-opened popup (still closes).
+- 2026-12-21: **YouTube in a sandboxed LMS frame** (#54). Frappe LMS runs packages without an origin
+  of their own, so an embedded YouTube player gets no referrer and refuses to play. There (and in a
+  package opened from disk) the player shows a card with a "Watch on YouTube" link that opens a new
+  tab. Elsewhere the embed asks for a referrer itself, for LMS pages with a `no-referrer` policy.
