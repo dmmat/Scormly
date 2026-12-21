@@ -791,3 +791,9 @@ captions and larger text, in the builder preview and in the exported player alik
   for one and for several lessons of the course ("Part 2 of 5", "Parts", "4 parts"), with pairs to
   pick and an example. Same table and embedding as the course's name; `useWordingT` wraps `t` in
   the preview, the cover page and the editor's lesson header.
+- 2026-12-21: **Exit in an LMS frame** (#54). In SCORM the player has no return address, so Exit
+  tries `window.close()`, which does nothing where the LMS shows the package in a frame of its own
+  page (Frappe LMS). Exit still ends the session the same way; if the page is still there a moment
+  later, the end screen's Exit / Review buttons give way to a notice ("Your progress is saved. You
+  can now return to your learning platform.", `exitedText`, all player languages). Checked in
+  Frappe LMS 16.8.0, a top-level page and a script-opened popup (still closes).
