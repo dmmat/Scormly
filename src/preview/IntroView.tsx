@@ -3,7 +3,7 @@ import type { Course } from '../types/course'
 import { DEFAULT_INTRO } from '../types/course'
 import { useAssetUrl } from '../hooks/useAssetUrl'
 import { useT } from '../i18n/I18nProvider'
-import { useCourseWording } from './useCourseWording'
+import { useWordingT } from './useCourseWording'
 import GroupedLessons from './GroupedLessons'
 import { coverNumber } from '../lib/units'
 
@@ -23,8 +23,7 @@ export default function IntroView({
   headingRef?: React.Ref<HTMLHeadingElement>
   children?: ReactNode
 }) {
-  const { t } = useT('design')
-  const wording = useCourseWording(course)
+  const t = useWordingT(course, useT('design').t)
   const intro = { ...DEFAULT_INTRO, ...course.intro }
   const image = intro.layout === 'minimal' ? '' : course.coverImage ?? ''
   const url = useAssetUrl(image)
@@ -46,7 +45,7 @@ export default function IntroView({
           {course.description && <p className="sc-intro-text">{course.description}</p>}
           <div className="sc-intro-actions">
             <button type="button" className="btn-primary sc-intro-start" onClick={onStart}>
-              {intro.buttonLabel?.trim() || wording('startCourse') || t('startCourse')}
+              {intro.buttonLabel?.trim() || t('startCourse')}
               <span aria-hidden> →</span>
             </button>
             <span className="sc-intro-meta">{t('lessonsCount', { n: lessons.length })}</span>

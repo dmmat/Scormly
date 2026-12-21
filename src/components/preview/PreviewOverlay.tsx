@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useDialog } from '../../hooks/useDialog'
 import { useCourseStore, INTRO_ID } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
-import { useCourseWording } from '../../preview/useCourseWording'
+import { useCourseWording, useWordingT } from '../../preview/useCourseWording'
 import BlockPreview from '../../preview/BlockPreview'
 import IntroView from '../../preview/IntroView'
 import A11yMenu from '../../preview/A11yMenu'
@@ -30,9 +30,11 @@ export default function PreviewOverlay() {
   const course = useCourseStore((s) => s.course)
   const activeLessonId = useCourseStore((s) => s.activeLessonId)
   const setPreviewOpen = useCourseStore((s) => s.setPreviewOpen)
-  const { t } = useT('preview')
-  const { t: td } = useT('design')
-  const { t: ta } = useT('a11y')
+  // The player's phrases, with the author's own words for the course and its
+  // lessons where they are set.
+  const t = useWordingT(course, useT('preview').t)
+  const td = useWordingT(course, useT('design').t)
+  const ta = useWordingT(course, useT('a11y').t)
   const { t: tr } = useT('review')
   const wording = useCourseWording(course)
   const commenting = useReviewStore((s) => s.panelOpen)
@@ -123,7 +125,7 @@ export default function PreviewOverlay() {
       : ''
     setAnnouncement(
       finished
-        ? (wording('courseComplete') ?? t('courseComplete'))
+        ? t('courseComplete')
         : onIntro
           ? course.title
           : pages.length > 1
@@ -421,7 +423,7 @@ export default function PreviewOverlay() {
         <A11yMenu prefs={prefs} reduceMotion={reduceMotion} onChange={updatePrefs} />
         {finished ? (
           <button type="button" onClick={() => setFinished(false)} className="btn-secondary text-sm">
-            {wording('review') ?? t('review')}
+            {t('review')}
           </button>
         ) : onIntro ? null : (
           <>
@@ -522,7 +524,7 @@ export default function PreviewOverlay() {
                     tabIndex={-1}
                     className="text-3xl font-bold tracking-tight text-gray-900 outline-none"
                   >
-                    {(wording('courseComplete') ?? t('courseComplete'))}
+                    {t('courseComplete')}
                   </h1>
                   <p className="mx-auto mt-3 max-w-md whitespace-pre-line text-gray-500">
                     {finishMessage || wording('courseCompleteShort') || t('courseCompleteText')}
@@ -836,8 +838,7 @@ function LessonMenu({
   onPick: (i: number) => void
   onPickIntro?: () => void
 }) {
-  const { t } = useT('design')
-  const wording = useCourseWording(course)
+  const t = useWordingT(course, useT('design').t)
   return (
     <>
       <div className="absolute inset-0 z-10 bg-gray-900/20 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
@@ -856,7 +857,7 @@ function LessonMenu({
         </div>
         <div className="flex-1 overflow-y-auto p-2">
           {onPickIntro && (
-            <MenuRow active={onIntro} done={false} num="•" title={wording('courseHome') ?? t('courseHome')} onClick={onPickIntro} />
+            <MenuRow active={onIntro} done={false} num="•" title={t('courseHome')} onClick={onPickIntro} />
           )}
           <GroupedLessons course={course} headClassName="px-3 pb-1.5 pt-4">
             {({ lesson: l, index: i }) => (

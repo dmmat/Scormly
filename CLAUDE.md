@@ -119,6 +119,9 @@ the LMS). The phrases live in one table, `lib/courseWording.ts` (per player
 language, the word used only where one typed form fits): the preview reads it
 (`useCourseWording`) and an export embeds the finished phrases as
 `courseWording` in `course-data.js`, which the player's `t()` prefers.
+`settings.lessonLabel` / `lessonsLabel` do the same for a lesson of the course
+(one / several: "Part 2 of 5", "Parts"); the editor and preview read the
+phrases through `useWordingT`, a `t` that prefers them.
 
 A SCORM package launches `index_lms.html` (`SCORM_LAUNCH_FILE`), a copy of
 `index.html`: servers that redirect `.../index.html` to its folder (Frappe /

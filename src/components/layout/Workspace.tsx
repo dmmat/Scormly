@@ -32,6 +32,7 @@ import AddBlockMenu from '../editor/AddBlockMenu'
 import { useT } from '../../i18n/I18nProvider'
 import { AutoTextarea } from '../editor/controls'
 import { lessonKicker } from '../../lib/units'
+import { useWordingT } from '../../preview/useCourseWording'
 
 export default function Workspace() {
   const activeLesson = useCourseStore(selectActiveLesson)
@@ -41,7 +42,8 @@ export default function Workspace() {
   const addLesson = useCourseStore((s) => s.addLesson)
   const lessonCount = useCourseStore((s) => s.course.lessons.length)
   const { t } = useT('common')
-  const { t: td } = useT('design')
+  // The lesson's number line as the learner reads it (their word for a lesson).
+  const td = useWordingT(useCourseStore((s) => s.course), useT('design').t)
   const lessonIndex = useCourseStore((s) => s.course.lessons.findIndex((l) => l.id === s.activeLessonId))
   // "Unit 2 · Lesson 1" when the course has units, as the learner sees it.
   const kicker = useCourseStore((s) => lessonKicker(s.course, lessonIndex, td))
@@ -92,7 +94,7 @@ export default function Workspace() {
               <div className={lessonHeader}>
               {numberShown && (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-brand-dark">
-                  {kicker ?? `${t('lesson')} ${lessonIndex + 1}`}
+                  {kicker ?? td('lessonOnly', { n: lessonIndex + 1 })}
                 </p>
               )}
               <AutoTextarea

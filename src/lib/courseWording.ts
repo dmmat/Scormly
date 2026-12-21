@@ -10,7 +10,8 @@ import type { Language } from '../i18n/types'
 // for (with its article in French, Spanish, Italian and Portuguese). A phrase
 // that would need another case, a preposition merged with the article or an
 // agreeing participle is worded without the word instead. {c} is the word,
-// {C} the word with a capital first letter.
+// {C} the word with a capital first letter. Lessons inside it can be renamed
+// too (settings.lessonLabel / lessonsLabel: "Part 2 of 5", "Parts").
 //
 // The player has no copy of this table: an export embeds the finished phrases
 // (courseWording) in course-data.js.
@@ -18,19 +19,36 @@ import type { Language } from '../i18n/types'
 export type PlayerLang = (typeof PLAYER_LANGUAGES)[number]
 
 /** Player string keys that name the package. */
-export type WordingKey =
+export type CourseKey =
   | 'startCourse' | 'continueCourse' | 'exitCourse' | 'courseComplete'
   | 'courseCompleteText' | 'courseIncomplete' | 'courseIncompleteText'
   | 'courseFailed' | 'courseFailedText' | 'review' | 'courseHome'
   /** The in-app preview's end screen: no window to close there. */
   | 'courseCompleteShort'
+/** Keys that name one lesson ("Lesson 2 of 5"). */
+export type LessonKey =
+  | 'progress' | 'lessonAnnounce' | 'unitLesson' | 'dottedLesson' | 'lessonOnly' | 'nextLesson' | 'empty'
+/** Keys that name several ("Lessons", "4 lessons"). */
+export type LessonsKey =
+  | 'lessonsMenu' | 'lessonsCount' | 'unfinishedLessons' | 'retakeLessons' | 'lessonNav' | 'courseFailedText'
+export type WordingKey = CourseKey | LessonKey | LessonsKey
 
 interface Wording {
   /** The default word, in the form the phrases need (the field's placeholder). */
   course: string
   /** Words to offer; the first one is the example shown for an empty field. */
   suggestions: string[]
-  phrases: Partial<Record<WordingKey, string>>
+  phrases: Partial<Record<CourseKey, string>>
+  /** The same for a lesson: {l} / {L} one, {ls} / {LS} several, both as they
+   *  stand before a number or alone ("Part 2 of 5", "Parts"). */
+  lesson: {
+    one: string
+    many: string
+    /** [one, many] pairs to offer. */
+    suggestions: [string, string][]
+    onePhrases: Record<LessonKey, string>
+    manyPhrases: Record<LessonsKey, string>
+  }
 }
 
 export const COURSE_WORDING: Record<PlayerLang, Wording> = {
@@ -50,6 +68,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       review: 'Review the {c}',
       courseHome: '{C} home',
     },
+    lesson: {
+      one: 'lesson',
+      many: 'lessons',
+      suggestions: [['part', 'parts'], ['topic', 'topics'], ['chapter', 'chapters']],
+      onePhrases: {
+        progress: '{L} {n} of {total}',
+        lessonAnnounce: '{L} {n} of {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Next {l}',
+        empty: 'This {l} has no content yet.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{n} {ls}',
+        unfinishedLessons: 'Unfinished {ls}',
+        retakeLessons: '{LS} with tests to retake',
+        lessonNav: 'Navigation',
+        courseFailedText: 'You need {p}% to pass. Retake the tests listed below. Your progress is saved.',
+      },
+    },
   },
   uk: {
     course: 'курс',
@@ -67,6 +107,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       review: 'Переглянути {c}',
       courseHome: 'На початок',
     },
+    lesson: {
+      one: 'урок',
+      many: 'уроки',
+      suggestions: [['частина', 'частини'], ['тема', 'теми'], ['заняття', 'заняття']],
+      onePhrases: {
+        progress: '{L} {n} з {total}',
+        lessonAnnounce: '{L} {n} з {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Далі',
+        empty: 'Тут ще немає контенту.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS}: {n}',
+        unfinishedLessons: 'Ще не завершено',
+        retakeLessons: 'Тести для перескладання',
+        lessonNav: 'Навігація',
+        courseFailedText: 'Щоб скласти, потрібно {p}%. Перескладіть тести зі списку нижче. Ваш прогрес збережено.',
+      },
+    },
   },
   es: {
     course: 'el curso',
@@ -83,6 +145,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       courseFailed: 'Todavía no has aprobado {c}',
       review: 'Repasar {c}',
       courseHome: 'Inicio',
+    },
+    lesson: {
+      one: 'lección',
+      many: 'lecciones',
+      suggestions: [['parte', 'partes'], ['tema', 'temas'], ['capítulo', 'capítulos']],
+      onePhrases: {
+        progress: '{L} {n} de {total}',
+        lessonAnnounce: '{L} {n} de {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Siguiente',
+        empty: 'Aquí todavía no hay contenido.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS}: {n}',
+        unfinishedLessons: 'Sin terminar',
+        retakeLessons: 'Pruebas por repetir',
+        lessonNav: 'Navegación',
+        courseFailedText: 'Necesitas un {p} % para aprobar. Repite las pruebas de la lista; tu progreso se ha guardado.',
+      },
     },
   },
   fr: {
@@ -102,6 +186,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       review: 'Revoir {c}',
       courseHome: 'Accueil',
     },
+    lesson: {
+      one: 'leçon',
+      many: 'leçons',
+      suggestions: [['partie', 'parties'], ['thème', 'thèmes'], ['chapitre', 'chapitres']],
+      onePhrases: {
+        progress: '{L} {n} sur {total}',
+        lessonAnnounce: '{L} {n} sur {total} : {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Suivant',
+        empty: 'Il n’y a pas encore de contenu ici.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS} : {n}',
+        unfinishedLessons: 'À terminer',
+        retakeLessons: 'Tests à repasser',
+        lessonNav: 'Navigation',
+        courseFailedText: 'Il faut {p} % pour réussir. Repassez les tests ci-dessous. Votre progression est enregistrée.',
+      },
+    },
   },
   de: {
     course: 'Kurs',
@@ -118,6 +224,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       courseFailed: '{C} noch nicht bestanden',
       review: '{C} noch einmal ansehen',
       courseHome: 'Startseite',
+    },
+    lesson: {
+      one: 'Lektion',
+      many: 'Lektionen',
+      suggestions: [['Teil', 'Teile'], ['Thema', 'Themen'], ['Kapitel', 'Kapitel']],
+      onePhrases: {
+        progress: '{L} {n} von {total}',
+        lessonAnnounce: '{L} {n} von {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Weiter',
+        empty: 'Hier gibt es noch keinen Inhalt.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS}: {n}',
+        unfinishedLessons: 'Noch nicht abgeschlossen',
+        retakeLessons: 'Tests zum Wiederholen',
+        lessonNav: 'Navigation',
+        courseFailedText: 'Zum Bestehen benötigen Sie {p} %. Wiederholen Sie die unten aufgeführten Tests – Ihr Fortschritt ist gespeichert.',
+      },
     },
   },
   it: {
@@ -136,6 +264,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       review: 'Rivedi {c}',
       courseHome: 'Pagina iniziale',
     },
+    lesson: {
+      one: 'lezione',
+      many: 'lezioni',
+      suggestions: [['parte', 'parti'], ['argomento', 'argomenti'], ['capitolo', 'capitoli']],
+      onePhrases: {
+        progress: '{L} {n} di {total}',
+        lessonAnnounce: '{L} {n} di {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Avanti',
+        empty: 'Qui non ci sono ancora contenuti.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS}: {n}',
+        unfinishedLessons: 'Da completare',
+        retakeLessons: 'Test da ripetere',
+        lessonNav: 'Navigazione',
+        courseFailedText: 'Per superarlo serve il {p}%. Ripeti i test elencati qui sotto: i tuoi progressi sono salvati.',
+      },
+    },
   },
   nl: {
     course: 'cursus',
@@ -153,6 +303,28 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       review: '{C} nog eens bekijken',
       courseHome: 'Startpagina',
     },
+    lesson: {
+      one: 'les',
+      many: 'lessen',
+      suggestions: [['deel', 'delen'], ['onderwerp', 'onderwerpen'], ['hoofdstuk', 'hoofdstukken']],
+      onePhrases: {
+        progress: '{L} {n} van {total}',
+        lessonAnnounce: '{L} {n} van {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Volgende',
+        empty: 'Hier staat nog geen inhoud.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS}: {n}',
+        unfinishedLessons: 'Nog niet afgerond',
+        retakeLessons: 'Toetsen om opnieuw te maken',
+        lessonNav: 'Navigatie',
+        courseFailedText: 'Je hebt {p}% nodig om te slagen. Maak de onderstaande toetsen opnieuw; je voortgang is opgeslagen.',
+      },
+    },
   },
   pt: {
     course: 'o curso',
@@ -169,25 +341,73 @@ export const COURSE_WORDING: Record<PlayerLang, Wording> = {
       review: 'Revisar {c}',
       courseHome: 'Início',
     },
+    lesson: {
+      one: 'lição',
+      many: 'lições',
+      suggestions: [['parte', 'partes'], ['tópico', 'tópicos'], ['capítulo', 'capítulos']],
+      onePhrases: {
+        progress: '{L} {n} de {total}',
+        lessonAnnounce: '{L} {n} de {total}: {title}',
+        unitLesson: '{unit} {u} · {L} {n}',
+        dottedLesson: '{L} {u}.{n}',
+        lessonOnly: '{L} {n}',
+        nextLesson: 'Próximo',
+        empty: 'Ainda não há conteúdo aqui.',
+      },
+      manyPhrases: {
+        lessonsMenu: '{LS}',
+        lessonsCount: '{LS}: {n}',
+        unfinishedLessons: 'A concluir',
+        retakeLessons: 'Testes para refazer',
+        lessonNav: 'Navegação',
+        courseFailedText: 'São necessários {p}% para a aprovação. Refaça os testes listados abaixo. Seu progresso está salvo.',
+      },
+    },
   },
 }
 
-/** The author's word for the package, or '' when it is just a course. */
-export function courseLabel(course: Pick<Course, 'settings'>): string {
-  return course.settings?.courseLabel?.trim() ?? ''
+/** The author's words; '' where the usual one stays. */
+export interface WordingWords {
+  course: string
+  lesson: string
+  lessons: string
 }
 
-function fill(template: string, word: string): string {
-  const capital = word.charAt(0).toLocaleUpperCase() + word.slice(1)
-  return template.split('{c}').join(word).split('{C}').join(capital)
-}
-
-/** One language's phrases with the word in place. */
-export function wordingFor(lang: PlayerLang, word: string): Partial<Record<WordingKey, string>> {
-  const out: Partial<Record<WordingKey, string>> = {}
-  for (const [key, template] of Object.entries(COURSE_WORDING[lang].phrases)) {
-    out[key as WordingKey] = fill(template, word)
+export function wordingWords(course: Pick<Course, 'settings'>): WordingWords {
+  const s = course.settings
+  return {
+    course: s?.courseLabel?.trim() ?? '',
+    lesson: s?.lessonLabel?.trim() ?? '',
+    lessons: s?.lessonsLabel?.trim() ?? '',
   }
+}
+
+const capital = (word: string) => word.charAt(0).toLocaleUpperCase() + word.slice(1)
+
+function fill(template: string, words: WordingWords): string {
+  const values: Record<string, string> = {
+    '{c}': words.course, '{C}': capital(words.course),
+    '{l}': words.lesson, '{L}': capital(words.lesson),
+    '{ls}': words.lessons, '{LS}': capital(words.lessons),
+  }
+  return template.replace(/\{(?:c|C|l|L|ls|LS)\}/g, (m) => values[m])
+}
+
+/**
+ * One language's phrases with the words in place: only those of the words
+ * that are set. A phrase about several lessons wins over the course's one
+ * for the same key (it names neither).
+ */
+export function wordingFor(lang: PlayerLang, words: Partial<WordingWords>): Partial<Record<WordingKey, string>> {
+  const w: WordingWords = { course: '', lesson: '', lessons: '', ...words }
+  const table = COURSE_WORDING[lang]
+  const templates: Partial<Record<WordingKey, string>> = {
+    ...(w.course && table.phrases),
+    ...(w.lesson && table.lesson.onePhrases),
+    ...(w.lessons && table.lesson.manyPhrases),
+  }
+  const out: Partial<Record<WordingKey, string>> = {}
+  for (const [key, template] of Object.entries(templates)) out[key as WordingKey] = fill(template, w)
   return out
 }
 
@@ -205,11 +425,11 @@ export function wordingLanguage(setting: PlayerLanguage | undefined, appLang: La
  * language at launch), without the preview-only one. Undefined = no renaming.
  */
 export function playerWording(course: Pick<Course, 'settings'>): Record<string, Record<string, string>> | undefined {
-  const word = courseLabel(course)
-  if (!word) return undefined
+  const words = wordingWords(course)
+  if (!words.course && !words.lesson && !words.lessons) return undefined
   const out: Record<string, Record<string, string>> = {}
   for (const lang of PLAYER_LANGUAGES) {
-    const { courseCompleteShort: _preview, ...phrases } = wordingFor(lang, word)
+    const { courseCompleteShort: _preview, ...phrases } = wordingFor(lang, words)
     out[lang] = phrases
   }
   return out

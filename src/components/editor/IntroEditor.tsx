@@ -3,7 +3,7 @@ import type { CourseIntro } from '../../types/course'
 import { DEFAULT_INTRO } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
-import { useCourseWording } from '../../preview/useCourseWording'
+import { useWordingT } from '../../preview/useCourseWording'
 import { useAssetUrl } from '../../hooks/useAssetUrl'
 import {
   AutoTextarea,
@@ -27,8 +27,8 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
   const updateIntro = useCourseStore((s) => s.updateIntro)
   const updateCourseMeta = useCourseStore((s) => s.updateCourseMeta)
   const setActiveLesson = useCourseStore((s) => s.setActiveLesson)
-  const { t } = useT('design')
-  const startLabel = useCourseWording(course)('startCourse') ?? t('startCourse')
+  const t = useWordingT(course, useT('design').t)
+  const startLabel = t('startCourse')
   const intro = { ...DEFAULT_INTRO, ...course.intro, enabled: course.intro?.enabled ?? false }
   const image = intro.layout === 'minimal' ? '' : course.coverImage ?? ''
   const url = useAssetUrl(image)

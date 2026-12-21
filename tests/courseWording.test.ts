@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, test } from 'vitest'
 import { PLAYER_LANGUAGES, type Course } from '../src/types/course'
-import { COURSE_WORDING, courseLabel, playerWording, wordingFor, wordingLanguage } from '../src/lib/courseWording'
+import { COURSE_WORDING, playerWording, wordingFor, wordingLanguage, wordingWords } from '../src/lib/courseWording'
 import { playerCourse } from '../src/export/packageCommon'
 
 function playerStrings(): Record<string, Record<string, string>> {
@@ -13,8 +13,8 @@ function playerStrings(): Record<string, Record<string, string>> {
   return new Function(`return ${m[1]}`)()
 }
 
-const placeholders = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).filter((p) => p !== '{c}').sort()
-const withLabel = (courseLabel?: string) => ({ settings: { courseLabel } }) as unknown as Course
+const placeholders = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).filter((p) => !['{c}', '{l}', '{ls}'].includes(p)).sort()
+const withLabel = (courseLabel?: string, more = {}) => ({ settings: { courseLabel, ...more } }) as unknown as Course
 
 describe('course wording', () => {
   const T = playerStrings()
@@ -44,17 +44,42 @@ describe('course wording', () => {
   })
 
   test('the word goes in as typed, capitalised at the start', () => {
-    const en = wordingFor('en', 'lesson')
+    const en = wordingFor('en', { course: 'lesson' })
     expect(en.startCourse).toBe('Start lesson')
     expect(en.courseComplete).toBe('Lesson complete')
     expect(en.review).toBe('Review the lesson')
-    expect(wordingFor('uk', 'тему').courseComplete).toBe('Тему завершено')
-    expect(wordingFor('fr', 'la leçon').startCourse).toBe('Commencer la leçon')
-    expect(wordingFor('de', 'Lektion').startCourse).toBe('Lektion starten')
+    expect(wordingFor('uk', { course: 'тему' }).courseComplete).toBe('Тему завершено')
+    expect(wordingFor('fr', { course: 'la leçon' }).startCourse).toBe('Commencer la leçon')
+    expect(wordingFor('de', { course: 'Lektion' }).startCourse).toBe('Lektion starten')
+  })
+
+  test.each(PLAYER_LANGUAGES)('%s: lesson phrases replace player strings and keep their placeholders', (lang) => {
+    const { one, many, suggestions, onePhrases, manyPhrases } = COURSE_WORDING[lang].lesson
+    expect(one && many).toBeTruthy()
+    expect(suggestions.length).toBeGreaterThan(0)
+    for (const [key, phrase] of Object.entries({ ...onePhrases, ...manyPhrases })) {
+      expect(T[lang][key], `${lang}.${key} is a player string`).toBeTruthy()
+      expect(placeholders(phrase), `${lang}.${key}`).toEqual(placeholders(T[lang][key]))
+    }
+    // One word never needs the other.
+    for (const phrase of Object.values(onePhrases)) expect(phrase).not.toMatch(/\{ls\}/i)
+    for (const phrase of Object.values(manyPhrases)) expect(phrase).not.toMatch(/\{l\}/i)
+  })
+
+  test('lessons are renamed on their own: one word, several, or both', () => {
+    expect(wordingFor('en', { lesson: 'part' })).toMatchObject({ progress: 'Part {n} of {total}', nextLesson: 'Next part' })
+    expect(wordingFor('en', { lesson: 'part' })).not.toHaveProperty('lessonsMenu')
+    expect(wordingFor('en', { lesson: 'part' })).not.toHaveProperty('startCourse')
+    expect(wordingFor('uk', { lessons: 'частини' })).toMatchObject({ lessonsMenu: 'Частини', lessonsCount: 'Частини: {n}' })
+    const out = playerCourse(withLabel('', { lessonLabel: 'part', lessonsLabel: 'parts' })) as Course & {
+      courseWording: Record<string, Record<string, string>>
+    }
+    expect(out.courseWording.en.lessonsCount).toBe('{n} parts')
+    expect(out.courseWording.fr.unitLesson).toBe('{unit} {u} · Part {n}')
   })
 
   test('an empty or blank word means a course', () => {
-    expect(courseLabel(withLabel('  '))).toBe('')
+    expect(wordingWords(withLabel('  ')).course).toBe('')
     expect(playerWording(withLabel())).toBeUndefined()
     expect(playerCourse(withLabel(''))).not.toHaveProperty('courseWording')
   })

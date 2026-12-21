@@ -759,3 +759,7 @@ captions and larger text, in the builder preview and in the exported player alik
   complete". Suggestions and a live example in the player's language; phrases per player language in
   `lib/courseWording.ts` (the word only where one typed form fits), embedded into exports as
   `courseWording`.
+- 2026-12-21: **Name for a lesson** (same panel, `settings.lessonLabel` / `lessonsLabel`): the word
+  for one and for several lessons of the course ("Part 2 of 5", "Parts", "4 parts"), with pairs to
+  pick and an example. Same table and embedding as the course's name; `useWordingT` wraps `t` in
+  the preview, the cover page and the editor's lesson header.
