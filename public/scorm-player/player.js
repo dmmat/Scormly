@@ -331,7 +331,10 @@
     return Object.prototype.hasOwnProperty.call(T, l) ? l : 'en';
   })();
   function t(key, vars) {
-    var s = (T[lang] && T[lang][key]) || T.en[key] || key;
+    // courseWording: the phrases that name the package, when the author calls
+    // it something other than a course (built at export, lib/courseWording.ts).
+    var w = state && state.course && state.course.courseWording;
+    var s = (w && w[lang] && w[lang][key]) || (T[lang] && T[lang][key]) || T.en[key] || key;
     if (vars) for (var k in vars) s = s.replace('{' + k + '}', vars[k]);
     return s;
   }

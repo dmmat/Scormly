@@ -6,7 +6,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildManifest } from '../src/export/scormManifest'
+import { SCORM_LAUNCH_FILE, buildManifest } from '../src/export/scormManifest'
 import { SCHEMA_FILES } from '../src/export/packageCommon'
 import type { Course } from '../src/types/course'
 
@@ -57,6 +57,17 @@ describe('buildManifest: both versions', () => {
   test.each(['1.2', '2004'] as const)('%s: title is XML-escaped', (v) => {
     const xml = buildManifest(course(), FILES, v)
     expect(xml).toContain('My &lt;Course&gt; &amp; &quot;Друзі&quot;')
+  })
+})
+
+describe('buildManifest: launch file', () => {
+  // A server that redirects ".../index.html" to its folder (Frappe's nginx)
+  // breaks the player's relative files, so the SCO launches another name.
+  test.each(['1.2', '2004'] as const)('%s: the SCO does not launch index.html', (v) => {
+    const xml = buildManifest(course(), [...FILES, SCORM_LAUNCH_FILE], v)
+    expect(SCORM_LAUNCH_FILE).not.toMatch(/(^|\/)index\.html$/)
+    expect(xml).toMatch(new RegExp(`<resource [^>]*href="${SCORM_LAUNCH_FILE}"`))
+    expect(xml).toContain(`<file href="${SCORM_LAUNCH_FILE}" />`)
   })
 })
 

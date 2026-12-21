@@ -3,6 +3,7 @@ import type { CourseIntro } from '../../types/course'
 import { DEFAULT_INTRO } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
+import { useWordingT } from '../../preview/useCourseWording'
 import { useAssetUrl } from '../../hooks/useAssetUrl'
 import {
   AutoTextarea,
@@ -26,7 +27,8 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
   const updateIntro = useCourseStore((s) => s.updateIntro)
   const updateCourseMeta = useCourseStore((s) => s.updateCourseMeta)
   const setActiveLesson = useCourseStore((s) => s.setActiveLesson)
-  const { t } = useT('design')
+  const t = useWordingT(course, useT('design').t)
+  const startLabel = t('startCourse')
   const intro = { ...DEFAULT_INTRO, ...course.intro, enabled: course.intro?.enabled ?? false }
   const image = intro.layout === 'minimal' ? '' : course.coverImage ?? ''
   const url = useAssetUrl(image)
@@ -129,10 +131,10 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
                 <input
                   type="text"
                   value={intro.buttonLabel ?? ''}
-                  placeholder={t('startCourse')}
+                  placeholder={startLabel}
                   aria-label={t('buttonLabel')}
                   onChange={(e) => updateIntro({ buttonLabel: e.target.value }, 'intro-button')}
-                  size={Math.max(8, (intro.buttonLabel || t('startCourse')).length)}
+                  size={Math.max(8, (intro.buttonLabel || startLabel).length)}
                   className="bg-transparent text-inherit outline-none placeholder:text-current"
                 />
                 <span aria-hidden>→</span>

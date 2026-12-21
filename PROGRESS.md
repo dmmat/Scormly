@@ -777,3 +777,17 @@ captions and larger text, in the builder preview and in the exported player alik
 - 2026-12-18: Quiz `shuffleOptions` (default true, also for existing quizzes): single / multiple
   choice questions show their options in a random order, re-rolled on every attempt (preview and
   player; the editor keeps the authored order). Answers and LMS reporting go by option id.
+- 2026-12-21: **Frappe LMS (ERPNext): blank page on launch** (#54). Frappe's production nginx
+  redirects `.../index.html` to its folder without a trailing slash, so the player's relative files
+  resolved one folder too high (403, blocked). SCORM packages now launch `index_lms.html`
+  (`SCORM_LAUNCH_FILE`, a copy of `index.html`, which stays for opening a package by hand). Checked
+  on a local Frappe LMS (develop) behind the same rewrites, 1.2 and 2004.
+- 2026-12-21: **Name for the course** (Project settings → Learner, `settings.courseLabel`): a course
+  built as one lesson or module of a bigger course in the LMS reads "Start lesson", "Lesson
+  complete". Suggestions and a live example in the player's language; phrases per player language in
+  `lib/courseWording.ts` (the word only where one typed form fits), embedded into exports as
+  `courseWording`.
+- 2026-12-21: **Name for a lesson** (same panel, `settings.lessonLabel` / `lessonsLabel`): the word
+  for one and for several lessons of the course ("Part 2 of 5", "Parts", "4 parts"), with pairs to
+  pick and an example. Same table and embedding as the course's name; `useWordingT` wraps `t` in
+  the preview, the cover page and the editor's lesson header.

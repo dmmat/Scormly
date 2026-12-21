@@ -3,6 +3,7 @@ import type { Course } from '../types/course'
 import { DEFAULT_INTRO } from '../types/course'
 import { useAssetUrl } from '../hooks/useAssetUrl'
 import { useT } from '../i18n/I18nProvider'
+import { useWordingT } from './useCourseWording'
 import GroupedLessons from './GroupedLessons'
 import { coverNumber } from '../lib/units'
 
@@ -22,7 +23,7 @@ export default function IntroView({
   headingRef?: React.Ref<HTMLHeadingElement>
   children?: ReactNode
 }) {
-  const { t } = useT('design')
+  const t = useWordingT(course, useT('design').t)
   const intro = { ...DEFAULT_INTRO, ...course.intro }
   const image = intro.layout === 'minimal' ? '' : course.coverImage ?? ''
   const url = useAssetUrl(image)

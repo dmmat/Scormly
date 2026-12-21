@@ -2,6 +2,13 @@ import { isScoredBlock, type Course } from '../types/course'
 
 export type ScormVersion = '1.2' | '2004'
 
+// The page a SCORM package launches: a copy of index.html under another name.
+// Some servers redirect ".../index.html" to its folder without a trailing
+// slash (the nginx config of Frappe / ERPNext does), and the player's relative
+// files (player.css, player.js) then resolve one folder too high: a blank
+// page. A launch file with any other name is left where it is.
+export const SCORM_LAUNCH_FILE = 'index_lms.html'
+
 function escapeXml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -51,7 +58,7 @@ ${description ? `        <lom:description><lom:string language="${l}">${descript
     </lom:lom>`
 }
 
-// Build an imsmanifest.xml for a single-SCO package launching index.html.
+// Build an imsmanifest.xml for a single-SCO package launching SCORM_LAUNCH_FILE.
 // The same player auto-detects the SCORM API version at runtime; only the
 // manifest schema differs between 1.2 and 2004.
 export function buildManifest(
@@ -121,7 +128,7 @@ ${lomMetadata(course, lang)}
     </organization>
   </organizations>
   <resources>
-    <resource identifier="RES-1" type="webcontent" adlcp:scormType="sco" href="index.html">
+    <resource identifier="RES-1" type="webcontent" adlcp:scormType="sco" href="${SCORM_LAUNCH_FILE}">
 ${fileEntries}
     </resource>
   </resources>
@@ -152,7 +159,7 @@ ${fileEntries}
     </organization>
   </organizations>
   <resources>
-    <resource identifier="RES-1" type="webcontent" adlcp:scormtype="sco" href="index.html">
+    <resource identifier="RES-1" type="webcontent" adlcp:scormtype="sco" href="${SCORM_LAUNCH_FILE}">
 ${fileEntries}
     </resource>
   </resources>
