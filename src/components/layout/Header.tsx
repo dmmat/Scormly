@@ -213,7 +213,7 @@ export default function Header() {
             ⋯
           </button>
           {moreOpen && (
-            <div role="menu" className="absolute right-0 top-full z-40 mt-2 w-52 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
+            <div role="menu" className="absolute end-0 top-full z-40 mt-2 w-52 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
               {inBrowser && (
                 <MoreItem
                   label={tw('downloadZip')}
@@ -314,7 +314,7 @@ export default function Header() {
                 rel="noreferrer"
                 role="menuitem"
                 onClick={() => setMoreOpen(false)}
-                className="block w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
+                className="block w-full rounded-lg px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none"
               >
                 {tw('reportIssue')}
               </a>
@@ -342,7 +342,7 @@ function MoreItem({
       role="menuitem"
       onClick={onClick}
       disabled={disabled}
-      className="block w-full rounded-lg px-3 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none disabled:opacity-30"
+      className="block w-full rounded-lg px-3 py-2 text-start text-sm text-gray-700 hover:bg-gray-50 focus:bg-gray-50 focus:outline-none disabled:opacity-30"
     >
       {label}
     </button>

@@ -1,6 +1,6 @@
 // Interface languages. ONLY the editor shell (chrome) is localized, not the
 // course content: block text stays exactly as the author entered it.
-export type Language = 'en' | 'uk' | 'fr' | 'es' | 'de'
+export type Language = 'en' | 'uk' | 'fr' | 'es' | 'de' | 'ar'
 
 export const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'en', label: 'English' },
@@ -8,6 +8,7 @@ export const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'fr', label: 'Français' },
   { id: 'es', label: 'Español' },
   { id: 'de', label: 'Deutsch' },
+  { id: 'ar', label: 'العربية' },
 ]
 
 // Default is English (landing and interface default to English; another

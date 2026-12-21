@@ -28,7 +28,7 @@ export default function LanguagePicker() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-44 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
+        <div className="absolute end-0 top-full z-30 mt-2 w-44 rounded-xl border border-gray-200 bg-white p-1.5 shadow-lg">
           {LANGUAGES.map((l) => (
             <button
               key={l.id}
@@ -37,7 +37,7 @@ export default function LanguagePicker() {
                 setLang(l.id)
                 setOpen(false)
               }}
-              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-gray-50 ${
+              className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-start text-sm hover:bg-gray-50 ${
                 l.id === lang ? 'font-medium text-gray-900' : 'text-gray-600'
               }`}
             >

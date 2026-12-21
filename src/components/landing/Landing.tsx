@@ -623,7 +623,7 @@ export default function Landing() {
           <div className="absolute right-[-10%] top-40 h-72 w-72 rounded-full bg-brand/5 blur-3xl" />
         </div>
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8 lg:py-28">
-          <div className="text-center lg:text-left">
+          <div className="text-center lg:text-start">
             <span className="reveal-visible inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-4 py-1.5 text-sm font-medium text-brand-dark">
               <span className="chatd-dot" /> {t('heroBadge')}
             </span>
@@ -1369,7 +1369,7 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+        className="flex w-full items-center justify-between gap-4 px-5 py-4 text-start"
       >
         <span className="font-medium text-gray-900">{question}</span>
         <Icon

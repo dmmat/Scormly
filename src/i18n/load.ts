@@ -17,6 +17,7 @@ const CHUNKS: Record<LocaleGroup, Record<Language, Chunk>> = {
     fr: () => import('virtual:locale/landing/fr'),
     es: () => import('virtual:locale/landing/es'),
     de: () => import('virtual:locale/landing/de'),
+    ar: () => import('virtual:locale/landing/ar'),
   },
   app: {
     en: () => import('virtual:locale/app/en'),
@@ -24,6 +25,7 @@ const CHUNKS: Record<LocaleGroup, Record<Language, Chunk>> = {
     fr: () => import('virtual:locale/app/fr'),
     es: () => import('virtual:locale/app/es'),
     de: () => import('virtual:locale/app/de'),
+    ar: () => import('virtual:locale/app/ar'),
   },
 }
 
