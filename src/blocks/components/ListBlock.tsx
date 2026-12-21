@@ -63,11 +63,7 @@ export default function ListBlock({
           </button>
         </SettingsBar>
       )}
-      <ListTag
-        className={`space-y-2 pl-6 text-gray-800 ${
-          ordered ? 'list-decimal' : 'list-disc'
-        }`}
-      >
+      <ListTag className="sc-list text-gray-800">
         {items.map((item, i) => (
           <li key={i}>
             {/* The remove button lies over the row's right end, so showing it

@@ -31,7 +31,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
   },
   note: {
     summary: 'Callout box with an icon.',
-    data: `{ variant: 'note' | 'tip' | 'success' | 'warning', text: string, html?: string, title?: string, icon?: boolean, color?: string }  // note = blue info, tip = theme color, success = green, warning = amber; text: the plain text; html: the same text as inline rich text (<strong>, <em>, <u>, <a>, <br>), wins over text (keep text as its plain version); title: small label above the text, e.g. "Key terms"; icon: false hides the icon; color '#rrggbb': the note's own color instead of its variant's`,
+    data: `{ variant: 'note' | 'tip' | 'success' | 'warning', text: string, html?: string, title?: string, titleStyle?: 'label' | 'semibold' | 'strong' | 'heading', icon?: boolean, color?: string }  // note = blue info, tip = theme color, success = green, warning = amber; text: the plain text; html: the same text as inline rich text (<strong>, <em>, <u>, <a>, <br>), wins over text (keep text as its plain version); title: small label above the text, e.g. "Key terms" (plain text only: no Markdown or HTML, ** and <strong> would show as typed); titleStyle: 'label' (default) = small uppercase label, 'semibold' / 'strong' = the same uppercase label, semi-bold / bold and darker, 'heading' = a bold title in normal case; icon: false hides the icon; color '#rrggbb': the note's own color instead of its variant's`,
   },
   image: {
     summary: 'Single image with optional caption, in one of four sizes.',
@@ -115,7 +115,9 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     summary: 'Graded test: one Submit for all its questions (single / multiple choice, matching, put in order, fill in the blanks).',
     data: `{
     passingScore: number,  // 0–100
-    showAnswers?: boolean,  // reveal correct answers after submitting (default true)
+    showAnswers?: boolean,  // after submitting, mark which answers were right and reveal the correct ones (order, blanks) (default true)
+    showFeedback?: boolean,  // after submitting, show the feedback texts; independent of showAnswers, so false + true gives explanations without the answers (when omitted it follows showAnswers)
+    shuffleOptions?: boolean,  // show the options of single / multiple questions in a random order on every attempt (default true); set false when an option depends on its place ("All of the above", "Both A and B")
     requireCorrect?: boolean,  // the learner can't move on (Next, page breaks, restricted Continue, the next lesson) until every answer is right (100%); retries are unlimited
     questions: (
       | { id: string, type: 'single' | 'multiple', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
@@ -127,7 +129,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
       | { id: string, type: 'fillBlanks', prompt: string, feedbackCorrect?: string, feedbackIncorrect?: string,
           text: string, mode: 'type' | 'select', caseSensitive?: boolean }  // blanks as in the fillBlanks block
     )[]
-  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showAnswers); an older single \`feedback\` on a question shows either way`,
+  }  // feedbackCorrect / feedbackIncorrect: optional explanation shown under the question when it is answered right / wrong (needs showFeedback; it keeps its ✓ / ✗ verdict when showAnswers is false), as is an option's \`feedback\` once that option is selected; an older single \`feedback\` on a question shows either way`,
   },
   hotspot: {
     summary: 'Image with numbered clickable markers; each opens a card with a title and text (not scored).',
@@ -153,6 +155,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     categories: { id: string, title: string }[],  // used in 'categories' mode
     passingScore: number,  // 0–100; score = % of items placed correctly
     showAnswers?: boolean,  // reveal correct positions/categories after submitting (default true)
+    showFeedback?: boolean,  // show feedbackCorrect / feedbackIncorrect with the result (default true); independent of showAnswers
     requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
     feedbackCorrect?: string, feedbackIncorrect?: string  // optional explanation shown with the result: everything right (100%) / anything wrong
   }`,
@@ -164,6 +167,7 @@ const BLOCK_DOCS: Record<BlockType, BlockDoc> = {
     mode: 'type' | 'select',  // type = text inputs; select = dropdowns listing every blank's canonical answer
     passingScore: number,  // 0–100; score = % of blanks answered correctly
     showAnswers?: boolean,  // default true
+    showFeedback?: boolean,  // show feedbackCorrect / feedbackIncorrect with the result (default true); independent of showAnswers
     requireCorrect?: boolean,  // as on the quiz: hold the learner until it scores 100%
     caseSensitive?: boolean,  // default false
     feedbackCorrect?: string, feedbackIncorrect?: string  // optional explanation shown with the result: everything right (100%) / anything wrong
@@ -243,8 +247,10 @@ e-learning course (SCORM / cmi5 in an LMS), possibly offline.
   the page (unless the block sets \`styles: false\`), so the page matches the
   course theme and fonts with no CSS of its own. It already styles \`body\`
   (8 px padding, transparent background, course font, 16 px text),
-  headings, links and focus rings. Use its classes rather than
-  hand-made colors:
+  headings, links and focus rings. Keep that padding: the course sets the
+  frame 8 px out, so the page's content lines up with the other blocks
+  while shadows and focus rings still have room. Use its classes rather
+  than hand-made colors:
   - buttons: \`sc-btn\` (accent), \`sc-btn-secondary\` (outlined;
     \`aria-pressed="true"\` shows it selected);
   - surfaces: \`sc-card\` (white card), \`sc-panel\` (accent-tinted box),
@@ -338,6 +344,9 @@ Course
     contentLanguage?: string,      // BCP 47 language of the course content (e.g. 'en', 'uk', 'pt-BR'); sets lang for screen readers
     contentWidth?: 'narrow' | 'normal' | 'wide' | 'full',  // lesson column width (default 'wide')
     typography?: 'modern' | 'editorial' | 'rounded',       // font style (default 'modern'; editorial = serif headings)
+    blockSpacing?: 'compact' | 'normal' | 'spacious',      // standard block padding: what a block's spacing 'normal' (or none) means (default 'normal')
+    lineSpacing?: 'tight' | 'normal' | 'relaxed',          // line height of body text in every block (default 'normal')
+    paragraphSpacing?: 'tight' | 'normal' | 'relaxed',     // space between paragraphs, list items, a heading and its eyebrow / subtitle, a note's title and text (default 'normal')
     lessonHeader?: 'plain' | 'accent' | 'side' | 'panel' | 'band' | 'tint', // look of every lesson's title (default 'plain'; accent = bar under it, side = accent bar beside it, panel = accent-colored panel, band / tint = accent / light background across the page)
     lessonHeaderAlign?: 'left' | 'center',                 // lesson title alignment (default 'left')
     lessonHeaderNumber?: boolean,                          // the "Lesson 1 of 4" line above the lesson title (default: as showProgress)
@@ -379,15 +388,16 @@ them on load otherwise).
 
 ### Block
 
-Every block is \`{ id: string, type: BlockType, settings: { spacing?: 'compact' | 'normal' | 'spacious' | 'custom', paddingTop?: number, paddingBottom?: number, background?: 'none' | 'muted' | 'soft' | 'accent' | 'gradient' | 'dark' | 'image', backgroundImage?: string, width?: 'narrow' | 'normal' | 'wide' | 'full' }, data: <type-specific> }\`.
+Every block is \`{ id: string, type: BlockType, settings: { spacing?: 'compact' | 'normal' | 'spacious' | 'custom', paddingTop?: number, paddingBottom?: number, lineSpacing?: 'tight' | 'normal' | 'relaxed', paragraphSpacing?: 'tight' | 'normal' | 'relaxed' | 'custom', paragraphGap?: number, background?: 'none' | 'muted' | 'soft' | 'accent' | 'gradient' | 'dark' | 'image', backgroundImage?: string, width?: 'narrow' | 'normal' | 'wide' | 'full' }, data: <type-specific> }\`.
 The \`type\` field selects the shape of \`data\` (a discriminated union).
 
 \`settings.background\` paints the block as a panel in a color derived from the
 theme (muted = light gray, soft = accent tint, accent / gradient = accent color
 with white text, dark = near-black with white text, image = \`backgroundImage\`
 (assets/images/ path) dimmed under white text); consecutive blocks with
-the same background join into one panel. \`settings.spacing\` is its inner padding; on a block without a background, \`compact\` moves it closer to the blocks around it (use it to keep related blocks together) and \`spacious\` adds air.
+the same background join into one panel. \`settings.spacing\` is its inner padding; on a block without a background, \`compact\` moves it closer to the blocks around it (use it to keep related blocks together) and \`spacious\` adds air. \`normal\` (or no value) is the course's standard, \`course.settings.blockSpacing\`: change that to make every such block more compact or spacious at once, never by setting \`spacing\` on every block.
 \`spacing: 'custom'\` sets the padding above and below the content exactly: \`paddingTop\` / \`paddingBottom\` in whole px, 0 to 160 (a missing value is 0; the presets ignore them). On a block without a background 0 is as close as \`compact\`, 16 matches \`normal\` and 44 \`spacious\` (at the default text size: custom stays in px when a learner enlarges the text, the presets grow with it). It also applies where joined panels meet, so prefer the presets unless a block needs a precise gap.
+Text spacing follows \`course.settings.lineSpacing\` / \`paragraphSpacing\`; a block's own \`lineSpacing\` / \`paragraphSpacing\` replace them for that block ('normal' too). \`paragraphSpacing: 'custom'\` sets the space between its parts exactly: \`paragraphGap\` in whole px, 0 to 64 (a heading's eyebrow / subtitle, paragraphs, list items, a note's title). Set them on a block only where it should read differently from the rest; the learner's readable-spacing option still wins.
 \`settings.width\`: 'narrow' (~60% of the column, centered), 'normal' (default),
 'wide' (breaks out past the column), 'full' stretches the block edge to edge of the page: with a
 background it becomes a full-width band (content stays in the column); without

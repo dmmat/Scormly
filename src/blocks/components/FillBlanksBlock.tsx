@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { SettingsBar } from '../../components/editor/controls'
 import type { BlockComponentProps } from '../types'
-import type { BlockOfType, FillBlanksData } from '../../types/course'
+import { feedbackShown, type BlockOfType, type FillBlanksData } from '../../types/course'
 import { useCourseStore } from '../../store/courseStore'
 import { useT } from '../../i18n/I18nProvider'
 import { parseBlanks } from '../fillBlanks'
@@ -92,6 +92,7 @@ export default function FillBlanksBlock({
           blockId={block.id}
           passingScore={block.data.passingScore}
           showAnswers={block.data.showAnswers ?? true}
+          showFeedback={feedbackShown('fillBlanks', block.data)}
           requireCorrect={!!block.data.requireCorrect}
           onChange={(change, key) => patch(change, key)}
         />

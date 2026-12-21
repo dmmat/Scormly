@@ -12,6 +12,84 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-18',
+    date: '2026-12-18',
+    items: {
+      en: [
+        'Quiz: single and multiple choice questions now show their options in a random order, new on every attempt. Turn off “Shuffle answer options” on the quiz if an option depends on its place, like “All of the above”.',
+        'Callout: the label above the text can now be bold. Select the callout and choose “Semi-bold” or “Bold” (both stay in capitals), or “Title”, under “Label style”.',
+      ],
+      uk: [
+        'Квіз: питання типів «Одна відповідь» і «Декілька відповідей» тепер показують варіанти у випадковому порядку, новому за кожної спроби. Вимкніть «Перемішувати варіанти відповідей» у квізі, якщо варіант залежить від свого місця, як-от «Усе перелічене вище».',
+        'Акцент: напис над текстом тепер може бути жирним. Виберіть блок і в полі «Стиль напису» оберіть «Напівжирний» чи «Жирний» (обидва лишаються великими літерами) або «Заголовок».',
+      ],
+      fr: [
+        'Quiz : les questions à choix unique ou multiple affichent désormais leurs options dans un ordre aléatoire, nouveau à chaque tentative. Désactivez « Mélanger les options de réponse » dans le quiz si une option dépend de sa place, comme « Toutes les réponses ci-dessus ».',
+        'Encadré : le libellé au-dessus du texte peut désormais être en gras. Sélectionnez l’encadré et choisissez « Demi-gras » ou « Gras » (tous deux restent en capitales), ou « Titre », dans « Style du libellé ».',
+      ],
+      es: [
+        'Cuestionario: las preguntas de respuesta única o múltiple ahora muestran sus opciones en orden aleatorio, nuevo en cada intento. Desactiva «Mezclar las opciones de respuesta» en el cuestionario si una opción depende de su posición, como «Todas las anteriores».',
+        'Nota destacada: la etiqueta sobre el texto ahora puede ir en negrita. Selecciona el bloque y elige «Seminegrita» o «Negrita» (ambas siguen en mayúsculas), o «Título», en «Estilo de la etiqueta».',
+      ],
+      de: [
+        'Quiz: Fragen mit einer oder mehreren Antworten zeigen ihre Optionen jetzt in zufälliger Reihenfolge, bei jedem Versuch neu. Schalten Sie im Quiz „Antwortoptionen mischen“ aus, wenn eine Option von ihrer Position abhängt, etwa „Alle oben genannten“.',
+        'Hinweisbox: Das Label über dem Text kann jetzt fett sein. Wählen Sie die Hinweisbox aus und wählen Sie unter „Label-Stil“ die Option „Halbfett“ oder „Fett“ (beide bleiben in Großbuchstaben) oder „Titel“.',
+      ],
+    },
+  },
+  {
+    id: '2026-12-17-spacing',
+    date: '2026-12-17',
+    items: {
+      en: [
+        'Spacing for the whole course: Project settings → Appearance → Spacing sets the standard block padding, the line spacing and the space between paragraphs, list items, or a heading and its subtitle, with a sample lesson that shows the result. Blocks whose padding you set yourself keep it.',
+        'Text spacing for one block: the block style menu of text blocks sets its own line and paragraph spacing, or the exact space between its parts in pixels.',
+        'The exported course now looks exactly like the editor and the preview: the same heading sizes, the same space between paragraphs of one text block (the export used to add a gap), between list items and around lists on a background, the same flashcard grid and fill-in-the-blanks lines. A Widget’s page now lines up with the other blocks and keeps the same gap to them.',
+      ],
+      uk: [
+        'Відступи для всього курсу: Налаштування проєкту → Вигляд → Відступи й інтервали задають стандартні відступи блоків, інтервал між рядками та простір між абзацами, пунктами списку або заголовком і підзаголовком, а зразок уроку одразу показує результат. Блоки, яким ви задали відступи самі, їх зберігають.',
+        'Інтервали тексту для окремого блоку: у меню стилю текстових блоків можна задати власні інтервали між рядками й абзацами або точний відступ між частинами блоку в пікселях.',
+        'Експортований курс тепер виглядає так само, як редактор і перегляд: однакові розміри заголовків, однаковий простір між абзацами одного текстового блоку (експорт додавав проміжок), між пунктами списку й навколо списків на фоні, однакова сітка флеш-карток і рядки «Заповніть пропуски». Сторінка у віджеті тепер вирівняна з іншими блоками й має такий самий відступ до них.',
+      ],
+      fr: [
+        'Espacements pour tout le cours : Paramètres du projet → Apparence → Espacements définit la marge standard des blocs, l’interligne et l’espace entre paragraphes, éléments de liste ou un titre et son sous-titre, avec une leçon d’exemple qui montre le résultat. Les blocs dont vous avez réglé la marge la gardent.',
+        'Espacement du texte d’un bloc : le menu de style des blocs de texte règle leur propre interligne et espace entre paragraphes, ou l’espace exact entre leurs parties en pixels.',
+        'Le cours exporté ressemble désormais exactement à l’éditeur et à l’aperçu : mêmes tailles de titres, même espace entre les paragraphes d’un bloc de texte (l’export ajoutait un écart), entre les éléments de liste et autour des listes sur un fond, même grille de cartes mémoire et mêmes lignes de texte à trous. La page d’un widget s’aligne désormais sur les autres blocs, avec le même écart.',
+      ],
+      es: [
+        'Espaciado para todo el curso: Configuración del proyecto → Apariencia → Espaciado define el margen estándar de los bloques, el interlineado y el espacio entre párrafos, elementos de lista o un título y su subtítulo, con una lección de ejemplo que muestra el resultado. Los bloques cuyo margen ajustaste tú lo conservan.',
+        'Espaciado del texto de un bloque: el menú de estilo de los bloques de texto ajusta su propio interlineado y espacio entre párrafos, o el espacio exacto entre sus partes en píxeles.',
+        'El curso exportado ahora se ve igual que el editor y la vista previa: los mismos tamaños de títulos, el mismo espacio entre los párrafos de un bloque de texto (la exportación añadía un hueco), entre los elementos de lista y alrededor de las listas sobre un fondo, la misma cuadrícula de tarjetas y las mismas líneas de rellenar huecos. La página de un widget ahora se alinea con los demás bloques y guarda el mismo espacio.',
+      ],
+      de: [
+        'Abstände für den ganzen Kurs: Projekteinstellungen → Darstellung → Abstände legt den Standard-Innenabstand der Blöcke, den Zeilenabstand und den Abstand zwischen Absätzen, Listenpunkten oder einer Überschrift und ihrem Untertitel fest, mit einer Beispiellektion, die das Ergebnis zeigt. Blöcke, deren Innenabstand du selbst gesetzt hast, behalten ihn.',
+        'Textabstände für einen Block: Das Stilmenü von Textblöcken setzt eigene Zeilen- und Absatzabstände oder den genauen Abstand zwischen ihren Teilen in Pixeln.',
+        'Der exportierte Kurs sieht jetzt genau wie Editor und Vorschau aus: gleiche Überschriftengrößen, gleicher Abstand zwischen den Absätzen eines Textblocks (der Export fügte eine Lücke ein), zwischen Listenpunkten und um Listen auf einem Hintergrund, gleiches Karteikartenraster und gleiche Zeilen im Lückentext. Die Seite eines Widgets steht jetzt bündig mit den anderen Blöcken, im gleichen Abstand.',
+      ],
+    },
+  },
+  {
+    id: '2026-12-17',
+    date: '2026-12-17',
+    items: {
+      en: [
+        '“Show feedback” is now its own switch on the quiz, Sort / order and Fill in the blanks, next to “Show correct answers”. Turn the answers off and keep the feedback on to give learners your explanation without the answer, so trying again still makes sense.',
+      ],
+      uk: [
+        '«Показувати фідбек» тепер окремий перемикач у квізі, «Сортуванні» та «Заповніть пропуски», поруч із «Показувати правильні відповіді». Вимкніть відповіді й залиште фідбек, щоб учень отримав ваше пояснення без готової відповіді і повторна спроба мала сенс.',
+      ],
+      fr: [
+        '« Afficher le feedback » est désormais un réglage à part dans le quiz, Classement / ordre et Texte à trous, à côté de « Afficher les bonnes réponses ». Désactivez les réponses et gardez le feedback pour donner votre explication sans la réponse : réessayer garde tout son sens.',
+      ],
+      es: [
+        '«Mostrar la retroalimentación» es ahora una opción aparte en el cuestionario, Ordenar / clasificar y Rellenar huecos, junto a «Mostrar las respuestas correctas». Desactiva las respuestas y deja la retroalimentación para dar tu explicación sin la respuesta, y que volver a intentarlo tenga sentido.',
+      ],
+      de: [
+        '„Feedback anzeigen“ ist jetzt eine eigene Option im Quiz, bei Sortieren / Ordnen und im Lückentext, neben „Richtige Antworten anzeigen“. Schalten Sie die Antworten aus und lassen Sie das Feedback an: Lernende erhalten Ihre Erklärung ohne die Lösung, und ein neuer Versuch bleibt sinnvoll.',
+      ],
+    },
+  },
+  {
     id: '2026-12-16',
     date: '2026-12-16',
     items: {

@@ -508,6 +508,8 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockMeta<T> } = {
       data: {
         passingScore: 80,
         showAnswers: true,
+        showFeedback: true,
+        shuffleOptions: true,
         questions: [
           {
             id: uid('q'),
@@ -547,6 +549,7 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockMeta<T> } = {
         categories: [1, 2].map((n) => ({ id: uid('cat'), title: c('orderingCategory', { n }) })),
         passingScore: 80,
         showAnswers: true,
+        showFeedback: true,
       },
     }),
   },
@@ -563,6 +566,7 @@ export const BLOCK_REGISTRY: { [T in BlockType]: BlockMeta<T> } = {
         mode: 'type',
         passingScore: 80,
         showAnswers: true,
+        showFeedback: true,
         caseSensitive: false,
       },
     }),

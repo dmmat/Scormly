@@ -53,17 +53,37 @@ export type BlockBackground =
 
 export type BlockWidth = 'narrow' | 'normal' | 'wide' | 'full'
 
-/** Block padding preset, or 'custom' (BlockSettings.paddingTop / paddingBottom). */
+/** Block padding preset, or 'custom' (BlockSettings.paddingTop / paddingBottom).
+ *  'normal' is the course's standard padding (CourseSettings.blockSpacing). */
 export type BlockSpacing = 'compact' | 'normal' | 'spacious' | 'custom'
+/** The course's standard block padding. */
+export type BlockSpacingPreset = 'compact' | 'normal' | 'spacious'
+
+/** Text spacing preset, for line spacing (the height of a line of body text)
+ *  and paragraph spacing (the space between the parts of a text: paragraphs,
+ *  list items, a heading and its subtitle, a note's label and its text). */
+export type TextSpacing = 'tight' | 'normal' | 'relaxed'
+export const TEXT_SPACINGS: readonly TextSpacing[] = ['tight', 'normal', 'relaxed']
+/** A block's paragraph spacing: a preset, or 'custom' (BlockSettings.paragraphGap). */
+export type ParagraphSpacing = TextSpacing | 'custom'
 
 // Shared visual settings for a block (spacing, background, etc.).
 export interface BlockSettings {
-  /** Inner padding of the block (most visible with a background). */
+  /** Inner padding of the block (most visible with a background). Missing or
+   *  'normal' = the course's standard (CourseSettings.blockSpacing). */
   spacing?: BlockSpacing
   /** With spacing 'custom': the padding above / below the content, in whole
    *  px from 0 to PAD_MAX (a missing value is 0). Ignored by the presets. */
   paddingTop?: number
   paddingBottom?: number
+  /** The block's own line spacing; missing = the course's (CourseSettings.lineSpacing). */
+  lineSpacing?: TextSpacing
+  /** The block's own paragraph spacing; missing = the course's
+   *  (CourseSettings.paragraphSpacing). */
+  paragraphSpacing?: ParagraphSpacing
+  /** With paragraphSpacing 'custom': the space between the parts, in whole px
+   *  from 0 to GAP_MAX (a missing value is 0). */
+  paragraphGap?: number
   /** Background color of the block; 'none' (default) = transparent. */
   background?: BlockBackground
   /** Photo for background 'image' (assets/ path); dimmed so text stays readable. */
@@ -114,14 +134,22 @@ export interface ListData {
 
 export type NoteVariant = 'note' | 'tip' | 'success' | 'warning'
 
+export const NOTE_TITLE_STYLES = ['label', 'semibold', 'strong', 'heading'] as const
+export type NoteTitleStyle = (typeof NOTE_TITLE_STYLES)[number]
+
 export interface NoteData {
   variant: NoteVariant
   /** Plain text (kept in sync as the plain version of html). */
   text: string
   /** The text as inline rich text (bold, italic, underline, links); wins over text. */
   html?: string
-  /** Small label above the text ("Key terms", "Out of scope"); empty = none. */
+  /** Small label above the text ("Key terms", "Out of scope"); empty = none.
+   *  Plain text: markup in it is shown as typed. */
   title?: string
+  /** 'label' (default): small uppercase label; 'semibold' / 'strong': the same
+   *  uppercase label, heavier and in the text color; 'heading': a bold title
+   *  in normal case. */
+  titleStyle?: NoteTitleStyle
   /** false hides the icon. */
   icon?: boolean
   /** The note's own color (#rrggbb) instead of its variant's. */
@@ -483,6 +511,20 @@ export function answerFeedback(src: AnswerFeedback, ok: boolean, trim = true): s
   return trim ? text.trim() : text
 }
 
+/**
+ * Whether a scored block shows the author's explanations after submitting
+ * (`showFeedback`). When the field is missing: a quiz follows `showAnswers`
+ * (its feedback used to be part of that switch), the exercise blocks show it.
+ * Same rule as feedbackShown() in the player.
+ */
+export function feedbackShown(
+  type: 'quiz' | 'ordering' | 'fillBlanks',
+  data: { showFeedback?: boolean; showAnswers?: boolean },
+): boolean {
+  if (typeof data.showFeedback === 'boolean') return data.showFeedback
+  return type === 'quiz' ? data.showAnswers !== false : true
+}
+
 export interface BaseQuestion extends AnswerFeedback {
   id: string
   prompt: string
@@ -535,11 +577,23 @@ export interface QuizData {
   /** Passing score as a percentage (0–100). */
   passingScore: number
   /**
-   * Reveal which answers are correct after submitting (highlighting + per-option
-   * and per-question feedback). When false, only the score is shown. Defaults to
-   * true when omitted (legacy quizzes).
+   * Reveal which answers are correct after submitting (highlighting, the
+   * verdict on each question, correct positions / blanks). Defaults to true
+   * when omitted (legacy quizzes).
    */
   showAnswers?: boolean
+  /**
+   * Show the explanations after submitting (per-option and per-question
+   * feedback), independent of showAnswers. See feedbackShown() for the
+   * default. Same on the ordering and fill-in-the-blanks blocks.
+   */
+  showFeedback?: boolean
+  /**
+   * Show the options of single / multiple choice questions in a random order,
+   * new on every attempt (default true). The other question types always
+   * shuffle what the learner picks from.
+   */
+  shuffleOptions?: boolean
   /**
    * The learner can't move on (Next, page breaks, restricted Continue, the
    * next lesson) until every answer is right (100%); they retry until then.
@@ -614,6 +668,8 @@ export interface OrderingData extends AnswerFeedback {
   passingScore: number
   /** Reveal correct positions/categories after submitting (default true). */
   showAnswers?: boolean
+  /** Show the explanation with the result (default true). */
+  showFeedback?: boolean
   /** Hold the learner until it is solved, as QuizData.requireCorrect. */
   requireCorrect?: boolean
 }
@@ -628,6 +684,8 @@ export interface FillBlanksData extends AnswerFeedback {
   passingScore: number
   /** Reveal correct answers after submitting (default true). */
   showAnswers?: boolean
+  /** Show the explanation with the result (default true). */
+  showFeedback?: boolean
   /** Hold the learner until it is solved, as QuizData.requireCorrect. */
   requireCorrect?: boolean
   /** Compare typed answers case-sensitively (default false). */
@@ -941,6 +999,15 @@ export interface CourseSettings {
   lessonTransition?: LessonTransition
   /** Font pairing for the learner-facing course (default 'modern'). */
   typography?: Typography
+  /** Standard padding of blocks (default 'normal'): what a block's 'normal'
+   *  spacing means. Blocks set to compact, spacious or custom keep theirs. */
+  blockSpacing?: BlockSpacingPreset
+  /** Line spacing of body text in every block (default 'normal'); a block
+   *  can set its own. */
+  lineSpacing?: TextSpacing
+  /** Space between paragraphs, list items, a heading and its subtitle… in
+   *  every block (default 'normal'); a block can set its own. */
+  paragraphSpacing?: TextSpacing
   /** Look of every lesson's header: its number line and title (default 'plain'). */
   lessonHeader?: LessonHeaderStyle
   /** Alignment of the lesson header's text (default 'left'). */

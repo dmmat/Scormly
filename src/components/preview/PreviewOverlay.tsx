@@ -10,6 +10,7 @@ import { A11yContext, a11yClasses, useA11yPrefs } from '../../preview/a11y'
 import { PreviewAuthorTools, PreviewDone, PreviewProgress } from '../../preview/progress'
 import { BLOCK_REGISTRY } from '../../blocks/registry'
 import { useBlockWrapper } from '../../blocks/useBlockWrapper'
+import { courseTextSpacingClass } from '../../blocks/styleClasses'
 import { usePageWidthVar } from '../../hooks/usePageWidthVar'
 import { themeStyle } from '../../theme/customTheme'
 import { CONTENT_WIDTH_PX, DEFAULT_CONTENT_WIDTH, lessonHeaderClass, lessonHeaderStyle, lessonNumberShown, isRequiredBlock, isScoredBlock, isTaskBlock, type BlockAnimation, type Block } from '../../types/course'
@@ -503,7 +504,7 @@ export default function PreviewOverlay() {
           id="scormly-preview-content"
           tabIndex={-1}
           lang={contentLanguage}
-          className={`a11y-content typo-${typography} mx-auto px-4 py-8 outline-none sm:px-6 sm:py-14`}
+          className={`a11y-content typo-${typography} ${courseTextSpacingClass(settings)} mx-auto px-4 py-8 outline-none sm:px-6 sm:py-14`}
           style={{ maxWidth: contentWidth + 48 }}
         >
           <A11yContext.Provider value={{ captions: prefs.captions }}>

@@ -1,7 +1,8 @@
 import type { BlockComponentProps } from '../types'
 import { SettingsBar } from '../../components/editor/controls'
-import type {
-  BlockOfType,
+import {
+  feedbackShown,
+  type BlockOfType,
   OrderingCategory,
   OrderingData,
   OrderingItem,
@@ -237,6 +238,7 @@ export default function OrderingBlock({
           blockId={block.id}
           passingScore={block.data.passingScore}
           showAnswers={block.data.showAnswers ?? true}
+          showFeedback={feedbackShown('ordering', block.data)}
           requireCorrect={!!block.data.requireCorrect}
           onChange={(change, key) => patch(change, key)}
         />

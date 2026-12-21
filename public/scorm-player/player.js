@@ -671,6 +671,9 @@
     root.style.setProperty('--content-w', CONTENT_WIDTH[cfg.contentWidth] + 'px');
     root.style.setProperty('--col-w', CONTENT_WIDTH[cfg.contentWidth] + 'px');
     root.classList.add('typo-' + cfg.typography);
+    // Text spacing for the whole course (courseTextSpacingClass in styleClasses.ts).
+    if (cfg.lineSpacing !== 'normal') root.classList.add('sc-lh-' + cfg.lineSpacing);
+    if (cfg.paragraphSpacing !== 'normal') root.classList.add('sc-ps-' + cfg.paragraphSpacing);
     // Full-bleed images/cover pages span the viewport (minus the scrollbar).
     function pageWidth() { root.style.setProperty('--page-w', root.clientWidth + 'px'); }
     pageWidth();
@@ -1136,6 +1139,9 @@
       lessonHeaderAlign: s.lessonHeaderAlign === 'center' ? 'center' : 'left',
       lessonHeaderSize: s.lessonHeaderSize === 'small' || s.lessonHeaderSize === 'large' ? s.lessonHeaderSize : 'normal',
       typography: s.typography === 'editorial' || s.typography === 'rounded' ? s.typography : 'modern',
+      blockSpacing: s.blockSpacing === 'compact' || s.blockSpacing === 'spacious' ? s.blockSpacing : 'normal',
+      lineSpacing: TEXT_SPACINGS[s.lineSpacing] ? s.lineSpacing : 'normal',
+      paragraphSpacing: TEXT_SPACINGS[s.paragraphSpacing] ? s.paragraphSpacing : 'normal',
       blockAnimation: s.blockAnimation === 'none' || s.blockAnimation === 'slide' || s.blockAnimation === 'zoom' ? s.blockAnimation : 'fade',
       lessonTransition: s.lessonTransition === 'none' || s.lessonTransition === 'slide' ? s.lessonTransition : 'fade',
     };
@@ -1554,12 +1560,21 @@
   var DARK_BG = { accent: 1, gradient: 1, dark: 1, image: 1 };
   var PADDINGS = { compact: 1, normal: 1, spacious: 1, custom: 1 };
   var PAD_MAX = 160;
+  var TEXT_SPACINGS = { tight: 1, normal: 1, relaxed: 1 };
+  var GAP_MAX = 64;
 
   // Custom padding in px: whole, 0..PAD_MAX, anything else 0 (as padPx in
   // the builder's styleClasses.ts).
   function padPx(v) {
     var n = typeof v === 'number' && isFinite(v) ? Math.round(v) : 0;
     return Math.min(PAD_MAX, Math.max(0, n));
+  }
+
+  // Custom paragraph spacing in px: whole, 0..GAP_MAX, anything else 0 (as
+  // gapPx in styleClasses.ts).
+  function gapPx(v) {
+    var n = typeof v === 'number' && isFinite(v) ? Math.round(v) : 0;
+    return Math.min(GAP_MAX, Math.max(0, n));
   }
 
   function blockAnimation() {
@@ -1578,9 +1593,13 @@
   function wrapBlock(b, el, anim) {
     var s = b.settings || {};
     var bg = BACKGROUNDS[s.background] ? s.background : null;
-    var pad = PADDINGS[s.spacing] ? s.spacing : 'normal';
+    // A block's 'normal' is the course's standard padding (blockSpacingOf in styleClasses.ts).
+    var pad = PADDINGS[s.spacing] && s.spacing !== 'normal' ? s.spacing : settings().blockSpacing;
     var cls = 'blk blk-pad-' + pad;
     if (s.width === 'narrow' || s.width === 'wide' || s.width === 'full') cls += ' blk-' + s.width;
+    // The block's own text spacing (blockWrapperProps in styleClasses.ts).
+    if (TEXT_SPACINGS[s.lineSpacing]) cls += ' sc-lh-' + s.lineSpacing;
+    if (TEXT_SPACINGS[s.paragraphSpacing]) cls += ' sc-ps-' + s.paragraphSpacing;
     if (bg) cls += ' blk-has-bg' + (DARK_BG[bg] ? ' blk-on-dark' : '');
     if (anim !== 'none' && !state.revealed[b.id]) cls += ' anim-' + anim;
     var w = h('div', { class: cls, 'data-bg': bg, 'data-block': b.id }, el);
@@ -1588,6 +1607,7 @@
       w.style.setProperty('--blk-pt', padPx(s.paddingTop) + 'px');
       w.style.setProperty('--blk-pb', padPx(s.paddingBottom) + 'px');
     }
+    if (s.paragraphSpacing === 'custom') w.style.setProperty('--sc-gap', gapPx(s.paragraphGap) + 'px');
     // Photo panel: the image under a dimming gradient (same as the builder).
     if (bg === 'image' && s.backgroundImage) {
       w.style.backgroundImage = 'linear-gradient(rgb(10 12 20 / 0.55), rgb(10 12 20 / 0.62)), url("' +
@@ -1727,7 +1747,7 @@
   function renderBlock(b) {
     switch (b.type) {
       case 'heading': {
-        var el = h('h' + b.data.level, { text: b.data.text });
+        var el = h('h' + b.data.level, { class: 'sc-h' + b.data.level, text: b.data.text });
         var halign = { center: 1, right: 1 }[b.data.align] ? b.data.align : 'left';
         if (b.data.eyebrow || b.data.subtitle) {
           el = h('div', { class: 'sc-head sc-head-open sc-head-' + halign }, [
@@ -1744,7 +1764,7 @@
         return h('div', { class: 'rich-text sc-para-' + pv, html: b.data.html });
       }
       case 'list': {
-        var list = h(b.data.ordered ? 'ol' : 'ul', { class: 'list' });
+        var list = h(b.data.ordered ? 'ol' : 'ul', { class: 'list sc-list' });
         (b.data.items || []).forEach(function (it) { list.appendChild(h('li', { text: it })); });
         return list;
       }
@@ -1756,7 +1776,7 @@
         return h('div', { class: 'sc-note sc-note-' + nv + (noteOwn ? ' sc-note-own' : ''), style: noteOwn }, [
           b.data.icon === false ? null : icon,
           h('div', { class: 'sc-note-body' }, [
-            b.data.title ? h('p', { class: 'sc-note-title', text: b.data.title }) : null,
+            b.data.title ? h('p', { class: 'sc-note-title' + (['semibold', 'strong', 'heading'].indexOf(b.data.titleStyle) >= 0 ? ' sc-note-title-' + b.data.titleStyle : ''), text: b.data.title }) : null,
             h('div', { class: 'sc-note-text', html: stepHtml(b.data) }),
           ]),
         ]);
@@ -1851,12 +1871,12 @@
     var file = d.source === 'file';
     if (file ? !d.src : !String(d.code || '').trim()) return null;
     var fixed = d.height > 0 ? Math.min(d.height, 4000) : 0;
+    var styled = d.styles !== false;
     var fr = h('iframe', {
-      class: 'sc-html-frame', title: (d.title || '').trim() || t('embedTitle'),
+      class: styled ? 'sc-html-frame sc-html-kit' : 'sc-html-frame', title: (d.title || '').trim() || t('embedTitle'),
       allow: 'fullscreen; clipboard-write; autoplay',
       style: 'height:' + (fixed || 300) + 'px', 'data-fit': fixed ? null : '1',
     });
-    var styled = d.styles !== false;
     // Course styles: code gets the kit in its srcdoc; an uploaded page gets it
     // once loaded, and stays hidden until then so it doesn't flash unstyled.
     if (file) {
@@ -2659,7 +2679,7 @@
   }
 
   function renderFlashcards(b) {
-    var grid = h('div', { class: 'flashcards' });
+    var grid = h('div', { class: 'flashcards sc-flashcards' });
     (b.data.cards || []).forEach(function (card) {
       // Only the visible face is exposed to assistive tech; flipping
       // announces the newly shown side.
@@ -2997,6 +3017,7 @@
     var openedAt = Date.now(); // for latency on each interaction
     // Reveal correctness after submitting unless the quiz hides answers.
     var showAnswers = data.showAnswers !== false;
+    var showFeedback = feedbackShown(b);
     var wrap = h('div', {});
 
     // For each matching question, scramble the right-column choices once so
@@ -3010,14 +3031,18 @@
       }
       return a;
     }
-    // Per attempt (call after clearing `answers`): matching choices, one per
+    // Per attempt (call after clearing `answers`): the order of a choice
+    // question's options (shuffleOptions); matching choices, one per
     // distinct answer so several items can share a category; sequence starting
     // orders; fill-in dropdown lists.
-    var matchChoices = {}, blankSegs = {}, blankOpts = {};
+    var matchChoices = {}, blankSegs = {}, blankOpts = {}, optOrder = {};
     function rollChoices() {
       matchChoices = {};
       (data.questions || []).forEach(function (q) {
-        if (q.type === 'matching') {
+        if (q.type === 'single' || q.type === 'multiple') {
+          // Display order only: answers and LMS reporting go by option id.
+          optOrder[q.id] = data.shuffleOptions !== false ? shuffleArray(q.options || []) : (q.options || []);
+        } else if (q.type === 'matching') {
           var rights = [];
           (q.pairs || []).forEach(function (p) { if (rights.indexOf(p.right) < 0) rights.push(p.right); });
           matchChoices[q.id] = shuffleArray(rights);
@@ -3035,15 +3060,20 @@
     function strictOf(q) { return q.mode !== 'select' && !!q.caseSensitive; }
 
     function build(focusKey) {
+      // Two independent switches: `reveal` marks what was right, `explain`
+      // shows the author's feedback (also while the answers stay hidden).
       var reveal = submitted && showAnswers;
+      var explain = submitted && showFeedback;
       wrap.innerHTML = '';
       (data.questions || []).forEach(function (q, qi) {
-        var ok = reveal && isCorrect(q);
+        var right = (reveal || explain) && isCorrect(q);
+        var ok = reveal && right;
+        var note = explain ? answerFeedback(q, right) : '';
         var card = h('div', { class: 'quiz-q' + (reveal ? (ok ? ' correct' : ' incorrect') : '') });
         card.appendChild(h('p', { class: 'quiz-prompt', text: (qi + 1) + '. ' + q.prompt }));
 
         if (q.type === 'single' || q.type === 'multiple') {
-          (q.options || []).forEach(function (o) {
+          optOrder[q.id].forEach(function (o) {
             var input = h('input', { type: q.type === 'single' ? 'radio' : 'checkbox', name: q.id });
             input.disabled = submitted;
             input.checked = q.type === 'single' ? answers[q.id] === o.id
@@ -3058,7 +3088,7 @@
               }
             });
             card.appendChild(h('label', { class: 'quiz-opt' }, [input, h('span', { text: o.text }),
-              reveal && typeof o.feedback === 'string' && o.feedback && input.checked ? h('span', { class: 'empty', text: ': ' + o.feedback }) : null]));
+              explain && typeof o.feedback === 'string' && o.feedback && input.checked ? h('span', { class: 'empty', text: ': ' + o.feedback }) : null]));
           });
         } else if (q.type === 'sequence') {
           if (!submitted) card.appendChild(h('p', { class: 'ord-hint', text: t('sequenceHint') }));
@@ -3082,10 +3112,12 @@
           });
         }
 
-        if (reveal) {
-          card.appendChild(h('p', { class: 'quiz-feedback ' + (ok ? 'passed' : 'failed') }, [
-            resultIcon(ok),
-            (ok ? t('correct') : t('incorrect')) + (answerFeedback(q, ok) ? ': ' + answerFeedback(q, ok) : ''),
+        // Feedback for a right / wrong answer says which it was, so it
+        // carries the verdict even when the answers are hidden.
+        if (reveal || note) {
+          card.appendChild(h('p', { class: 'quiz-feedback ' + (right ? 'passed' : 'failed') }, [
+            resultIcon(right),
+            (right ? t('correct') : t('incorrect')) + (note ? ': ' + note : ''),
           ]));
         }
         wrap.appendChild(card);
@@ -3307,6 +3339,14 @@
     return typeof text === 'string' ? text.trim() : '';
   }
 
+  // Whether a scored block shows explanations after submitting. A quiz
+  // without the field follows showAnswers (its feedback used to be part of
+  // that switch). Same rule as feedbackShown() in src/types/course.ts.
+  function feedbackShown(b) {
+    if (typeof b.data.showFeedback === 'boolean') return b.data.showFeedback;
+    return b.type === 'quiz' ? b.data.showAnswers !== false : true;
+  }
+
   // Submit button, or the score panel with "Try again" once submitted.
   // ✓ / ✗ glyph so correctness is never conveyed by color alone (the text
   // next to it carries the meaning for screen readers).
@@ -3351,7 +3391,7 @@
       h('p', { class: 'quiz-score', text: t('yourScore', { s: score }) }),
       h('p', { class: (passed ? 'passed' : 'failed'), style: 'font-weight:500;margin:4px 0 0',
         text: passed ? t('passed') : t('failed') }),
-      answerFeedback(b.data, score >= 100) ? h('p', { class: 'quiz-explain', text: answerFeedback(b.data, score >= 100) }) : null,
+      feedbackShown(b) && answerFeedback(b.data, score >= 100) ? h('p', { class: 'quiz-explain', text: answerFeedback(b.data, score >= 100) }) : null,
       gate,
       // All correct: nothing left to try again.
       score < 100 ? h('button', { class: 'btn btn-outline', style: 'margin-top:12px', text: t('retry'), onclick: onRetry }) : null,

@@ -9,7 +9,7 @@ import { useT } from '../../i18n/I18nProvider'
 import ContextMenu, { type ContextMenuItem } from './ContextMenu'
 import { KEYS, isEditableTarget } from '../../lib/keyboard'
 import { useBlockWrapper } from '../../blocks/useBlockWrapper'
-import { padPx } from '../../blocks/styleClasses'
+import { blockSpacingOf, padPx } from '../../blocks/styleClasses'
 import BlockStylePopover from './BlockStylePopover'
 import { useReviewStore } from '../../store/reviewStore'
 import { CommentBadge, CommentIcon } from '../review/reviewUi'
@@ -69,7 +69,8 @@ export default function BlockShell({
   // padding, less the pull of compact / custom spacing without a panel
   // (blocks.css, --blk-pull). The shelf and the toolbar stay above it, so
   // they never cover the block's own first line.
-  const spacing = block.settings.spacing ?? 'normal'
+  const courseSpacing = useCourseStore((s) => s.course.settings?.blockSpacing)
+  const spacing = blockSpacingOf(block.settings, courseSpacing)
   const contentInset = joinPrev
     ? 0
     : hasBackground || (spacing !== 'compact' && spacing !== 'custom')
