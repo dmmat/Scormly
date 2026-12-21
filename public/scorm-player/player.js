@@ -40,7 +40,8 @@
       empty: 'This lesson has no content yet.', submit: 'Submit answer', submitAll: 'Submit answers', retry: 'Try again',
       correct: 'Correct', incorrect: 'Incorrect', yourScore: 'Your score: {s}%',
       passed: 'Passed', failed: 'Not passed', restart: 'Restart', end: 'The end',
-      finish: 'Finish', exitCourse: 'Exit course', courseComplete: 'Course complete',
+      finish: 'Finish', exitCourse: 'Exit course', exitedText: 'Your progress is saved. You can now return to your learning platform.',
+      courseComplete: 'Course complete',
       courseCompleteText: 'You have reached the end of the course. You can close this window.',
       courseIncomplete: 'The course is not complete yet',
       courseIncompleteText: 'Some activities still need your answer. Finish them to complete the course. Your progress is saved.',
@@ -76,7 +77,8 @@
       empty: 'У цьому уроці ще немає контенту.', submit: 'Відповісти', submitAll: 'Надіслати відповіді', retry: 'Спробувати ще раз',
       correct: 'Правильно', incorrect: 'Неправильно', yourScore: 'Ваш результат: {s}%',
       passed: 'Складено', failed: 'Не складено', restart: 'Спочатку', end: 'Кінець',
-      finish: 'Завершити', exitCourse: 'Вийти з курсу', courseComplete: 'Курс завершено',
+      finish: 'Завершити', exitCourse: 'Вийти з курсу', exitedText: 'Ваш прогрес збережено. Тепер можна повернутися до навчальної платформи.',
+      courseComplete: 'Курс завершено',
       courseCompleteText: 'Ви пройшли курс до кінця. Це вікно можна закрити.',
       courseIncomplete: 'Курс ще не завершено',
       courseIncompleteText: 'Деякі завдання ще чекають на вашу відповідь. Виконайте їх, щоб завершити курс. Ваш прогрес збережено.',
@@ -112,7 +114,8 @@
       empty: 'Esta lección aún no tiene contenido.', submit: 'Enviar respuesta', submitAll: 'Enviar respuestas', retry: 'Intentar de nuevo',
       correct: 'Correcto', incorrect: 'Incorrecto', yourScore: 'Tu puntuación: {s} %',
       passed: 'Aprobado', failed: 'No aprobado', restart: 'Reiniciar', end: 'Fin',
-      finish: 'Finalizar', exitCourse: 'Salir del curso', courseComplete: 'Curso completado',
+      finish: 'Finalizar', exitCourse: 'Salir del curso', exitedText: 'Tu progreso se ha guardado. Ya puedes volver a tu plataforma de aprendizaje.',
+      courseComplete: 'Curso completado',
       courseCompleteText: 'Has llegado al final del curso. Ya puedes cerrar esta ventana.',
       courseIncomplete: 'El curso aún no está completado',
       courseIncompleteText: 'Algunas actividades todavía esperan tu respuesta. Complétalas para terminar el curso; tu progreso se ha guardado.',
@@ -148,7 +151,8 @@
       empty: 'Cette leçon n’a pas encore de contenu.', submit: 'Valider la réponse', submitAll: 'Valider les réponses', retry: 'Réessayer',
       correct: 'Correct', incorrect: 'Incorrect', yourScore: 'Votre score : {s} %',
       passed: 'Réussi', failed: 'Non réussi', restart: 'Recommencer', end: 'Fin',
-      finish: 'Terminer', exitCourse: 'Quitter le cours', courseComplete: 'Cours terminé',
+      finish: 'Terminer', exitCourse: 'Quitter le cours', exitedText: 'Votre progression est enregistrée. Vous pouvez maintenant revenir à votre plateforme de formation.',
+      courseComplete: 'Cours terminé',
       courseCompleteText: 'Vous avez atteint la fin du cours. Vous pouvez fermer cette fenêtre.',
       courseIncomplete: 'Le cours n’est pas encore terminé',
       courseIncompleteText: 'Certaines activités attendent encore votre réponse. Terminez-les pour achever le cours. Votre progression est enregistrée.',
@@ -184,7 +188,8 @@
       empty: 'Diese Lektion hat noch keinen Inhalt.', submit: 'Antwort absenden', submitAll: 'Antworten absenden', retry: 'Erneut versuchen',
       correct: 'Richtig', incorrect: 'Falsch', yourScore: 'Ihr Ergebnis: {s} %',
       passed: 'Bestanden', failed: 'Nicht bestanden', restart: 'Neu starten', end: 'Ende',
-      finish: 'Abschließen', exitCourse: 'Kurs verlassen', courseComplete: 'Kurs abgeschlossen',
+      finish: 'Abschließen', exitCourse: 'Kurs verlassen', exitedText: 'Ihr Fortschritt ist gespeichert. Sie können jetzt zu Ihrer Lernplattform zurückkehren.',
+      courseComplete: 'Kurs abgeschlossen',
       courseCompleteText: 'Sie haben das Ende des Kurses erreicht. Sie können dieses Fenster jetzt schließen.',
       courseIncomplete: 'Der Kurs ist noch nicht abgeschlossen',
       courseIncompleteText: 'Einige Aufgaben warten noch auf Ihre Antwort. Erledigen Sie sie, um den Kurs abzuschließen – Ihr Fortschritt ist gespeichert.',
@@ -220,7 +225,8 @@
       empty: 'Questa lezione non ha ancora contenuti.', submit: 'Invia risposta', submitAll: 'Invia risposte', retry: 'Riprova',
       correct: 'Corretto', incorrect: 'Errato', yourScore: 'Il tuo punteggio: {s}%',
       passed: 'Superato', failed: 'Non superato', restart: 'Ricomincia', end: 'Fine',
-      finish: 'Termina', exitCourse: 'Esci dal corso', courseComplete: 'Corso completato',
+      finish: 'Termina', exitCourse: 'Esci dal corso', exitedText: 'I tuoi progressi sono salvati. Ora puoi tornare alla tua piattaforma di apprendimento.',
+      courseComplete: 'Corso completato',
       courseCompleteText: 'Hai raggiunto la fine del corso. Ora puoi chiudere questa finestra.',
       courseIncomplete: 'Il corso non è ancora completato',
       courseIncompleteText: 'Alcune attività attendono ancora la tua risposta. Completale per terminare il corso: i tuoi progressi sono salvati.',
@@ -256,7 +262,8 @@
       empty: 'Deze les heeft nog geen inhoud.', submit: 'Antwoord versturen', submitAll: 'Antwoorden versturen', retry: 'Opnieuw proberen',
       correct: 'Goed', incorrect: 'Fout', yourScore: 'Je score: {s}%',
       passed: 'Geslaagd', failed: 'Niet geslaagd', restart: 'Opnieuw beginnen', end: 'Einde',
-      finish: 'Afronden', exitCourse: 'Cursus verlaten', courseComplete: 'Cursus afgerond',
+      finish: 'Afronden', exitCourse: 'Cursus verlaten', exitedText: 'Je voortgang is opgeslagen. Je kunt nu teruggaan naar je leeromgeving.',
+      courseComplete: 'Cursus afgerond',
       courseCompleteText: 'Je hebt het einde van de cursus bereikt. Je kunt dit venster nu sluiten.',
       courseIncomplete: 'De cursus is nog niet afgerond',
       courseIncompleteText: 'Sommige opdrachten wachten nog op je antwoord. Rond ze af om de cursus te voltooien; je voortgang is opgeslagen.',
@@ -292,7 +299,8 @@
       empty: 'Esta lição ainda não tem conteúdo.', submit: 'Enviar resposta', submitAll: 'Enviar respostas', retry: 'Tentar novamente',
       correct: 'Correto', incorrect: 'Incorreto', yourScore: 'Sua pontuação: {s}%',
       passed: 'Aprovado', failed: 'Não aprovado', restart: 'Reiniciar', end: 'Fim',
-      finish: 'Concluir', exitCourse: 'Sair do curso', courseComplete: 'Curso concluído',
+      finish: 'Concluir', exitCourse: 'Sair do curso', exitedText: 'Seu progresso está salvo. Agora você pode voltar para a sua plataforma de aprendizagem.',
+      courseComplete: 'Curso concluído',
       courseCompleteText: 'Você chegou ao fim do curso. Já pode fechar esta janela.',
       courseIncomplete: 'O curso ainda não foi concluído',
       courseIncompleteText: 'Algumas atividades ainda aguardam sua resposta. Conclua-as para terminar o curso. Seu progresso está salvo.',
@@ -1040,18 +1048,32 @@
   // leave; a SCORM 2004 LMS closes the course itself on the suspendAll
   // navigation request; cmi5 returns to the LaunchData returnURL once
   // `terminated` is sent; otherwise try closing the window (SCORM popups).
-  // When nothing works (1.2 SCO in an iframe) the completion screen stays,
-  // which already tells the learner the window can be closed.
+  // When nothing works (an LMS that shows the package in a frame of its own
+  // page, e.g. Frappe LMS; a 1.2 SCO; a page the script didn't open), the
+  // page is still there a moment later: the button gives way to a notice that
+  // the learner can go back to the LMS, so it isn't clicked again in vain.
   function exitCourse() {
+    if (state.exiting) return;
+    state.exiting = true;
     if (SCORM.requestExit) SCORM.requestExit();
     var pending = endSession ? endSession(false) : null;
     var url = SCORM.getReturnUrl && SCORM.getReturnUrl();
     var left = false;
+    var gone = false;
+    window.addEventListener('pagehide', function () { gone = true; });
     function leave() {
       if (left) return;
       left = true;
-      if (url) { location.assign(url); return; }
-      try { window.close(); } catch (e) { /* not a script-opened window */ }
+      if (url) location.assign(url);
+      else try { window.close(); } catch (e) { /* not a script-opened window */ }
+      setTimeout(function () {
+        if (gone) return;
+        state.exited = true;
+        if (!state.finished) return;
+        render();
+        var notice = document.getElementById('exit-notice');
+        if (notice) notice.focus();
+      }, url ? 3000 : 1000);
     }
     if (pending && typeof pending.then === 'function') {
       // Don't strand the learner if the LRS never answers.
@@ -1671,11 +1693,14 @@
       h('div', { class: 'player-actions' }, [
         renderA11yMenu(),
         h('nav', { class: 'player-nav', 'aria-label': t('lessonNav') }, [
-          h('button', { class: 'btn btn-outline', text: t('review'),
+          // The session is over once the learner has exited: nothing more
+          // would reach the LMS, so there is nothing left to review or exit.
+          state.exited ? null : h('button', { class: 'btn btn-outline', text: t('review'),
             onclick: function () { state.finished = false; render(); focusLessonHeading(true); } }),
           // Exit back to the LMS, only shown when actually running in one.
-          SCORM.available()
-            ? h('button', { class: 'btn', text: t('exitCourse'), onclick: exitCourse })
+          SCORM.available() && !state.exited
+            ? h('button', { class: 'btn', text: t('exitCourse'), disabled: state.exiting ? 'true' : null,
+                onclick: function (e) { e.currentTarget.disabled = true; exitCourse(); } })
             : null,
         ]),
       ]),
@@ -1705,6 +1730,7 @@
       h('p', { class: 'finish-text', text: t('courseIncompleteText') }),
       lessonLinks(unfinishedLessons(), t('unfinishedLessons')),
     ]);
+    if (state.exited) card.appendChild(h('p', { id: 'exit-notice', class: 'finish-exited', role: 'status', tabindex: '-1', text: t('exitedText') }));
     var body = h('main', { class: 'player-body', id: 'main-content' }, [h('div', { class: 'lesson' }, card)]);
     app.appendChild(skipLink());
     app.appendChild(header);
@@ -1713,6 +1739,7 @@
 
   // Completion-screen list of lesson buttons (by index) that reopen the lesson.
   function lessonLinks(indexes, label) {
+    if (state.exited) return null;
     var lessons = state.course.lessons || [];
     return h('ul', { class: 'finish-todo', 'aria-label': label }, indexes.map(function (i) {
       return h('li', {}, h('button', { class: 'btn btn-outline', lang: contentLang(),

@@ -79,6 +79,10 @@ h1, h2, h3 { letter-spacing: -0.015em; margin: 0; }
 .finish-check.failed { background: #fee2e2; color: #991b1b; }
 .finish-todo { list-style: none; padding: 0; margin: 1.25rem auto 0; max-width: 28rem; display: grid; gap: 0.5rem; }
 .finish-todo .btn { width: 100%; }
+.finish-exited {
+  margin: 1.5rem auto 0; max-width: 28rem; padding: 0.875rem 1rem; border-radius: var(--radius-surface);
+  border: 1px solid #e5e7eb; background: #f3f4f6; color: #111827; font-weight: 600; outline-offset: 2px;
+}
 
 /* Text blocks */
 .rich-text { line-height: 1.7; }
