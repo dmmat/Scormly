@@ -806,3 +806,9 @@ captions and larger text, in the builder preview and in the exported player alik
   lesson as soon as the current one's tasks are done (it waited for the next render).
 - 2026-12-22: Lesson menu (preview and player): no backdrop blur under the drawer, a darker scrim
   instead. The blur was redrawn on every frame of the slide and made the menu stutter.
+- 2026-12-22: **Finish exits right away** (`settings.finishAction: 'screen' | 'exit'`, Project settings →
+  Learner; default `screen`): Finish reports, ends the session and leaves like Exit course, without
+  the extra click. An unfinished or failed course, and a package opened outside an LMS, still get the
+  completion screen. In Frappe LMS the page can't be left from inside the package (sandboxed frame,
+  `Terminate` ignored), so the learner sees the "progress is saved" notice; the built-in "You can
+  close this window" no longer stands above it.

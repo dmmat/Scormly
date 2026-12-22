@@ -990,6 +990,10 @@ export interface CourseSettings {
   showProgress?: boolean
   /** Custom text on the completion screen; empty = the built-in message. */
   finishMessage?: string
+  /** What Finish does in the LMS: show the completion screen with its Exit
+   *  button (`screen`, the default) or end the session right away (`exit`).
+   *  An unfinished or failed course always gets the screen. */
+  finishAction?: 'screen' | 'exit'
   /** BCP 47 language of the course content (e.g. 'en', 'uk'); sets `lang`. */
   contentLanguage?: string
   /** Width of the lesson content column (default DEFAULT_CONTENT_WIDTH). */
