@@ -1533,11 +1533,19 @@
     ]);
     // Under the title, or after the author's blocks so they are read first.
     var startAtEnd = intro.startPosition === 'bottom';
-    var actions = h('div', { class: 'sc-intro-actions' + (startAtEnd ? ' sc-intro-end' : '') }, [
-      lessons.length ? h('button', { class: 'btn sc-intro-start', type: 'button', text: startLabel + ' →',
-        onclick: function () { visit(firstOpenLesson()); } }) : null,
-      h('span', { class: 'sc-intro-meta', text: t('lessonsCount', { n: lessons.length }) }),
-    ]);
+    // Goes with the lesson list: turned off, the count is not shown either.
+    var count = intro.showOutline !== false ? t('lessonsCount', { n: lessons.length }) : '';
+    function start() { visit(firstOpenLesson()); }
+    var actions = !startAtEnd ? h('div', { class: 'sc-intro-actions' }, [
+      lessons.length ? h('button', { class: 'btn sc-intro-start', type: 'button', text: startLabel + ' →', onclick: start }) : null,
+      count ? h('span', { class: 'sc-intro-meta', text: count }) : null,
+    ]) : lessons.length ? h('button', { class: 'btn sc-intro-start sc-intro-bar', type: 'button', onclick: start }, [
+      h('span', { class: 'sc-intro-bar-text' }, [
+        h('span', { class: 'sc-intro-bar-title', text: startLabel }),
+        count ? h('span', { class: 'sc-intro-bar-meta', text: ' ' + count }) : null,
+      ]),
+      h('span', { class: 'sc-intro-bar-arrow', 'aria-hidden': 'true', text: '→' }),
+    ]) : null;
     var section = h('section', { class: 'sc-intro sc-intro-' + layout + (image ? '' : ' no-image') }, [
       image ? h('div', { class: 'sc-intro-media' }, h('img', { src: image, alt: '' })) : null,
       h('div', { class: 'sc-intro-content' }, [

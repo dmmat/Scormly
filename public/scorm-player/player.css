@@ -433,7 +433,7 @@ html[data-a11y-contrast][data-theme="terminal"] .btn:not(.btn-outline) { box-sha
 .menu-btn svg { width: 1.25rem; height: 1.25rem; }
 .lesson-menu { position: fixed; inset: 0; z-index: 30; }
 .lesson-menu[hidden] { display: none; }
-.menu-backdrop { position: absolute; inset: 0; background: rgb(17 24 39 / 0.25); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: sc-in-fade 0.2s ease-out both; }
+.menu-backdrop { position: absolute; inset: 0; background: rgb(17 24 39 / 0.35); animation: sc-in-fade 0.2s ease-out both; }
 .menu-panel {
   position: absolute; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column;
   width: 20rem; max-width: 86vw; background: #fff; box-shadow: 24px 0 60px -20px rgb(15 23 42 / 0.35);
@@ -1138,6 +1138,8 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
   padding: 0.85rem 1.6rem; font-size: 1.05rem;
   box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--brand) 80%, transparent);
 }
+/* A real button only: in the editor it is a label being edited. */
+button.sc-intro-start { cursor: pointer; }
 .sc-intro-meta { font-size: 0.9rem; opacity: 0.75; }
 
 .sc-intro-cover {
@@ -1188,8 +1190,22 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 
 /* Author blocks under the title section (the cover shares the lesson column). */
 .sc-intro-blocks { margin-top: 2.75rem; }
-/* The start button after the blocks (startPosition: 'bottom'). */
-.sc-intro-end { justify-content: center; margin-top: 2.75rem; }
+/* The start button after the blocks (startPosition: 'bottom'): a bar as wide
+   as the content, closing the page like the "next lesson" card. */
+.sc-intro-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 1.25rem;
+  width: 100%; margin-top: 2.75rem; padding: 1.5rem 1.75rem; text-align: left;
+  border-radius: calc(var(--radius-surface) * 1.5 + 8px);
+}
+.sc-intro-bar-text { flex: 1; min-width: 0; }
+.sc-intro-bar-title { display: block; font-size: 1.35rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; }
+.sc-intro-bar-meta { display: block; margin-top: 0.2rem; font-size: 0.95rem; font-weight: 500; }
+.sc-intro-bar-arrow {
+  display: flex; flex: none; align-items: center; justify-content: center; width: 3rem; height: 3rem;
+  border-radius: 999px; background: #fff; color: var(--brand-dark); font-size: 1.25rem;
+  transition: transform 0.25s ease;
+}
+.sc-intro-bar:hover .sc-intro-bar-arrow { transform: translateX(4px); }
 
 .sc-intro-outline { margin-top: 2.75rem; }
 .sc-intro-outline ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid #e5e7eb; }

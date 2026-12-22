@@ -32,15 +32,9 @@ export default function IntroView({
   const url = useAssetUrl(image)
   const lessons = course.lessons
   const atEnd = intro.startPosition === 'bottom'
-  const actions = (
-    <div className={`sc-intro-actions${atEnd ? ' sc-intro-end' : ''}`}>
-      <button type="button" className="btn-primary sc-intro-start" onClick={onStart}>
-        {intro.buttonLabel?.trim() || t('startCourse')}
-        <span aria-hidden> →</span>
-      </button>
-      <span className="sc-intro-meta">{t('lessonsCount', { n: lessons.length })}</span>
-    </div>
-  )
+  const startLabel = intro.buttonLabel?.trim() || t('startCourse')
+  // Goes with the lesson list: turned off, the count is not shown either.
+  const count = intro.showOutline !== false ? t('lessonsCount', { n: lessons.length }) : ''
 
   return (
     <div className="sc-intro-wrap">
@@ -56,11 +50,27 @@ export default function IntroView({
             {course.title}
           </h1>
           {course.description && <p className="sc-intro-text">{course.description}</p>}
-          {!atEnd && actions}
+          {!atEnd && (
+            <div className="sc-intro-actions">
+              <button type="button" className="btn-primary sc-intro-start" onClick={onStart}>
+                {startLabel}
+                <span aria-hidden> →</span>
+              </button>
+              {count && <span className="sc-intro-meta">{count}</span>}
+            </div>
+          )}
         </div>
       </section>
       {children && <div className="sc-intro-blocks space-y-7">{children}</div>}
-      {atEnd && actions}
+      {atEnd && (
+        <button type="button" className="btn-primary sc-intro-start sc-intro-bar" onClick={onStart}>
+          <span className="sc-intro-bar-text">
+            <span className="sc-intro-bar-title">{startLabel}</span>
+            {count && <span className="sc-intro-bar-meta"> {count}</span>}
+          </span>
+          <span className="sc-intro-bar-arrow" aria-hidden>→</span>
+        </button>
+      )}
       {intro.showOutline !== false && lessons.length > 0 && (
         <nav className="sc-intro-outline" aria-label={t('lessons')}>
           <GroupedLessons course={course}>

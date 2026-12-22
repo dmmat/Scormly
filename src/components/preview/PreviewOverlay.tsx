@@ -410,7 +410,7 @@ export default function PreviewOverlay() {
   // The learner header and body, in the preview window itself (desktop) or
   // on the device's screen, where the author's controls move to a bar above.
   const header = (
-    <header className="relative z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gray-200/70 bg-white/85 px-3 backdrop-blur-md sm:px-4">
+    <header className="relative z-20 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-gray-200/70 bg-white px-3 sm:px-4">
       <div className="flex min-w-0 items-center gap-2">
         <button
           type="button"
@@ -418,7 +418,7 @@ export default function PreviewOverlay() {
           aria-expanded={menuOpen}
           aria-label={td('lessonsMenu')}
           title={td('lessonsMenu')}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5" aria-hidden>
             <path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />
@@ -864,7 +864,9 @@ function LessonMenu({
   const t = useWordingT(course, useT('design').t)
   return (
     <>
-      <div className="absolute inset-0 z-10 bg-gray-900/20 backdrop-blur-[2px]" onClick={onClose} aria-hidden />
+      {/* No backdrop blur: it is redrawn on every frame of the drawer (and of a
+          playing video under it), which made the menu stutter. */}
+      <div className="absolute inset-0 z-10 bg-gray-900/35" onClick={onClose} aria-hidden />
       <nav
         aria-label={t('lessonsMenu')}
         className="drawer-in absolute inset-y-0 left-0 z-10 flex w-80 max-w-[85vw] flex-col border-r border-gray-200 bg-white shadow-2xl"
@@ -923,7 +925,7 @@ function MenuRow({
       disabled={locked}
       aria-current={active ? 'page' : undefined}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-45 ${
+      className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-45 ${
         active ? 'bg-brand/10 font-semibold text-brand-dark' : 'text-gray-700 enabled:hover:bg-gray-50'
       }`}
     >

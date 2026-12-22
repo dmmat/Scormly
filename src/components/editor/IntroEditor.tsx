@@ -35,22 +35,24 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
   const upload = useAssetUpload('image', (path) => updateCourseMeta({ coverImage: path }))
 
   const startAtEnd = intro.startPosition === 'bottom'
-  const actions = (
-    <div className={`sc-intro-actions${startAtEnd ? ' sc-intro-end' : ''}`}>
-      <span className="btn-primary sc-intro-start inline-flex items-center">
-        <input
-          type="text"
-          value={intro.buttonLabel ?? ''}
-          placeholder={startLabel}
-          aria-label={t('buttonLabel')}
-          onChange={(e) => updateIntro({ buttonLabel: e.target.value }, 'intro-button')}
-          size={Math.max(8, (intro.buttonLabel || startLabel).length)}
-          className="bg-transparent text-inherit outline-none placeholder:text-current"
-        />
-        <span aria-hidden>→</span>
+  // Goes with the lesson list: turned off, the count is not shown either.
+  const count = intro.showOutline !== false ? t('lessonsCount', { n: course.lessons.length }) : ''
+  // The input lies over its own text, so the button is as wide as its label.
+  const labelInput = (
+    <span className="relative block min-w-16">
+      <span aria-hidden className="invisible block overflow-hidden whitespace-pre">
+        {intro.buttonLabel || startLabel}
       </span>
-      <span className="sc-intro-meta">{t('lessonsCount', { n: course.lessons.length })}</span>
-    </div>
+      <input
+        type="text"
+        value={intro.buttonLabel ?? ''}
+        placeholder={startLabel}
+        aria-label={t('buttonLabel')}
+        onChange={(e) => updateIntro({ buttonLabel: e.target.value }, 'intro-button')}
+        className="absolute inset-0 w-full bg-transparent text-inherit outline-none placeholder:text-current placeholder:opacity-100"
+        style={{ font: 'inherit', letterSpacing: 'inherit' }}
+      />
+    </span>
   )
 
   return (
@@ -154,11 +156,29 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
               className="sc-intro-text w-full bg-transparent outline-none placeholder:text-current placeholder:opacity-50"
               style={{ textAlign: 'inherit' }}
             />
-            {!startAtEnd && actions}
+            {!startAtEnd && (
+              <div className="sc-intro-actions">
+                <span className="btn-primary sc-intro-start inline-flex items-center gap-1.5">
+                  {labelInput}
+                  <span aria-hidden>→</span>
+                </span>
+                {count && <span className="sc-intro-meta">{count}</span>}
+              </div>
+            )}
           </div>
         </section>
         <div className="sc-intro-blocks">{children}</div>
-        {startAtEnd && actions}
+        {startAtEnd && (
+          <div className="px-4">
+            <div className="btn-primary sc-intro-start sc-intro-bar">
+              <span className="sc-intro-bar-text">
+                <span className="sc-intro-bar-title">{labelInput}</span>
+                {count && <span className="sc-intro-bar-meta">{count}</span>}
+              </span>
+              <span className="sc-intro-bar-arrow" aria-hidden>→</span>
+            </div>
+          </div>
+        )}
         {intro.showOutline !== false && course.lessons.length > 0 && (
           <nav className="sc-intro-outline mx-4" aria-label={t('lessons')}>
             <GroupedLessons course={course}>

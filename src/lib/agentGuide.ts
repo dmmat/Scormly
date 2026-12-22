@@ -365,7 +365,7 @@ Course
     eyebrow?: string,              // small label above the title, e.g. "Onboarding · 15 min"
     buttonLabel?: string,          // start button text; empty = built-in "Start course"
     startPosition?: 'top' | 'bottom', // start button under the title (default) or after the blocks below, so learners read them first
-    showOutline?: boolean,         // list the lessons at the end of the cover page (default true)
+    showOutline?: boolean,         // list the lessons at the end of the cover page and show their number by the start button (default true)
     blocks?: Block[]               // extra content under the title: text and media blocks only
                                    // (heading, paragraph, list, note, quote, columns, table, code, image,
                                    // gallery, imageText, video, audio, embed, html, attachment, divider,

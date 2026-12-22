@@ -1090,7 +1090,8 @@ export interface CourseIntro {
   /** Where the start button sits: under the title (`top`, the default) or
    *  after the cover's blocks, before the lesson list (`bottom`). */
   startPosition?: 'top' | 'bottom'
-  /** List the lessons at the end of the cover page (default true). */
+  /** List the lessons at the end of the cover page, and show their number by
+   *  the start button (default true). */
   showOutline?: boolean
   /** Extra content under the title (INTRO_BLOCK_TYPES only). */
   blocks?: Block[]
