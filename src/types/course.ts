@@ -969,7 +969,8 @@ export type NavigationMode =
   /** Free movement: Next/Previous always available. */
   | 'free'
   /** Linear: Next unlocks only once the current lesson is complete (gates,
-   *  required videos, and (under the 'quiz' rule) its quizzes answered).
+   *  required videos, and (under the 'quiz' rule) its quizzes answered);
+   *  lists of lessons keep the ones not reached yet locked.
    *  Previous stays available. */
   | 'linear'
 
@@ -1086,7 +1087,11 @@ export interface CourseIntro {
   eyebrow?: string
   /** Start button label; empty = the player's built-in "Start course". */
   buttonLabel?: string
-  /** List the lessons under the start button (default true). */
+  /** Where the start button sits: under the title (`top`, the default) or
+   *  after the cover's blocks, before the lesson list (`bottom`). */
+  startPosition?: 'top' | 'bottom'
+  /** List the lessons at the end of the cover page, and show their number by
+   *  the start button (default true). */
   showOutline?: boolean
   /** Extra content under the title (INTRO_BLOCK_TYPES only). */
   blocks?: Block[]

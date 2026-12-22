@@ -102,7 +102,7 @@ const settings: LocaleTable = {
     navFree: 'Free',
     navFreeHelp: 'Next and Previous are always available.',
     navLinear: 'Linear',
-    navLinearHelp: 'Next unlocks only when the current lesson is complete (gates, required videos, and its scored exercises). Previous stays available.',
+    navLinearHelp: 'Next unlocks only when the current lesson is complete (gates, required videos, and its scored exercises). Previous stays available, and lessons not reached yet are locked in the lesson lists.',
   },
   uk: {
     open: 'Налаштування проєкту',
@@ -204,7 +204,7 @@ const settings: LocaleTable = {
     navFree: 'Вільна',
     navFreeHelp: 'Кнопки «Далі» та «Назад» завжди доступні.',
     navLinear: 'Лінійна',
-    navLinearHelp: '«Далі» розблоковується лише коли поточний урок завершено (гейти, обов’язкові відео та його оцінювані вправи). «Назад» лишається доступною.',
+    navLinearHelp: '«Далі» розблоковується лише коли поточний урок завершено (гейти, обов’язкові відео та його оцінювані вправи). «Назад» лишається доступною, а ще не відкриті уроки заблоковані у списках уроків.',
   },
   fr: {
     open: 'Paramètres du projet',
@@ -306,7 +306,7 @@ const settings: LocaleTable = {
     navFree: 'Libre',
     navFreeHelp: 'Suivant et Précédent sont toujours disponibles.',
     navLinear: 'Linéaire',
-    navLinearHelp: 'Suivant ne se débloque que lorsque la leçon en cours est terminée (blocs « Continuer » restreints, vidéos obligatoires et exercices notés). Précédent reste disponible.',
+    navLinearHelp: 'Suivant ne se débloque que lorsque la leçon en cours est terminée (blocs « Continuer » restreints, vidéos obligatoires et exercices notés). Précédent reste disponible, et les leçons pas encore atteintes sont verrouillées dans les listes de leçons.',
   },
   es: {
     open: 'Configuración del proyecto',
@@ -408,7 +408,7 @@ const settings: LocaleTable = {
     navFree: 'Libre',
     navFreeHelp: 'Siguiente y Anterior están siempre disponibles.',
     navLinear: 'Lineal',
-    navLinearHelp: 'Siguiente solo se desbloquea cuando la lección actual está completada (bloques “Continuar” restringidos, videos obligatorios y sus ejercicios puntuados). Anterior sigue disponible.',
+    navLinearHelp: 'Siguiente solo se desbloquea cuando la lección actual está completada (bloques “Continuar” restringidos, videos obligatorios y sus ejercicios puntuados). Anterior sigue disponible, y las lecciones aún no alcanzadas están bloqueadas en las listas de lecciones.',
   },
   de: {
     open: 'Projekteinstellungen',
@@ -510,7 +510,7 @@ const settings: LocaleTable = {
     navFree: 'Frei',
     navFreeHelp: 'Weiter und Zurück sind immer verfügbar.',
     navLinear: 'Linear',
-    navLinearHelp: 'Weiter wird erst freigeschaltet, wenn die aktuelle Lektion abgeschlossen ist (Sperren, erforderliche Videos und ihre bewerteten Übungen). Zurück bleibt verfügbar.',
+    navLinearHelp: 'Weiter wird erst freigeschaltet, wenn die aktuelle Lektion abgeschlossen ist (Sperren, erforderliche Videos und ihre bewerteten Übungen). Zurück bleibt verfügbar, und noch nicht erreichte Lektionen sind in den Lektionslisten gesperrt.',
   },
 }
 

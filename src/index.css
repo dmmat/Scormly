@@ -825,7 +825,7 @@ body {
   from { transform: translateX(-100%); }
   to { transform: none; }
 }
-.drawer-in { animation: scormly-drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.drawer-in { animation: scormly-drawer-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform; }
 @media (prefers-reduced-motion: reduce) {
   .drawer-in { animation: none; }
 }

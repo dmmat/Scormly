@@ -1101,7 +1101,7 @@
     if (card) card.disabled = !canLeaveLesson(state.lessonIndex);
     var bar = document.querySelector('.progress-fill');
     if (bar) bar.style.width = progressPct() + '%';
-    document.querySelectorAll('.outline-item[data-lesson]').forEach(function (el) {
+    document.querySelectorAll('.outline-item[data-lesson], .menu-row[data-lesson]').forEach(function (el) {
       el.disabled = !canReachLesson(Number(el.getAttribute('data-lesson')));
     });
     Object.keys(state.cleared).forEach(function (id) {
@@ -1476,9 +1476,10 @@
   function renderLessonMenu() {
     var lessons = state.course.lessons || [];
     var pct = progressPct();
-    function row(label, num, current, done, locked, onPick) {
+    function row(label, num, current, done, locked, onPick, index) {
       return h('li', {}, h('button', { type: 'button', class: 'menu-row' + (current ? ' is-current' : ''),
-        'aria-current': current ? 'page' : null, disabled: locked ? 'true' : null, onclick: onPick }, [
+        'aria-current': current ? 'page' : null, 'data-lesson': index == null ? null : String(index),
+        disabled: locked ? 'true' : null, onclick: onPick }, [
         h('span', { class: 'menu-dot' + (done ? ' is-done' : ''), 'aria-hidden': 'true', text: done ? '✓' : num }),
         h('span', { class: 'menu-label', lang: contentLang(), text: label }),
       ]));
@@ -1486,7 +1487,7 @@
     var list = groupedList('menu-list', function () { return true; }, function (lesson, k) {
       return row(lesson.title || t('progress', { n: k + 1, total: lessons.length }), lessonNum(k),
         !state.onIntro && !state.finished && k === state.lessonIndex, lessonComplete(k), !canReachLesson(k),
-        function () { if (canReachLesson(k)) visit(k); });
+        function () { if (canReachLesson(k)) visit(k); }, k);
     });
     if (introOn()) list.insertBefore(row(t('courseHome'), '•', state.onIntro, false, false, function () { showIntro(true); }), list.firstChild);
     var panel = h('nav', { class: 'menu-panel', 'aria-label': t('lessonsMenu') }, [
@@ -1530,17 +1531,28 @@
       h('div', { class: 'player-actions' }, [renderA11yMenu()]),
       progressBar(),
     ]);
+    // Under the title, or after the author's blocks so they are read first.
+    var startAtEnd = intro.startPosition === 'bottom';
+    // Goes with the lesson list: turned off, the count is not shown either.
+    var count = intro.showOutline !== false ? t('lessonsCount', { n: lessons.length }) : '';
+    function start() { visit(firstOpenLesson()); }
+    var actions = !startAtEnd ? h('div', { class: 'sc-intro-actions' }, [
+      lessons.length ? h('button', { class: 'btn sc-intro-start', type: 'button', text: startLabel + ' →', onclick: start }) : null,
+      count ? h('span', { class: 'sc-intro-meta', text: count }) : null,
+    ]) : lessons.length ? h('button', { class: 'btn sc-intro-start sc-intro-bar', type: 'button', onclick: start }, [
+      h('span', { class: 'sc-intro-bar-text' }, [
+        h('span', { class: 'sc-intro-bar-title', text: startLabel }),
+        count ? h('span', { class: 'sc-intro-bar-meta', text: ' ' + count }) : null,
+      ]),
+      h('span', { class: 'sc-intro-bar-arrow', 'aria-hidden': 'true', text: '→' }),
+    ]) : null;
     var section = h('section', { class: 'sc-intro sc-intro-' + layout + (image ? '' : ' no-image') }, [
       image ? h('div', { class: 'sc-intro-media' }, h('img', { src: image, alt: '' })) : null,
       h('div', { class: 'sc-intro-content' }, [
         intro.eyebrow ? h('p', { class: 'sc-intro-eyebrow', text: intro.eyebrow }) : null,
         h('h1', { class: 'sc-intro-title', tabindex: '-1', text: course.title || '' }),
         course.description ? h('p', { class: 'sc-intro-text', text: course.description }) : null,
-        h('div', { class: 'sc-intro-actions' }, [
-          lessons.length ? h('button', { class: 'btn sc-intro-start', type: 'button', text: startLabel + ' →',
-            onclick: function () { visit(firstOpenLesson()); } }) : null,
-          h('span', { class: 'sc-intro-meta', text: t('lessonsCount', { n: lessons.length }) }),
-        ]),
+        startAtEnd ? null : actions,
       ]),
     ]);
     var outline = null;
@@ -1568,7 +1580,7 @@
       });
     }
     var body = h('main', { class: 'player-body', id: 'main-content' },
-      h('div', { class: 'lesson lesson-intro' + transitionClass(), lang: contentLang() }, [section, blocks, outline]));
+      h('div', { class: 'lesson lesson-intro' + transitionClass(), lang: contentLang() }, [section, blocks, startAtEnd ? actions : null, outline]));
     app.appendChild(skipLink());
     app.appendChild(header);
     app.appendChild(body);

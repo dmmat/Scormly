@@ -337,7 +337,7 @@ Course
     completion: 'view' | 'quiz',   // 'quiz' also requires every scored block (quiz, ordering, fillBlanks) answered
     scored: boolean,               // report a pass/fail result
     passingScore: number,          // 0–100, used when scored
-    navigation: 'free' | 'linear', // linear: Next unlocks once the lesson's gates/quizzes are done
+    navigation: 'free' | 'linear', // linear: Next unlocks once the lesson's gates/quizzes are done; later lessons stay locked in the lesson lists
     playerLanguage?: 'auto' | 'en' | 'uk' | 'es' | 'fr' | 'de' | 'it' | 'nl' | 'pt', // player UI language; 'auto' (default) = contentLanguage if the player has it, else LMS/browser language
     showProgress?: boolean,        // show "Lesson n of N" in the player header (default true)
     finishMessage?: string,        // completion-screen text; empty/omitted = built-in message
@@ -364,7 +364,8 @@ Course
     layout: 'cover' | 'split' | 'minimal',  // cover = text over coverImage; split = image beside text; minimal = no image
     eyebrow?: string,              // small label above the title, e.g. "Onboarding · 15 min"
     buttonLabel?: string,          // start button text; empty = built-in "Start course"
-    showOutline?: boolean,         // list the lessons under the button (default true)
+    startPosition?: 'top' | 'bottom', // start button under the title (default) or after the blocks below, so learners read them first
+    showOutline?: boolean,         // list the lessons at the end of the cover page and show their number by the start button (default true)
     blocks?: Block[]               // extra content under the title: text and media blocks only
                                    // (heading, paragraph, list, note, quote, columns, table, code, image,
                                    // gallery, imageText, video, audio, embed, html, attachment, divider,
