@@ -20,7 +20,7 @@ type Layout = CourseIntro['layout']
 
 // WYSIWYG editor for the course cover page. Title, description and image are
 // the course's own fields (shared with Project settings); the intro adds the
-// layout, a small label, the button text and the lesson list toggle.
+// layout, a small label, the button text and place, and the lesson list toggle.
 // `children` is the editable block list shown under the title section.
 export default function IntroEditor({ children }: { children?: ReactNode }) {
   const course = useCourseStore((s) => s.course)
@@ -33,6 +33,25 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
   const image = intro.layout === 'minimal' ? '' : course.coverImage ?? ''
   const url = useAssetUrl(image)
   const upload = useAssetUpload('image', (path) => updateCourseMeta({ coverImage: path }))
+
+  const startAtEnd = intro.startPosition === 'bottom'
+  const actions = (
+    <div className={`sc-intro-actions${startAtEnd ? ' sc-intro-end' : ''}`}>
+      <span className="btn-primary sc-intro-start inline-flex items-center">
+        <input
+          type="text"
+          value={intro.buttonLabel ?? ''}
+          placeholder={startLabel}
+          aria-label={t('buttonLabel')}
+          onChange={(e) => updateIntro({ buttonLabel: e.target.value }, 'intro-button')}
+          size={Math.max(8, (intro.buttonLabel || startLabel).length)}
+          className="bg-transparent text-inherit outline-none placeholder:text-current"
+        />
+        <span aria-hidden>→</span>
+      </span>
+      <span className="sc-intro-meta">{t('lessonsCount', { n: course.lessons.length })}</span>
+    </div>
+  )
 
   return (
     <div className="space-y-5">
@@ -55,6 +74,15 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
             ['cover', t('introLayout_cover')],
             ['split', t('introLayout_split')],
             ['minimal', t('introLayout_minimal')],
+          ]}
+        />
+        <Segmented<'top' | 'bottom'>
+          label={t('startPosition')}
+          value={startAtEnd ? 'bottom' : 'top'}
+          onChange={(startPosition) => updateIntro({ startPosition })}
+          options={[
+            ['top', t('startPosition_top')],
+            ['bottom', t('startPosition_bottom')],
           ]}
         />
         <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
@@ -126,24 +154,11 @@ export default function IntroEditor({ children }: { children?: ReactNode }) {
               className="sc-intro-text w-full bg-transparent outline-none placeholder:text-current placeholder:opacity-50"
               style={{ textAlign: 'inherit' }}
             />
-            <div className="sc-intro-actions">
-              <span className="btn-primary sc-intro-start inline-flex items-center">
-                <input
-                  type="text"
-                  value={intro.buttonLabel ?? ''}
-                  placeholder={startLabel}
-                  aria-label={t('buttonLabel')}
-                  onChange={(e) => updateIntro({ buttonLabel: e.target.value }, 'intro-button')}
-                  size={Math.max(8, (intro.buttonLabel || startLabel).length)}
-                  className="bg-transparent text-inherit outline-none placeholder:text-current"
-                />
-                <span aria-hidden>→</span>
-              </span>
-              <span className="sc-intro-meta">{t('lessonsCount', { n: course.lessons.length })}</span>
-            </div>
+            {!startAtEnd && actions}
           </div>
         </section>
         <div className="sc-intro-blocks">{children}</div>
+        {startAtEnd && actions}
         {intro.showOutline !== false && course.lessons.length > 0 && (
           <nav className="sc-intro-outline mx-4" aria-label={t('lessons')}>
             <GroupedLessons course={course}>

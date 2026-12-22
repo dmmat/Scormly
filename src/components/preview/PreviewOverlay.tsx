@@ -66,6 +66,10 @@ export default function PreviewOverlay() {
   const [finished, setFinished] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [visited, setVisited] = useState<Record<number, boolean>>({})
+  // Linear navigation: lessons up to this one are open. The author may start
+  // the preview at any lesson (or jump to one from a comment); the ones before
+  // it count as passed, as they would be for a learner who got there.
+  const [openUpTo, setOpenUpTo] = useState(startIndex)
   // Direction of the last lesson change, for the slide transition.
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
   // Clicked `continue` gates: blockId → true. Kept for the whole preview, like
@@ -203,14 +207,25 @@ export default function PreviewOverlay() {
   // required blocks done (videos watched, quizzes solved); with linear
   // navigation and the quiz completion rule also every scored block answered.
   // `passed` = the clicked gates.
-  function canLeaveLesson(passed: Record<string, boolean> = continued): boolean {
+  function canLeaveLesson(passed: Record<string, boolean> = continued, i: number = index): boolean {
     const quizRule = settings?.navigation === 'linear' && settings?.completion === 'quiz'
-    return (lesson?.blocks ?? []).every((b) => {
+    return (course.lessons[i]?.blocks ?? []).every((b) => {
       if (b.type === 'continue' && b.data.mode === 'restricted') return !!passed[b.id]
       if (isRequiredBlock(b)) return !!done[b.id]
       if (quizRule && isScoredBlock(b)) return !!done[b.id]
       return true
     })
+  }
+
+  // Linear navigation: a lesson opens from a list only once every lesson
+  // before it has been visited and may be left. Mirrors the player's
+  // canReachLesson.
+  function canReachLesson(i: number): boolean {
+    if (settings?.navigation !== 'linear') return true
+    for (let k = openUpTo; k < i; k++) {
+      if (!visited[k] || !canLeaveLesson(continued, k)) return false
+    }
+    return true
   }
 
   // Whether Next may be used here: on a page ending in a page break, that
@@ -318,6 +333,7 @@ export default function PreviewOverlay() {
     } else {
       const i = course.lessons.findIndex((l) => l.id === pageId)
       if (i < 0) return
+      setOpenUpTo((n) => Math.max(n, i))
       if (onIntro || finished || i !== index) goTo(i)
       // The lesson page that holds the block.
       setPage(pageOfBlock(course.lessons[i].blocks, blockId))
@@ -491,6 +507,7 @@ export default function PreviewOverlay() {
           progress={progress}
           onClose={() => setMenuOpen(false)}
           onPick={goTo}
+          canOpen={canReachLesson}
           onPickIntro={introEnabled ? goIntro : undefined}
         />
       )}
@@ -537,11 +554,12 @@ export default function PreviewOverlay() {
                   headingRef={headingRef}
                   onStart={() => goTo(0)}
                   onOpenLesson={goTo}
+                  canOpenLesson={canReachLesson}
                 >
                   {course.intro?.blocks?.length
                     ? course.intro.blocks.map((block) => (
                         <Reveal key={block.id} block={block} animation={blockAnimation} comments={comments}>
-                          <BlockPreview block={block} currentLessonId={INTRO_ID} onNavigate={goTo} />
+                          <BlockPreview block={block} currentLessonId={INTRO_ID} onNavigate={goTo} canOpenLesson={canReachLesson} />
                         </Reveal>
                       ))
                     : null}
@@ -577,6 +595,7 @@ export default function PreviewOverlay() {
                             block={block}
                             currentLessonId={lesson.id}
                             onNavigate={goTo}
+                            canOpenLesson={canReachLesson}
                             onContinue={handleContinue}
                             continueLocked={continueLocked(block)}
                           />
@@ -828,6 +847,7 @@ function LessonMenu({
   progress,
   onClose,
   onPick,
+  canOpen,
   onPickIntro,
 }: {
   course: ReturnType<typeof useCourseStore.getState>['course']
@@ -837,6 +857,8 @@ function LessonMenu({
   progress: number
   onClose: () => void
   onPick: (i: number) => void
+  /** Linear navigation: lessons not reached yet are listed but locked. */
+  canOpen: (i: number) => boolean
   onPickIntro?: () => void
 }) {
   const t = useWordingT(course, useT('design').t)
@@ -868,6 +890,7 @@ function LessonMenu({
                   done={!!visited[i] && i !== index}
                   num={lessonNumber(course, i)}
                   title={l.title}
+                  locked={!canOpen(i)}
                   onClick={() => onPick(i)}
                 />
               </li>
@@ -884,21 +907,24 @@ function MenuRow({
   done,
   num,
   title,
+  locked,
   onClick,
 }: {
   active: boolean
   done: boolean
   num: string
   title: string
+  locked?: boolean
   onClick: () => void
 }) {
   return (
     <button
       type="button"
+      disabled={locked}
       aria-current={active ? 'page' : undefined}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition ${
-        active ? 'bg-brand/10 font-semibold text-brand-dark' : 'text-gray-700 hover:bg-gray-50'
+      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition disabled:cursor-not-allowed disabled:opacity-45 ${
+        active ? 'bg-brand/10 font-semibold text-brand-dark' : 'text-gray-700 enabled:hover:bg-gray-50'
       }`}
     >
       <span

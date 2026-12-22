@@ -797,3 +797,10 @@ captions and larger text, in the builder preview and in the exported player alik
   later, the end screen's Exit / Review buttons give way to a notice ("Your progress is saved. You
   can now return to your learning platform.", `exitedText`, all player languages). Checked in
   Frappe LMS 16.8.0, a top-level page and a script-opened popup (still closes).
+- 2026-12-22: **Start button place on the cover page** (`intro.startPosition: 'top' | 'bottom'`, default
+  top): `bottom` puts the button and the lesson count after the cover's blocks, before the lesson
+  list, in the editor, preview and player.
+- 2026-12-22: **Linear navigation in the preview**: lessons not reached yet are locked in the menu, the
+  cover's list and the course outline block (`canReachLesson`, as the player already did). Lessons
+  before the one the preview starts at count as passed. Player: the lesson menu unlocks the next
+  lesson as soon as the current one's tasks are done (it waited for the next render).

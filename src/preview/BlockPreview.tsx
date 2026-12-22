@@ -38,6 +38,7 @@ export default function BlockPreview({
   block,
   currentLessonId,
   onNavigate,
+  canOpenLesson,
   onContinue,
   continueLocked,
 }: {
@@ -46,6 +47,8 @@ export default function BlockPreview({
   currentLessonId?: string
   /** Navigate to a lesson by index (used by the course outline block). */
   onNavigate?: (lessonIndex: number) => void
+  /** Linear navigation: whether a lesson is open yet (course outline block). */
+  canOpenLesson?: (lessonIndex: number) => boolean
   /** Continue block click handler: reveals what follows, or leads on at the end. */
   onContinue?: (blockId: string) => void
   /** Restricted Continue whose tasks above aren't done yet. */
@@ -126,6 +129,7 @@ export default function BlockPreview({
           block={block}
           currentLessonId={currentLessonId}
           onNavigate={onNavigate}
+          canOpenLesson={canOpenLesson}
         />
       )
     case 'tabs':

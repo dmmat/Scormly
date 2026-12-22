@@ -671,6 +671,8 @@ table.sc-table.sc-table-panel .sc-table-head :is(input, textarea) { text-transfo
 
 /* Author blocks under the title section (the cover shares the lesson column). */
 .sc-intro-blocks { margin-top: 2.75rem; }
+/* The start button after the blocks (startPosition: 'bottom'). */
+.sc-intro-end { justify-content: center; margin-top: 2.75rem; }
 
 .sc-intro-outline { margin-top: 2.75rem; }
 .sc-intro-outline ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid #e5e7eb; }

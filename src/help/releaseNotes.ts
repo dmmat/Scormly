@@ -12,6 +12,32 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-22',
+    date: '2026-12-22',
+    items: {
+      en: [
+        'Cover page: choose where the start button sits, under the title or after the content (“Start button” above the cover page), so learners read the introduction first.',
+        'Preview: with linear navigation, lessons not reached yet are now locked in the lesson menu, on the cover page and in the course outline, as in the exported course. To check a later lesson, open it in the editor and start the preview from there.',
+      ],
+      uk: [
+        'Титульна сторінка: виберіть, де стоїть кнопка старту, під заголовком чи після вмісту («Кнопка старту» над титульною сторінкою), щоб учні спершу прочитали вступ.',
+        'Попередній перегляд: з лінійною навігацією ще не відкриті уроки тепер заблоковані в меню уроків, на титульній сторінці та у змісті курсу, як і в експортованому курсі. Щоб перевірити пізніший урок, відкрийте його в редакторі й запустіть перегляд звідти.',
+      ],
+      fr: [
+        'Page de couverture : choisissez la place du bouton de démarrage, sous le titre ou après le contenu (« Bouton de démarrage » au-dessus de la page), pour que l’introduction soit lue d’abord.',
+        'Aperçu : avec la navigation linéaire, les leçons pas encore atteintes sont désormais verrouillées dans le menu, sur la page de couverture et dans le sommaire, comme dans le cours exporté. Pour vérifier une leçon plus loin, ouvrez-la dans l’éditeur et lancez l’aperçu depuis celle-ci.',
+      ],
+      es: [
+        'Portada: elige dónde va el botón de inicio, bajo el título o tras el contenido («Botón de inicio» sobre la portada), para que los alumnos lean antes la introducción.',
+        'Vista previa: con la navegación lineal, las lecciones aún no alcanzadas ahora están bloqueadas en el menú, en la portada y en el índice del curso, como en el curso exportado. Para revisar una lección posterior, ábrela en el editor e inicia la vista previa desde ella.',
+      ],
+      de: [
+        'Titelseite: Wählen Sie, wo die Startschaltfläche steht, unter dem Titel oder nach dem Inhalt („Startschaltfläche“ über der Titelseite), damit Lernende zuerst die Einführung lesen.',
+        'Vorschau: Bei linearer Navigation sind noch nicht erreichte Lektionen jetzt im Lektionsmenü, auf der Titelseite und in der Kursübersicht gesperrt, wie im exportierten Kurs. Um eine spätere Lektion zu prüfen, öffnen Sie sie im Editor und starten Sie die Vorschau von dort.',
+      ],
+    },
+  },
+  {
     id: '2026-12-18',
     date: '2026-12-18',
     items: {

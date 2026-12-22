@@ -14,12 +14,15 @@ export default function IntroView({
   course,
   onStart,
   onOpenLesson,
+  canOpenLesson,
   headingRef,
   children,
 }: {
   course: Course
   onStart: () => void
   onOpenLesson: (index: number) => void
+  /** Linear navigation: whether a lesson is open yet (default: all are). */
+  canOpenLesson?: (index: number) => boolean
   headingRef?: React.Ref<HTMLHeadingElement>
   children?: ReactNode
 }) {
@@ -28,6 +31,16 @@ export default function IntroView({
   const image = intro.layout === 'minimal' ? '' : course.coverImage ?? ''
   const url = useAssetUrl(image)
   const lessons = course.lessons
+  const atEnd = intro.startPosition === 'bottom'
+  const actions = (
+    <div className={`sc-intro-actions${atEnd ? ' sc-intro-end' : ''}`}>
+      <button type="button" className="btn-primary sc-intro-start" onClick={onStart}>
+        {intro.buttonLabel?.trim() || t('startCourse')}
+        <span aria-hidden> →</span>
+      </button>
+      <span className="sc-intro-meta">{t('lessonsCount', { n: lessons.length })}</span>
+    </div>
+  )
 
   return (
     <div className="sc-intro-wrap">
@@ -43,22 +56,17 @@ export default function IntroView({
             {course.title}
           </h1>
           {course.description && <p className="sc-intro-text">{course.description}</p>}
-          <div className="sc-intro-actions">
-            <button type="button" className="btn-primary sc-intro-start" onClick={onStart}>
-              {intro.buttonLabel?.trim() || t('startCourse')}
-              <span aria-hidden> →</span>
-            </button>
-            <span className="sc-intro-meta">{t('lessonsCount', { n: lessons.length })}</span>
-          </div>
+          {!atEnd && actions}
         </div>
       </section>
       {children && <div className="sc-intro-blocks space-y-7">{children}</div>}
+      {atEnd && actions}
       {intro.showOutline !== false && lessons.length > 0 && (
         <nav className="sc-intro-outline" aria-label={t('lessons')}>
           <GroupedLessons course={course}>
             {({ lesson: l, index: i }) => (
               <li key={l.id}>
-                <button type="button" onClick={() => onOpenLesson(i)}>
+                <button type="button" disabled={canOpenLesson && !canOpenLesson(i)} onClick={() => onOpenLesson(i)}>
                   <span className="sc-intro-num">{coverNumber(course, i)}</span>
                   <span className="sc-intro-ltitle">{l.title}</span>
                   <span className="sc-intro-arrow" aria-hidden>→</span>
