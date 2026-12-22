@@ -1033,11 +1033,17 @@
   // Learner explicitly ends the course: report + commit the final state and
   // show the completion screen. The session is NOT terminated here: "Review
   // the course" (and a quiz retake during review) must stay tracked;
-  // Terminate happens on unload (onExit) or via the "Exit course" button.
+  // Terminate happens on unload (onExit) or via the "Exit course" button
+  // (which finishAction 'exit' presses for the learner).
   function finishCourse() {
     state.visited[state.lessonIndex] = true;
     state.finished = true;
     reportProgress();
+    // finishAction 'exit': no stop at the completion screen, unless something
+    // is left to do there (unfinished lessons, a failed test) or there is no
+    // LMS to go back to. If the page can't close, the screen below stays.
+    var sum = state.summary;
+    if (settings().finishAction === 'exit' && sum.completed && sum.success !== 'failed' && SCORM.available()) exitCourse();
     render();
     focusLessonHeading(true);
   }
@@ -1155,6 +1161,7 @@
       playerLanguage: typeof s.playerLanguage === 'string' && Object.prototype.hasOwnProperty.call(T, s.playerLanguage) ? s.playerLanguage : 'auto',
       showProgress: s.showProgress !== false,
       finishMessage: typeof s.finishMessage === 'string' ? s.finishMessage.trim() : '',
+      finishAction: s.finishAction === 'exit' ? 'exit' : 'screen',
       contentWidth: CONTENT_WIDTH[s.contentWidth] ? s.contentWidth : 'wide',
       lessonHeader: ['accent', 'side', 'panel', 'band', 'tint'].indexOf(s.lessonHeader) !== -1 ? s.lessonHeader : 'plain',
       lessonHeaderNumber: typeof s.lessonHeaderNumber === 'boolean' ? s.lessonHeaderNumber : s.showProgress !== false,
@@ -1705,13 +1712,13 @@
       h('div', { class: 'player-actions' }, [
         renderA11yMenu(),
         h('nav', { class: 'player-nav', 'aria-label': t('lessonNav') }, [
-          // The session is over once the learner has exited: nothing more
-          // would reach the LMS, so there is nothing left to review or exit.
-          state.exited ? null : h('button', { class: 'btn btn-outline', text: t('review'),
+          // The session is over once the learner exits: nothing more would
+          // reach the LMS, so there is nothing left to review or exit.
+          state.exiting ? null : h('button', { class: 'btn btn-outline', text: t('review'),
             onclick: function () { state.finished = false; render(); focusLessonHeading(true); } }),
           // Exit back to the LMS, only shown when actually running in one.
-          SCORM.available() && !state.exited
-            ? h('button', { class: 'btn', text: t('exitCourse'), disabled: state.exiting ? 'true' : null,
+          SCORM.available() && !state.exiting
+            ? h('button', { class: 'btn', text: t('exitCourse'),
                 onclick: function (e) { e.currentTarget.disabled = true; exitCourse(); } })
             : null,
         ]),
@@ -1735,7 +1742,10 @@
       h('h1', { class: 'finish-title', tabindex: '-1', text: t('courseComplete') }),
       s.score != null ? h('p', { class: 'finish-score', text: t('yourScore', { s: Math.round(s.score) }) }) : null,
       s.success ? h('p', { class: 'finish-status ' + s.success, text: s.success === 'passed' ? t('passed') : t('failed') }) : null,
-      h('p', { class: 'finish-text', text: settings().finishMessage || t('courseCompleteText') }),
+      // The built-in text says the window can be closed; once exiting, the
+      // page either closes or shows the notice below instead.
+      settings().finishMessage || !state.exiting
+        ? h('p', { class: 'finish-text', text: settings().finishMessage || t('courseCompleteText') }) : null,
     ]) : h('div', { class: 'finish-card' }, [
       h('div', { class: 'finish-check incomplete', 'aria-hidden': 'true', text: '!' }),
       h('h1', { class: 'finish-title', tabindex: '-1', text: t('courseIncomplete') }),

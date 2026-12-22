@@ -341,6 +341,7 @@ Course
     playerLanguage?: 'auto' | 'en' | 'uk' | 'es' | 'fr' | 'de' | 'it' | 'nl' | 'pt', // player UI language; 'auto' (default) = contentLanguage if the player has it, else LMS/browser language
     showProgress?: boolean,        // show "Lesson n of N" in the player header (default true)
     finishMessage?: string,        // completion-screen text; empty/omitted = built-in message
+    finishAction?: 'screen' | 'exit', // Finish shows the completion screen with an Exit button (default), or saves and exits to the LMS right away; an unfinished or failed course always shows the screen
     contentLanguage?: string,      // BCP 47 language of the course content (e.g. 'en', 'uk', 'pt-BR'); sets lang for screen readers
     contentWidth?: 'narrow' | 'normal' | 'wide' | 'full',  // lesson column width (default 'wide')
     typography?: 'modern' | 'editorial' | 'rounded',       // font style (default 'modern'; editorial = serif headings)

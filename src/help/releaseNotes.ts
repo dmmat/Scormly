@@ -12,6 +12,27 @@ export interface Release {
 
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-22-finish',
+    date: '2026-12-22',
+    items: {
+      en: [
+        'Finish can now exit the course right away: Project settings → Learner experience → “When the learner clicks Finish”. The progress is saved and the session in the LMS ends without the extra Exit click. After exiting, the course no longer says the window can be closed when the LMS doesn’t allow it.',
+      ],
+      uk: [
+        'Кнопка «Завершити» тепер може одразу виходити з курсу: Налаштування проєкту → Досвід студента → «Коли студент натискає „Завершити“». Прогрес зберігається, а сесія в LMS завершується без зайвого кліку на «Вийти з курсу». Після виходу курс більше не пише, що вікно можна закрити, якщо LMS цього не дозволяє.',
+      ],
+      fr: [
+        'Terminer peut désormais quitter le cours aussitôt : Paramètres du projet → Expérience de l’apprenant → « Quand l’apprenant clique sur Terminer ». La progression est enregistrée et la session dans le LMS se termine sans clic supplémentaire. Après la sortie, le cours n’indique plus que la fenêtre peut être fermée quand le LMS ne le permet pas.',
+      ],
+      es: [
+        'Finalizar ahora puede salir del curso de inmediato: Configuración del proyecto → Experiencia del alumno → «Cuando el alumno hace clic en Finalizar». El progreso se guarda y la sesión en el LMS termina sin un clic adicional. Tras salir, el curso ya no dice que se puede cerrar la ventana cuando el LMS no lo permite.',
+      ],
+      de: [
+        '„Abschließen“ kann den Kurs jetzt sofort beenden: Projekteinstellungen → Lernerlebnis → „Wenn Lernende auf ‚Abschließen‘ klicken“. Der Fortschritt wird gespeichert und die Sitzung im LMS endet ohne weiteren Klick. Danach steht im Kurs nicht mehr, dass das Fenster geschlossen werden kann, wenn das LMS das nicht zulässt.',
+      ],
+    },
+  },
+  {
     id: '2026-12-22',
     date: '2026-12-22',
     items: {
@@ -274,7 +295,7 @@ export const RELEASES: Release[] = [
       ],
       es: [
         'Unidades: agrupa las lecciones en unidades (módulos, secciones) con “+ Añadir unidad” bajo la lista de lecciones. Arrastra las lecciones entre unidades o usa el botón de carpeta de una lección; las unidades se pueden renombrar, reordenar y eliminar (sus lecciones se conservan).',
-        'El alumno ve los títulos de las unidades en el menú de lecciones, en la portada y en el índice del curso. Elige cómo se numeran las lecciones (“Unidad 2 · Lección 1”, “Lección 2.1” o de forma continua) y cómo se llama una unidad (por ejemplo “Módulo”) en Ajustes del proyecto → Experiencia del alumno.',
+        'El alumno ve los títulos de las unidades en el menú de lecciones, en la portada y en el índice del curso. Elige cómo se numeran las lecciones (“Unidad 2 · Lección 1”, “Lección 2.1” o de forma continua) y cómo se llama una unidad (por ejemplo “Módulo”) en Configuración del proyecto → Experiencia del alumno.',
         'Páginas de lección: activa “Empezar una página nueva” en un bloque Continuar (o añade el estilo “Página nueva”) para dividir una lección larga en páginas. El alumno ve una página cada vez con “Página 2 de 3” sobre el título; Siguiente y Anterior pasan de página, y la posición se guarda al reanudar el curso.',
       ],
       de: [

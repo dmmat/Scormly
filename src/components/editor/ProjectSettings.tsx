@@ -511,6 +511,18 @@ function LearnerPanel() {
         </>
       )}
 
+      <Group label={t('finishActionLabel')} radio>
+        <RadioCards<'screen' | 'exit'>
+          name="settings-finish-action"
+          value={settings.finishAction === 'exit' ? 'exit' : 'screen'}
+          onChange={(finishAction) => updateSettings({ finishAction })}
+          options={[
+            ['screen', t('finishActionScreen'), t('finishActionScreenHelp')],
+            ['exit', t('finishActionExit'), t('finishActionExitHelp')],
+          ]}
+        />
+      </Group>
+
       <Field label={t('finishMessage')} htmlFor="settings-finish-message" help={t('finishMessageHelp')}>
         <textarea
           id="settings-finish-message"
